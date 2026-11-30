@@ -52,7 +52,8 @@ public struct CompendiumImporter {
         let details = JournalDetails(pages: journalPages, documents: documents)
         var links = LinkIndex(documents: documents)
         journalPages.forEach { links.add($0, target: details.linkTarget(of: $0)) }
-        let enricher = Enricher(localizer: localizer, links: links)
+        let enricher = Enricher(localizer: localizer, links: links,
+                                embeds: EmbedIndex(documents: documents, glossary: glossary))
         let images = ImageCollector(icons: IconMap(documents: documents, sources: try iconSources()),
                                     packs: options.rexardPacks, output: options.output.appendingPathComponent("Images"))
         images.symbols = options.religiousSymbols
