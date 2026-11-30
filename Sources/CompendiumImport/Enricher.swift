@@ -3,23 +3,28 @@ import Foundation
 
 /// Replaces Foundry text enrichers in description HTML with readable HTML: `@UUID` links become `entry:`
 /// links (or plain text), `@Check`, `@Damage` and `@Template` become prose, `@Localize` its text, and inline
-/// rolls their label. The pf2e action font's letters become Pathfinder-Icons spans (`ActionGlyphs`).
+/// rolls their label, and `@Embed` the embedded item's description. The pf2e action font's letters become
+/// Pathfinder-Icons spans (`ActionGlyphs`).
 public final class Enricher {
     private let localizer: Localizer
     private let links: LinkIndex
+    private let embeds: EmbedIndex
+    /// The items being embedded, so an item that embeds itself, or one that embeds it, stops there.
+    private var embedding: Set<String> = []
     /// Enricher names that could not be converted, and links that led nowhere, for the import report.
     public private(set) var unconverted: [String: Int] = [:]
     public private(set) var unresolvedLinks: [String: Int] = [:]
 
-    public init(localizer: Localizer, links: LinkIndex) {
+    public init(localizer: Localizer, links: LinkIndex, embeds: EmbedIndex = EmbedIndex()) {
         self.localizer = localizer
         self.links = links
+        self.embeds = embeds
     }
 
     /// The HTML enriched, its formulas worked out from `values` (a spell's rank, an item's level, a creature's
     /// level) or described when they depend on something only known in play.
     public func enrich(_ html: String, values: FormulaValues = FormulaValues()) -> String {
-        let rolled = replaceInlineRolls(in: expandLocalizations(html, depth: 0), values: values)
+        let rolled = replaceInlineRolls(in: unwrappingEmbeds(expandLocalizations(html, depth: 0)), values: values)
         return ActionGlyphs.convertSpans(in: replaceEnrichers(in: rolled, values: values))
     }
 
@@ -45,9 +50,34 @@ public final class Enricher {
         case "Check": HTML.span("check", match.label ?? CheckText.text(match.argument))
         case "Damage": HTML.span("damage", match.label ?? DamageText.text(match.argument, values: values))
         case "Template": match.label ?? TemplateText.text(match.argument)
-        case "Embed", "Compendium", "Trait": match.label ?? ""
+        case "Embed": embed(match) ?? match.label ?? ""
+        case "Compendium", "Trait": match.label ?? ""
         default: nil
         }
+    }
+
+    /// An embed alone in a paragraph, as journals write them, loses the paragraph: what it holds is paragraphs.
+    private func unwrappingEmbeds(_ html: String) -> String {
+        html.replacing(/<p>\s*(?<embed>@Embed\[[^\]]*\](?:\{[^}]*\})?)\s*<\/p>/) { String($0.output.embed) }
+    }
+
+    /// `@Embed[Compendium.pf2e.classfeatures.Item.<id> inline header=true traits=true]` becomes the item's
+    /// description, enriched, under its name and traits when the options ask for them; nil when it isn't imported.
+    private func embed(_ match: EnricherMatch) -> String? {
+        let words = match.argument.split(separator: " ").map(String.init)
+        let link = words.first ?? ""
+        guard let target = links.entryID(forLink: link), let document = embeds.document(target) else {
+            unresolvedLinks[link, default: 0] += 1
+            return nil
+        }
+        guard embedding.insert(target).inserted else { return nil }
+        defer { embedding.remove(target) }
+        let options = Set(words.dropFirst())
+        let system = document.systemData
+        let description = enrich(system[path: "description.value"].string,
+                                 values: .level(system[path: "level.value"].int))
+        return (options.contains("header=true") ? embeds.header(of: document) : "")
+            + (options.contains("traits=true") ? embeds.traits(of: document) : "") + description
     }
 
     /// A link to an imported entry becomes an `entry:` link; any other becomes its label.

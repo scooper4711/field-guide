@@ -6,7 +6,8 @@ import Testing
 @Suite struct EnricherTests {
     func enricher(documents: [SourceDocument] = []) -> Enricher {
         let localizer = Localizer(roots: [.object(["PF2E": .object(["Key": .string("localized")])])])
-        return Enricher(localizer: localizer, links: LinkIndex(documents: documents))
+        return Enricher(localizer: localizer, links: LinkIndex(documents: documents),
+                        embeds: EmbedIndex(documents: documents))
     }
 
     @Test func checksSayTheirDCAndKind() {
@@ -67,5 +68,32 @@ import Testing
         #expect(enricher.enrich("@UUID[Compendium.pf2e.spells-srd.Item.Harm]") == "Harm")
         #expect(enricher.unresolvedLinks == ["Compendium.pf2e.spells-srd.Item.Harm": 1])
         #expect(LinkIndex(documents: [document]).entryID(forLink: "Item.abc") == nil)
+    }
+
+    @Test func embedsShowTheItemsDescriptionInPlaceOfTheirParagraph() {
+        let featureData: [String: Any] = [
+            "description": ["value": "<p>You gain @UUID[Compendium.pf2e.feats.Item.lead].</p>"]
+        ]
+        let leadData: [String: Any] = [
+            "level": ["value": 1], "actionType": ["value": "action"], "actions": ["value": 1],
+            "traits": ["value": ["concentrate"], "rarity": "common"],
+            "description": ["value": "<p>Find a clue. @Embed[Compendium.pf2e.feats.Item.lead inline]</p>"]
+        ]
+        let feature = IconFixture.document("case", "On the Case", type: "feat", category: .feats, system: featureData)
+        let lead = IconFixture.document("lead", "Pursue a Lead", type: "feat", category: .feats, system: leadData)
+        let enricher = enricher(documents: [feature, lead])
+        #expect(enricher.enrich("<h2>On the Case</h2><p>@Embed[Compendium.pf2e.feats.Item.case inline hr=false]</p>")
+                == "<h2>On the Case</h2><p>You gain <a href=\"entry:Compendium.pf2e.feats.Item.lead\">Pursue a Lead</a>"
+                + ".</p>")
+        let embedded = enricher.enrich("<p>@Embed[Compendium.pf2e.feats.Item.lead inline header=true traits=true]</p>")
+        #expect(embedded.hasPrefix("<h3><a href=\"entry:Compendium.pf2e.feats.Item.lead\">Pursue a Lead</a> "))
+        #expect(embedded.contains("<span style=\"float:right\">Feat 1</span></h3><div class=\"traits\">"))
+        #expect(embedded.hasSuffix("Concentrate</span></div><p>Find a clue. </p>"))
+    }
+
+    @Test func embedsOfMissingItemsShowTheirLabelAndAreCounted() {
+        let enricher = enricher()
+        #expect(enricher.enrich("<p>@Embed[Compendium.pf2e.feats.Item.gone inline]{Gone}</p>") == "Gone")
+        #expect(enricher.unresolvedLinks == ["Compendium.pf2e.feats.Item.gone": 1])
     }
 }
