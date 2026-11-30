@@ -10,29 +10,37 @@ struct GlobalSearchResults: View {
     let showedAll: () -> Void
 
     var body: some View {
+        List { GlobalSearchRows(selection: $selection, opened: opened, showedAll: showedAll) }
+            .noMatchesOverlay(isSearching: true)
+    }
+}
+
+/// The matches as a list's rows, under the switch that searches the entries' text too.
+struct GlobalSearchRows: View {
+    @Environment(CatalogStore.self) private var store
+    @Binding var selection: String?
+    let opened: () -> Void
+    let showedAll: () -> Void
+
+    var body: some View {
         @Bindable var store = store
-        List {
-            Section {
-                Toggle("Search Text Too", isOn: $store.globalQuery.searchesText)
-            }
-            ForEach(store.globalResults) { group in
-                Section(group.category.title) {
-                    ForEach(group.entries) { entry in
-                        Button { open(entry) } label: {
-                            EntryRow(entry: entry, images: store.data.images)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
+        Section {
+            Toggle("Search Text Too", isOn: $store.globalQuery.searchesText)
+        }
+        ForEach(store.globalResults) { group in
+            Section(group.category.title) {
+                ForEach(group.entries) { entry in
+                    Button { open(entry) } label: {
+                        EntryRow(entry: entry, images: store.data.images)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
                     }
-                    if group.total > group.entries.count {
-                        Button("Show All \(group.total.formatted())") { showAll(group.category) }
-                    }
+                    .buttonStyle(.plain)
+                }
+                if group.total > group.entries.count {
+                    Button("Show All \(group.total.formatted())") { showAll(group.category) }
                 }
             }
-        }
-        .overlay {
-            if store.globalResults.isEmpty { ContentUnavailableView.search(text: store.globalQuery.text) }
         }
     }
 
@@ -49,6 +57,26 @@ struct GlobalSearchResults: View {
         store.query = EntryQuery(text: search.text, searchesText: search.searchesText)
         store.globalQuery.text = ""
         showedAll()
+    }
+}
+
+private struct NoMatchesOverlay: ViewModifier {
+    @Environment(CatalogStore.self) private var store
+    let isSearching: Bool
+
+    func body(content: Content) -> some View {
+        content.overlay {
+            if isSearching, store.globalResults.isEmpty {
+                ContentUnavailableView.search(text: store.globalQuery.text)
+            }
+        }
+    }
+}
+
+extension View {
+    /// Says over the list, while searching everything, that nothing matches.
+    func noMatchesOverlay(isSearching: Bool) -> some View {
+        modifier(NoMatchesOverlay(isSearching: isSearching))
     }
 }
 

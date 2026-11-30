@@ -17,13 +17,7 @@ struct SidebarView: View {
 
     var body: some View {
         @Bindable var store = store
-        Group {
-            if store.globalQuery.text.isEmpty {
-                categories
-            } else {
-                GlobalSearchResults(selection: $selection, opened: opened, showedAll: showList)
-            }
-        }
+        content
         .searchable(text: $store.globalQuery.text, isPresented: $isSearching, placement: .sidebar,
                     prompt: "Search Everything")
         .navigationTitle("Field Guide")
@@ -39,25 +33,51 @@ struct SidebarView: View {
         .sheet(isPresented: $isShowingAbout) { AboutSheet(info: .fieldGuide) }
     }
 
-    private var categories: some View {
+    private var isShowingMatches: Bool { !store.globalQuery.text.isEmpty }
+
+    #if os(macOS)
+    /// One list whose rows change: the Mac keeps the search field inside the sidebar's list, so showing another
+    /// list for the matches would replace the field being typed in, and it would lose the focus.
+    private var content: some View {
         @Bindable var store = store
-        #if os(macOS)
+        // A match is a button, not a category to select, so clicking one highlights nothing.
+        return List(selection: isShowingMatches ? .constant(nil) : $store.category) {
+            if isShowingMatches {
+                GlobalSearchRows(selection: $selection, opened: opened, showedAll: showList)
+            } else {
+                categoryRows
+            }
+        }
+        .noMatchesOverlay(isSearching: isShowingMatches)
         // Not a section header: on the Mac a sidebar's header makes room for its Hide button while the pointer is
         // over it, which resized the picker's segments.
-        return List(selection: $store.category) { categoryRows }
-            .safeAreaInset(edge: .top) {
+        .safeAreaInset(edge: .top) {
+            if !isShowingMatches {
                 systemPicker
                     .padding(.horizontal, 10)
                     .padding(.vertical, 8)
             }
-        #else
+        }
+    }
+    #else
+    @ViewBuilder
+    private var content: some View {
+        if isShowingMatches {
+            GlobalSearchResults(selection: $selection, opened: opened, showedAll: showList)
+        } else {
+            categories
+        }
+    }
+
+    private var categories: some View {
+        @Bindable var store = store
         // On an iPhone a selected row would open its list by itself, also when switching systems chooses a
         // category, so the rows are buttons there.
         return List(selection: showsOneColumn ? nil : $store.category) {
             Section { categoryRows } header: { systemPicker.padding(.bottom, 8) }
         }
-        #endif
     }
+    #endif
 
     private var categoryRows: some View {
         ForEach(store.categories) { category in
