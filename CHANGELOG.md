@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Class, ancestry and archetype details show every feature's and feat's text, instead of empty headings
 - On a new install, an iPad in portrait shows the categories instead of hiding them
 - On the Mac, Search Everything keeps the keyboard as you type, instead of losing it after the first letter
+- On an iPhone, the page a link opens fits the screen instead of being cut off at both sides
 
 ## [2.0.1] - 2026-11-21
 

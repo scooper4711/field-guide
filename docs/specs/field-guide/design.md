@@ -251,7 +251,7 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
   `SidebarView` shows Sourcebooks for `isShowingSourcebooks`.
 - Links and Back: a page's web view runs `LinkPeek`'s click script, which posts an in-app link and its rect;
   `PageView` shows the page in a `.popover` at that rect (`PeekView`, sized by the page's height from the height
-  script). Open calls the `openEntry` environment action, `EntryNavigator.open`: `CatalogStore.reveal` picks the
+  script; an iPhone shows it as a sheet, which the page fills). Open calls the `openEntry` environment action, `EntryNavigator.open`: `CatalogStore.reveal` picks the
   entry's category (and clears a search that hides it), the current entry goes into the history as a `Visit`
   (entry, the link it was opened at, its followed pages), and the selection moves. A selection made in the list
   is recorded the same way, through `selection`'s `didSet`. `goBack` pops the path, then the history; a switch

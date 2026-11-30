@@ -76,7 +76,7 @@ Foundry VTT's compendium browser.
   levels after", "your Strength modifier"), counting from the entry's own level (Tabletop Kit's
   `FormulaWording`).
 - R5.3 Links to other compendium entries and traits open their page in a popover beside the link, sized to the
-  page up to 460 by 560 points. Its Open shows a listed entry as if chosen in the sidebar (its category, the row
+  page up to 460 by 560 points; on an iPhone, in a sheet as wide as the screen. Its Open shows a listed entry as if chosen in the sidebar (its category, the row
   selected and scrolled to), at the tab or heading the link names; a trait's page is pushed onto the entry's.
   Back works like a browser's: it steps back through the pages followed, then to each entry left, however it
   was left (Open, the list, Search Everything), as it was. Links to entries the app doesn't hold read as plain

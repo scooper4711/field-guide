@@ -16,6 +16,7 @@ struct PeekView: View {
     @Environment(ArtModel.self) private var pdfArt
     @Environment(SourcebookModel.self) private var sourcebooks
     @Environment(\.openURL) private var openURL
+    @Environment(\.showsOneColumn) private var showsOneColumn
     let link: PageLink
     let open: (PageLink) -> Void
     @State private var laidOutHeight: CGFloat?
@@ -40,16 +41,17 @@ struct PeekView: View {
                     }
                 })
                 // The iPad fits the popover into the room beside the link; the page then scrolls in what is left.
-                .frame(width: Self.width)
-                .frame(minHeight: 60, idealHeight: fittedHeight, maxHeight: fittedHeight)
+                .frame(minHeight: 60, idealHeight: fittedHeight,
+                       maxHeight: showsOneColumn ? .infinity : fittedHeight)
                 // A web view's first page can take a few seconds; until it has drawn, the popover would look empty.
                 .overlay { if laidOutHeight == nil { ProgressView() } }
             } else {
                 ContentUnavailableView("Not in the Field Guide", systemImage: "questionmark.square.dashed")
-                    .frame(width: Self.width, height: 160)
+                    .frame(height: 160)
             }
         }
-        .frame(width: Self.width)
+        // An iPhone shows the popover as a sheet, narrower than a popover, which the page fills.
+        .frame(width: showsOneColumn ? nil : Self.width)
     }
 
     /// A page's height as the popover shows it: whole up to the limit, then scrolling.

@@ -38,6 +38,12 @@ final class LinkPopoverUITests: XCTestCase {
         // The popover shows the condition's page, not just an empty bubble.
         let condition = app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "gripped by fear"))
         XCTAssertTrue(condition.firstMatch.waitForExistence(timeout: 20), app.debugDescription)
+        // All of it fits on the screen: an iPhone's sheet is narrower than a popover.
+        let screen = app.windows.firstMatch.frame
+        for frame in [open.frame, condition.firstMatch.frame] {
+            XCTAssertGreaterThanOrEqual(frame.minX, screen.minX, app.debugDescription)
+            XCTAssertLessThanOrEqual(frame.maxX, screen.maxX, app.debugDescription)
+        }
         // The spell's page stays under the popover.
         XCTAssertTrue(app.webViews.links["Fleeing"].firstMatch.exists, app.debugDescription)
         open.tap()
