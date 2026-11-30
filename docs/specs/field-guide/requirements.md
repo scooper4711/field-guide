@@ -61,7 +61,7 @@ Foundry VTT's compendium browser.
 - R4.4 Sort by name or by level.
 - R4.5 The number of matching entries is shown.
 - R4.6 Search Everything, in the sidebar and from a button beside the entry, searches every category of the
-  system as you type: names as in R4.2, or with a switch the entries' text, names counting most. Matches are
+  system as you type, the search keeping the keyboard: names as in R4.2, or with a switch the entries' text, names counting most. Matches are
   grouped by category, the category with the best match first, showing the first ten and how many there are;
   a match opens its entry, and Show All opens the category's list searched the same way.
 
@@ -76,7 +76,7 @@ Foundry VTT's compendium browser.
   levels after", "your Strength modifier"), counting from the entry's own level (Tabletop Kit's
   `FormulaWording`).
 - R5.3 Links to other compendium entries and traits open their page in a popover beside the link, sized to the
-  page up to 460 by 560 points. Its Open shows a listed entry as if chosen in the sidebar (its category, the row
+  page up to 460 by 560 points; on an iPhone, in a sheet as wide as the screen. Its Open shows a listed entry as if chosen in the sidebar (its category, the row
   selected and scrolled to), at the tab or heading the link names; a trait's page is pushed onto the entry's.
   Back works like a browser's: it steps back through the pages followed, then to each entry left, however it
   was left (Open, the list, Search Everything), as it was. Links to entries the app doesn't hold read as plain

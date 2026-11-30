@@ -229,7 +229,9 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
   `Catalog.summaries(in:)`, and ranks names in memory: names starting with the text, then names with each word
   at a word's start, then the rest. Text searches run on `TextSearcher`, an actor with its own connection, using
   `Catalog.rankedSearch` (bm25, the name weighted ten to one; the match materialized first so it runs once);
-  a newer search cancels one still running. The sidebar shows `GlobalSearchResults` while its search has text;
+  a newer search cancels one still running. The sidebar shows `GlobalSearchResults` while its search has text. On
+  the Mac it is one list whose rows become `GlobalSearchRows`: macOS keeps the search field in the sidebar's list,
+  so another list would replace the field being typed in and lose the focus;
   the entry column's toolbar button shows the sidebar with the search focused. From the entry alone (iPad
   portrait), iOS turns a request for every column into the list and the entry, so the button asks for the list
   and the entry first and every column a moment later. The columns get a compact width on the iPad too, so
@@ -249,7 +251,7 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
   `SidebarView` shows Sourcebooks for `isShowingSourcebooks`.
 - Links and Back: a page's web view runs `LinkPeek`'s click script, which posts an in-app link and its rect;
   `PageView` shows the page in a `.popover` at that rect (`PeekView`, sized by the page's height from the height
-  script). Open calls the `openEntry` environment action, `EntryNavigator.open`: `CatalogStore.reveal` picks the
+  script; an iPhone shows it as a sheet, which the page fills). Open calls the `openEntry` environment action, `EntryNavigator.open`: `CatalogStore.reveal` picks the
   entry's category (and clears a search that hides it), the current entry goes into the history as a `Visit`
   (entry, the link it was opened at, its followed pages), and the selection moves. A selection made in the list
   is recorded the same way, through `selection`'s `didSet`. `goBack` pops the path, then the history; a switch
