@@ -34,7 +34,8 @@ struct EntryListView: View {
 
     /// Scrolls to an entry chosen elsewhere, such as a link's Open, as far as it takes for its row to show. A list
     /// only estimates the heights of rows that haven't shown, so the row can move as the rows around it are laid
-    /// out: it is scrolled to again until they have settled.
+    /// out: it is scrolled to again until they have settled. It also happens when the list appears again, as after Back
+    /// on an iPhone, where the list was covered when the entry was opened.
     private func showSelection(with reader: ScrollViewProxy) async {
         guard selection != chosenInList else { return }
         chosenInList = nil

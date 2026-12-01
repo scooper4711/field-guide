@@ -35,6 +35,16 @@ struct EntryListScrollTests {
         #expect(try await list.showsSelectedRow())
         #expect(try list.offset() == offset)
     }
+
+    @Test("A row picked in the list, though partly cut off, doesn't move the list")
+    func pickedRow() async throws {
+        let list = try await ListWindow()
+        list.model.selection = "feat-300"
+        #expect(try await list.showsSelectedRow())
+        let offset = try await list.pickRowCutOffAtTheTop()
+        #expect(list.model.selection != "feat-300")
+        #expect(try list.offset() == offset)
+    }
 }
 
 @MainActor @Observable
@@ -86,6 +96,23 @@ private final class ListWindow {
         let bounds = scroll.contentView.bounds
         return row.minY >= bounds.minY + scroll.contentInsets.top - 1
             && row.maxY <= bounds.maxY - scroll.contentInsets.bottom + 1
+    }
+
+    /// Picks, as a click does, the row under the top bar's edge; the list's offset before that.
+    func pickRowCutOffAtTheTop() async throws -> CGFloat {
+        let table = try table()
+        let scroll = try #require(table.enclosingScrollView)
+        let edge = scroll.contentView.bounds.minY + scroll.contentInsets.top
+        let row = table.row(at: CGPoint(x: 10, y: edge - 80))
+        let cutOff = table.rect(ofRow: row).midY - scroll.contentInsets.top
+        scroll.contentView.scroll(to: CGPoint(x: 0, y: cutOff))
+        scroll.reflectScrolledClipView(scroll.contentView)
+        try await Task.sleep(for: .milliseconds(500))
+        let before = scroll.contentView.bounds.minY
+        table.selectRowIndexes([table.row(at: CGPoint(x: 10, y: before + scroll.contentInsets.top))],
+                               byExtendingSelection: false)
+        try await Task.sleep(for: .seconds(1))
+        return before
     }
 
     func offset() throws -> CGFloat {
