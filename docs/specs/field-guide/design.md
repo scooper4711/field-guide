@@ -259,9 +259,8 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
   a Back button to the entry's page only.
 - `CategoryIcon` draws a category's SF symbol, or for Organized Play the Society emblem of the system: template
   SVGs in `Icons.xcassets`: the figure and star of a copy of Paizo's Pathfinder Society emblem
-  (`Pathfinder Society Logo.svg`), and Stephen's redrawing of the Starfinder Second Edition emblem from a photo
-  (`starfinder-society-2e.svg`), which isn't in the Community Use Package. About and the README name them Paizo's
-  trademarks.
+  (`Pathfinder Society Logo.svg`), and Stephen's redrawing of the Starfinder Second Edition emblem
+  (`starfinder-society-2e.svg`). About and the README name them Paizo's trademarks.
 - About: Tabletop Kit's `AppNotices`, with `AboutInfo.fieldGuide` (`About.swift`): `AboutCommands` on the Mac and
   an `AboutSheet` from the sidebar's toolbar on the iPad.
 
