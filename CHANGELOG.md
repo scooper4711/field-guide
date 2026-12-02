@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Painted style: parchment for Pathfinder and a starship console for Starfinder, with Flat as a choice (View menu on
+  the Mac, the sidebar's Style menu on the iPad and iPhone)
 - Custom creatures from the shared libraries appear in the Bestiary and Hazards with their stat blocks
 - Art chosen in Turnkeeper or Pawn Shop shows on cards and thumbnails
 - Art pictures whose PDF is on another device download from iCloud when shown, and Sourcebooks has the shared sync

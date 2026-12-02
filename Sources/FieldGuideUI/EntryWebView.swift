@@ -11,6 +11,8 @@ struct EntryWebView {
     let data: DataLocation
     let pdfArt: ArtModel
     var anchor = ""
+    /// The painted skin's stylesheet, after the app's; nil shows the page as the app's stylesheet has it.
+    var style: String?
     /// When set, in-app links report where they were tapped, for a popover, instead of following.
     var onPeek: ((URL, CGRect) -> Void)?
     /// The page's content height once laid out, for sizing a popover.
@@ -40,9 +42,11 @@ struct EntryWebView {
         context.coordinator.onLink = onLink
         context.coordinator.onPeek = onPeek
         context.coordinator.onHeight = onHeight
-        guard context.coordinator.loadedHTML != html else { return }
-        context.coordinator.loadedHTML = html
-        webView.loadHTMLString(PageTemplate.document(body: html, anchor: anchor),
+        // A new style alone loads the page again, in its colors.
+        let body = (style.map { "<style>\($0)</style>" } ?? "") + html
+        guard context.coordinator.loadedHTML != body else { return }
+        context.coordinator.loadedHTML = body
+        webView.loadHTMLString(PageTemplate.document(body: body, anchor: anchor),
                                baseURL: URL(string: "fieldguide:///"))
     }
 

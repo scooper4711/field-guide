@@ -1,5 +1,6 @@
 import Bestiary
 import FieldGuideKit
+import PaintedSkins
 import SourcebookLore
 import SwiftUI
 
@@ -124,6 +125,7 @@ struct PageView: View {
     @Environment(SourcebookModel.self) private var sourcebooks
     @Environment(\.openURL) private var openURL
     @Environment(\.openEntry) private var openEntry
+    @Environment(\.skin) private var skin
     let link: PageLink
     let follow: (PageLink) -> Void
     /// A stored value from before the Lore tab ("statBlock") reads as the default, the card.
@@ -182,13 +184,19 @@ struct PageView: View {
     private func content(of page: EntryPage) -> some View {
         if let (key, creature) = creature(on: page) {
             if creatureView == .lore, let lore = creatureLore(of: page) {
-                webView(lore, system: page.system)
+                webView(lore, system: page.system).paintedPage(page, level: level(of: page))
             } else {
-                CreatureCardView(creature: creature, key: key)
+                CreatureCardView(creature: creature, key: key).skinScreen()
             }
         } else {
             webView(pageTabs(of: page).html(for: entryTab), system: page.system)
+                .paintedPage(page, level: level(of: page))
         }
+    }
+
+    /// The entry's level, whichever list it was opened from; nil when it has none.
+    private func level(of page: EntryPage) -> Int? {
+        store.level(page.id)
     }
 
     /// A creature's lore from the user's books, else the lore the import kept (the Paizo Blog's); nil for none.
@@ -202,7 +210,8 @@ struct PageView: View {
     }
 
     private func webView(_ html: String, system: GameSystem) -> some View {
-        EntryWebView(html: html, data: store.data, pdfArt: pdfArt, anchor: anchor, onPeek: { url, rect in
+        EntryWebView(html: html, data: store.data, pdfArt: pdfArt, anchor: anchor, style: skin.pageStyle,
+                     onPeek: { url, rect in
             guard case let .page(next) = Self.destination(for: url, system: system) else { return }
             peek = Peek(link: next, rect: rect)
         }, onLink: { url in

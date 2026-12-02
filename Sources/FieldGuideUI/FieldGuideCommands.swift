@@ -11,7 +11,7 @@ extension FocusedValues {
     @Entry var isShowingSourcebooks: Binding<Bool>?
 }
 
-/// The Mac's menu commands: Sourcebooks in File, and the Go menu.
+/// The Mac's menu commands: Sourcebooks in File, Style in View, and the Go menu.
 struct FieldGuideCommands: Commands {
     // A literal URL that is known to parse.
     // swiftlint:disable:next force_unwrapping
@@ -27,6 +27,10 @@ struct FieldGuideCommands: Commands {
             Button("Sourcebooks…") { isShowingSourcebooks?.wrappedValue = true }
                 .keyboardShortcut("a", modifiers: [.command, .shift])
                 .disabled(isShowingSourcebooks == nil)
+        }
+        // The style for every window, in the View menu.
+        CommandGroup(after: .toolbar) {
+            StylePicker(data: store.data)
         }
         CommandGroup(after: .help) {
             Link("Field Guide Privacy Policy", destination: Self.privacyPolicy)

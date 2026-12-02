@@ -55,6 +55,16 @@ struct CatalogStoreTests {
         #expect(store.page("Ogre")?.html == "<p>Big.</p>")
     }
 
+    @Test("An entry's level is found outside the category shown; unknown ids have none")
+    func levels() throws {
+        let store = try Self.store()
+        store.category = .hazards
+        store.addedEntries = [Self.custom("Grizzik", .bestiary)]
+        #expect(store.level("Ogre") == 3)
+        #expect(store.level("custom.Grizzik") == 1)
+        #expect(store.level("Nobody") == nil)
+    }
+
     @Test("Revealing an entry shows its category, its search cleared when that hides it; unknown ids stay put")
     func reveal() throws {
         let store = try Self.store()
