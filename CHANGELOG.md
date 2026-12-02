@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   heading they point at
 
 ### Changed
+- Filters open in a popover sized to what they hold. Type part of a trait or source to find it; short lists are
+  buttons or a menu. Traits and traditions can match all the chosen ones or any of them
 - Entries without an icon of their own show a fitting one instead of their category's symbol: an item takes the
   icon of items like it, by its traits too, so a potion shows a bottle, and each category has an icon for the rest
 - The GM Screen list is grouped under its sections: Playing the Game, Running the Game and the others

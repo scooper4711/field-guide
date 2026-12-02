@@ -22,10 +22,6 @@ struct EntryListView: View {
         .navigationTitle(store.category?.title ?? "")
         .toolbar { toolbar }
         .safeAreaInset(edge: Self.countEdge) { countBar }
-        .sheet(isPresented: $showsFilters) {
-            FilterView()
-                .environment(store)
-        }
         .overlay {
             if store.results.isEmpty, !store.entries.isEmpty {
                 ContentUnavailableView.search
@@ -82,6 +78,11 @@ struct EntryListView: View {
             } label: {
                 Label("Filters", systemImage: store.query.isFiltered
                       ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+            }
+            // A popover from the button; an iPhone shows it as a sheet.
+            .popover(isPresented: $showsFilters) {
+                FilterView(isSheet: showsOneColumn)
+                    .environment(store)
             }
         }
     }

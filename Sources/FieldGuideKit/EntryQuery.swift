@@ -12,6 +12,8 @@ public struct EntryQuery: Equatable, Sendable {
     public var minimumLevel: Int?
     public var maximumLevel: Int?
     public var chosen: [Facet: Set<String>] = [:]
+    /// The user's All or Any for facets that hold several values; a facet without one uses its default.
+    public var requiresAll: [Facet: Bool] = [:]
     public var sort = Sort.name
 
     public init(text: String = "", searchesText: Bool = false) {
@@ -49,8 +51,13 @@ public struct EntryQuery: Equatable, Sendable {
         chosen.allSatisfy { facet, values in
             guard !values.isEmpty else { return true }
             let entryValues = Set(entry.values(of: facet))
-            return facet.matchesAll ? values.isSubset(of: entryValues) : !values.isDisjoint(with: entryValues)
+            return requiresAll(facet) ? values.isSubset(of: entryValues) : !values.isDisjoint(with: entryValues)
         }
+    }
+
+    /// Whether an entry must have every chosen value of `facet`. Only a facet that holds several can require all.
+    public func requiresAll(_ facet: Facet) -> Bool {
+        facet.holdsSeveral && (requiresAll[facet] ?? facet.requiresAllAtFirst)
     }
 
     /// Lowest level first, entries without a level last, then by name.

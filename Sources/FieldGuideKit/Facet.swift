@@ -26,8 +26,12 @@ public enum Facet: String, CaseIterable, Codable, Sendable, Identifiable {
         }
     }
 
-    /// True when an entry must have every chosen value, as with traits; otherwise any one will do.
-    public var matchesAll: Bool { self == .traits }
+    /// True when an entry can hold several of this facet's values, so the user can ask for all chosen ones or any.
+    public var holdsSeveral: Bool { self == .traits || self == .tradition }
+
+    /// Whether an entry must have every chosen value until the user says otherwise: so for traits, any one of the
+    /// rest.
+    public var requiresAllAtFirst: Bool { self == .traits }
 
     /// Orders this facet's values for display: rarity and size by their game order, the rest naturally.
     public func sorted(_ values: [String]) -> [String] {
