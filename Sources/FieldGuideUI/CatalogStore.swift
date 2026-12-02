@@ -27,7 +27,11 @@ public final class CatalogStore {
             guard system != oldValue else { return }
             UserDefaults.standard.set(system.rawValue, forKey: Self.systemKey)
             globalSearch = nil
+            // The filters are the other system's, whose traits, sources and levels may not exist here; the search
+            // text still applies.
+            let search = EntryQuery(text: query.text, searchesText: query.searchesText)
             loadCategories()
+            query = search
             searchEverything()
         }
     }

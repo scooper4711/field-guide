@@ -68,6 +68,21 @@ struct CatalogStoreTests {
         #expect(!store.reveal("Nobody") && store.category == .hazards)
     }
 
+    @Test("Switching systems clears the filters but keeps the search")
+    func switchingSystemsClearsFilters() throws {
+        let store = try Self.store()
+        store.category = .bestiary
+        store.query.text = "ogre"
+        store.query.searchesText = true
+        store.query.minimumLevel = 21
+        store.query.chosen[.traits] = ["Giant"]
+        store.query.requiresAll[.traits] = false
+        store.system = .starfinder
+        #expect(store.query == EntryQuery(text: "ogre", searchesText: true))
+        store.system = .pathfinder
+        #expect(store.query == EntryQuery(text: "ogre", searchesText: true) && store.category == .bestiary)
+    }
+
     static func custom(_ name: String, _ category: EntryCategory, system: GameSystem = .pathfinder) -> EntrySummary {
         EntrySummary(id: "custom.\(name)", system: system, category: category, name: name, level: 1,
                      subtitle: "Creature 1", image: "", facets: [:])

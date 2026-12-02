@@ -136,8 +136,9 @@ private struct LevelMenu: View {
                 .disabled(!allowed.contains(level))
             }
         } label: {
-            Text("\(value)").monospacedDigit()
+            FilterMenuLabel(text: "\(value)").monospacedDigit()
         }
+        .filterMenuStyle()
         .fixedSize()
         .accessibilityLabel(title)
         .accessibilityValue("\(value)")
