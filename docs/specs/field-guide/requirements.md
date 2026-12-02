@@ -66,7 +66,8 @@ Foundry VTT's compendium browser.
   shows them as pills with their counts, one with 6 to 12 as a menu, and one with more as a field: typing part
   of a value suggests the values containing it, and chosen values show as chips with an ✕. The fields come last.
   The level range reads as two menus, lowest and highest ("5 – 8"); each grays out the levels that would put the
-  lower above the higher, so both may be the same level but the range can't be reversed. Where an entry can
+  lower above the higher, so both may be the same level but the range can't be reversed. Switching between Pathfinder and
+  Starfinder clears the filters, whose values belong to the other system, and keeps the search text. Where an entry can
   hold several values (traits, tradition) the user chooses whether it must have all the chosen values or any of
   them: all for traits, any for tradition at first. Other facets match any chosen value, as an entry holds only one.
 - R4.4 Sort by name or by level.
