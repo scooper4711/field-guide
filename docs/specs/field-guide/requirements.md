@@ -250,6 +250,6 @@ device as art is. Lore the Paizo Blog published stays in the import.
 - R10.3 A skin changes how a screen is painted, not what is on it or where (tabletop-kit R5a). Painted lists put
   each entry on a banner (Parchment) or a hexagonal plate (Starship); pages, lore and link popovers lie on the
   skin's panel in its ink. One exception: in Painted, an entry's page shows its name on a plate and its level on a
-  pennant or hexagon above the page, in place of the page's own heading, which doesn't scroll with the page.
+  pennant or hexagon above the page, in place of the page's own name, which doesn't scroll with the page; the action glyph stays on the page.
 - R10.4 Chosen Flat, battle cards draw without the Rexard art; in Painted, or Painted without the skins' art, they
   keep it. A card shown full screen keeps its own look in either style.

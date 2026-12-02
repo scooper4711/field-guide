@@ -51,7 +51,7 @@ struct AppSkinTests {
         #expect(AppSkins.catalog.skin(.flat, for: game, art: art).id == .flat)
     }
 
-    @Test("A page in Flat gets no stylesheet; a painted one the panel's ink, with its heading hidden")
+    @Test("A page in Flat gets no stylesheet; a painted one the panel's ink, with its name hidden and its glyph kept")
     func pageStyle() throws {
         let names = try SkinArtManifest.pieces(groups: [.levels], adding: []).map(\.name)
         let art = SkinArt(folder: try Self.folder(with: names))
@@ -59,7 +59,8 @@ struct AppSkinTests {
         let painted = AppSkins.catalog.skin(.painted, for: .starfinder, art: art)
         let style = try #require(painted.pageStyle)
         #expect(style.contains("--text:#"))
-        #expect(style.contains(".entry-header h1{display:none}"))
+        #expect(style.contains(".entry-header h1{font-size:0;"))
+        #expect(style.contains(".entry-header h1 .action-glyph{font-size:25px}"))
         #expect(painted.peekStyle?.contains("h1") == false)
     }
 
