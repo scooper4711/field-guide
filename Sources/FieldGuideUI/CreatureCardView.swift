@@ -1,5 +1,6 @@
 import BattleCards
 import Bestiary
+import PaintedSkins
 import SwiftUI
 
 /// How a creature's page is shown: its battle card, or its lore.
@@ -34,6 +35,7 @@ struct CreatureCardView: View {
     let creature: Creature
     let key: String
     @Environment(ArtModel.self) private var pdfArt
+    @AppStorage(AppStyle.key) private var style = AppStyle.standard
 
     var body: some View {
         VStack(spacing: 12) {
@@ -52,7 +54,7 @@ struct CreatureCardView: View {
         }
         .padding()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .environment(\.cardArt, pdfArt.cardArt)
+        .environment(\.cardArt, AppStyle.cardArt(style, pieces: pdfArt.cardArt))
         .environment(\.glossary, GlossaryContext(bestiary: pdfArt.bestiary))
         .environment(\.artPictureLoader, ArtPictureLoader { [pdfArt] key in
             if let art = StoreScreenshotArt.picture { return art }

@@ -1,0 +1,90 @@
+import ArtPieces
+import BattleCards
+import FieldGuideKit
+import Foundation
+import ImageIO
+import PaintedSkins
+import Testing
+import UniformTypeIdentifiers
+@testable import FieldGuideUI
+
+@Suite("Painted skins")
+@MainActor
+struct AppSkinTests {
+    @Test("Each system wears its game's skin")
+    func games() {
+        #expect(AppSkins.game(of: .pathfinder) == .pathfinder)
+        #expect(AppSkins.game(of: .starfinder) == .starfinder)
+    }
+
+    @Test("Unset, the style is Painted")
+    func standard() {
+        #expect(AppStyle.standard == .painted)
+    }
+
+    @Test("Flat draws battle cards without the Rexard art; Painted keeps theirs")
+    func cardArt() {
+        let pieces = CardArtPieces(folder: URL(fileURLWithPath: "/cards"))
+        #expect(AppStyle.cardArt(.flat, pieces: pieces).folder == nil)
+        #expect(AppStyle.cardArt(.painted, pieces: pieces).folder == pieces.folder)
+    }
+
+    @Test("The art lives in the data folder's SkinArt")
+    func artFolder() {
+        let data = DataLocation(folder: URL(fileURLWithPath: "/data"))
+        #expect(data.skinArt.path == "/data/SkinArt")
+    }
+
+    @Test("Without the art, Painted shows Flat and Style isn't offered")
+    func missingArt() throws {
+        let art = SkinArt(folder: try Self.folder(with: []))
+        #expect(AppSkins.catalog.completeSkins(in: art).isEmpty)
+        #expect(AppSkins.catalog.skin(.painted, for: .pathfinder, art: art).id == .flat)
+    }
+
+    @Test("With every piece, Painted wears the game's skin and Flat stays flat", arguments: SkinGame.allCases)
+    func completeArt(game: SkinGame) throws {
+        let names = try SkinArtManifest.pieces(groups: [.levels], adding: []).map(\.name)
+        let art = SkinArt(folder: try Self.folder(with: names))
+        let expected: SkinID = game == .pathfinder ? .parchment : .starship
+        #expect(AppSkins.catalog.skin(.painted, for: game, art: art).id == expected)
+        #expect(AppSkins.catalog.skin(.flat, for: game, art: art).id == .flat)
+    }
+
+    @Test("A page in Flat gets no stylesheet; a painted one the panel's ink, with its heading hidden")
+    func pageStyle() throws {
+        let names = try SkinArtManifest.pieces(groups: [.levels], adding: []).map(\.name)
+        let art = SkinArt(folder: try Self.folder(with: names))
+        #expect(AppSkins.catalog.skin(.flat, for: .pathfinder, art: art).pageStyle == nil)
+        let painted = AppSkins.catalog.skin(.painted, for: .starfinder, art: art)
+        let style = try #require(painted.pageStyle)
+        #expect(style.contains("--text:#"))
+        #expect(style.contains(".entry-header h1{display:none}"))
+        #expect(painted.peekStyle?.contains("h1") == false)
+    }
+
+    @Test("Page colors become CSS variables that win over the app's stylesheet")
+    func stylesheet() {
+        let colors = PageColors(text: 0x112233, muted: 0x445566, link: 0xAA0000, isDark: true)
+        #expect(colors.stylesheet == ":root{--text:#112233!important;--muted:#445566!important;"
+            + "--link:#AA0000!important;--rule:#445566!important;--panel:transparent!important;"
+            + "color-scheme:dark!important}")
+    }
+
+    /// A folder holding a one-pixel PNG for each name.
+    private static func folder(with names: [String]) throws -> URL {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let pixel = try #require(CGContext(data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+                                           space: CGColorSpaceCreateDeviceRGB(),
+                                           bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)?.makeImage())
+        for name in names {
+            let url = folder.appendingPathComponent("\(name).png") as CFURL
+            let destination = try #require(CGImageDestinationCreateWithURL(url, UTType.png.identifier as CFString,
+                                                                           1, nil))
+            CGImageDestinationAddImage(destination, pixel, nil)
+            #expect(CGImageDestinationFinalize(destination))
+        }
+        return folder
+    }
+}

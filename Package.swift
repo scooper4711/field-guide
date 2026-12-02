@@ -35,6 +35,8 @@ let package = Package(
             "FieldGuideKit", "SourcebookLore", "LoreSync", .product(name: "BattleCards", package: "tabletop-kit"),
             .product(name: "Bestiary", package: "tabletop-kit"), .product(name: "CreatureArt", package: "tabletop-kit"),
             .product(name: "AppNotices", package: "tabletop-kit"),
+            .product(name: "PaintedSkins", package: "tabletop-kit"),
+            .product(name: "ArtPieces", package: "tabletop-kit"),
             .product(name: "SharedLibraries", package: "tabletop-kit"),
             .product(name: "TablesideShared", package: "tabletop-kit"),
             .product(name: "TablesideSync", package: "tabletop-kit"),

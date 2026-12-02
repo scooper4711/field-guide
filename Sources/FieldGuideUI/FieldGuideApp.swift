@@ -156,6 +156,8 @@ struct RootView: View {
         #endif
         // The columns get a compact width on the iPad too, so they learn from here whether this is an iPhone.
         .environment(\.showsOneColumn, isCompact)
+        // Outside the sheets, so they wear it too; inside the card host, so a full-screen card doesn't.
+        .appSkin()
         // On the Mac, battle cards shown full screen fill this window.
         .battleCardFullScreenHost()
     }
