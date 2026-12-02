@@ -273,6 +273,18 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
 - About: Tabletop Kit's `AppNotices`, with `AboutInfo.fieldGuide` (`About.swift`): `AboutCommands` on the Mac and
   an `AboutSheet` from the sidebar's toolbar on the iPad.
 
+### Painted skins (R10)
+- `Skins/AppSkin.swift`: `AppStyle` (the `style` default, Painted when unset), `AppSkins.catalog` (the kit's tables
+  with the `levels` group, and a Starship name plate in the app's `heading` slot) and `appSkin()`, which sets `\.skin`
+  at `RootView` from the system shown. It sits outside the sheets, so they inherit it, and inside the battle cards'
+  full-screen host, so a full-screen card doesn't. `StylePicker` shows only when a skin's art is complete.
+- `Skins/PaintedScreens.swift`: `skinScreen()` (the skin's background behind a list or page), `entryRow(_:)` (the
+  kit's `skinListRow` with the banner look), `paintedPage(_:level:)` (panel, `EntryHeading`, `SkinLevel`) and
+  `PageColors`, the panel's or popover's ink as CSS variables placed before the page's HTML, so they override
+  `entry.css` in light and dark mode. `EntryWebView` loads again when only that stylesheet changes.
+- `scripts/import.sh` runs the kit's `SkinArtImport --with levels` into `Generated/SkinArt`; CI's import cache key
+  includes `Package.resolved`, since the kit's version decides the pieces.
+
 ## Updating and releasing
 - `pf2e.release` holds a pf2e commit and the system release tags on it. `make import` fetches that one commit
   from `foundryvtt/pf2e` into `build/pf2e` (`scripts/fetch-pf2e.sh`) and runs `FieldGuideImport` on it.

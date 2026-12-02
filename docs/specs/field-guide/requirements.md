@@ -239,3 +239,17 @@ device as art is. Lore the Paizo Blog published stays in the import.
   Everything), the list, and the entry, each going back to the one before. It starts on the categories, so a new
   user sees them all, and switching the system stays there; tapping a category opens its list. The list's toolbar has Search
   Everything, which opens as a sheet that closes when a match or Show All is opened. Sheets have no minimum size.
+
+## R10 Style
+- R10.1 Style is Painted or Flat, kept per device, Painted when never chosen. Painted wears Tabletop Kit's painted
+  skins (tabletop-kit PaintedSkins): Parchment for Pathfinder and Starship for Starfinder, following the system
+  switch. Flat is the look from before the skins. Style is in the View menu on the Mac and in the sidebar's Style
+  menu on the iPad and the iPhone.
+- R10.2 The skins' art comes from the user's Rexard packs at import, like the cards' art. Without every piece of a
+  skin the app is Flat and Style isn't offered.
+- R10.3 A skin changes how a screen is painted, not what is on it or where (tabletop-kit R5a). Painted lists put
+  each entry on a banner (Parchment) or a hexagonal plate (Starship); pages, lore and link popovers lie on the
+  skin's panel in its ink. One exception: in Painted, an entry's page shows its name on a plate and its level on a
+  pennant or hexagon above the page, in place of the page's own heading, which doesn't scroll with the page.
+- R10.4 Chosen Flat, battle cards draw without the Rexard art; in Painted, or Painted without the skins' art, they
+  keep it. A card shown full screen keeps its own look in either style.
