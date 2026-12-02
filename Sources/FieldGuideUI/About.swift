@@ -16,8 +16,7 @@ extension AboutInfo {
                 + "Open Game License 1.0a.",
             "The deities' religious symbols are from Paizo's Community Use Package, used under the Community Use "
                 + "Policy.",
-            "The Pathfinder Society and Starfinder Society emblems are trademarks of Paizo Inc., used under the "
-                + "Community Use Policy.",
+            "The Pathfinder Society and Starfinder Society emblems are trademarks of Paizo Inc.",
             "Item and spell icons and the battle cards' parchment, frames and panels are Rexard game dev assets, "
                 + "used under license.",
             "The Roboto Condensed font is by Google, used under the Apache License 2.0, and the Gelasio font by the "

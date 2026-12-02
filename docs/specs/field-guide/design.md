@@ -257,6 +257,10 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
   is recorded the same way, through `selection`'s `didSet`. `goBack` pops the path, then the history; a switch
   of system forgets the history. macOS shows the stack's own Back on followed pages, so `EntryDetailView` adds
   a Back button to the entry's page only.
+- `CategoryIcon` draws a category's SF symbol, or for Organized Play the Society emblem of the system: template
+  SVGs in `Icons.xcassets`, kept from Stephen's copies of Paizo's emblems (`Pathfinder Society Logo.svg`, its
+  figure and star only, and `starfinder-society-2e.svg`, the Starfinder Second Edition emblem, which isn't in the
+  Community Use Package). About and the README name them Paizo's trademarks.
 - About: Tabletop Kit's `AppNotices`, with `AboutInfo.fieldGuide` (`About.swift`): `AboutCommands` on the Mac and
   an `AboutSheet` from the sidebar's toolbar on the iPad.
 

@@ -5,11 +5,17 @@ import SwiftUI
 struct CategoryIcon: View {
     let category: EntryCategory
     let system: GameSystem
+    /// The emblem grows with the text, as the symbols do.
+    @ScaledMetric(relativeTo: .body) private var emblemHeight: CGFloat = 20
 
     var body: some View {
         if let emblem = Self.emblem(of: category, in: system) {
-            Image(emblem, bundle: .module)
+            // Decorative: the row's title names it, and VoiceOver mustn't read the asset's name.
+            Image(decorative: emblem, bundle: .module)
                 .renderingMode(.template)
+                .resizable()
+                .scaledToFit()
+                .frame(height: emblemHeight)
         } else {
             Image(systemName: category.symbol)
         }
