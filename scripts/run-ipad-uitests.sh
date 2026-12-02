@@ -45,9 +45,9 @@ trap 'exit 1' INT TERM
 
 [ -d Generated ] || { echo "Running the UI tests failed: Generated/ is missing (make import)." >&2; exit 1; }
 
-# Built the way run-ipad-simulator.sh builds it: unsigned, so without the iCloud entitlement.
+# Built the way run-ipad-simulator.sh builds it: unsigned, so without the iCloud entitlement or sync.
 set -- -project ios/FieldGuide.xcodeproj -scheme FieldGuide-iPad \
-    -destination "platform=iOS Simulator,id=$DEVICE" -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO INFOPLIST_FILE=
+    -destination "platform=iOS Simulator,id=$DEVICE" -derivedDataPath ios/build CODE_SIGNING_ALLOWED=NO
 RESULT=ios/build/UITests.xcresult
 rm -rf "$RESULT"
 set -- "$@" -resultBundlePath "$RESULT"

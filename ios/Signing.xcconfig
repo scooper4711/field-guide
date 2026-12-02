@@ -12,10 +12,17 @@
 DEVELOPMENT_TEAM = 9SWRBY8HN9
 PRODUCT_BUNDLE_IDENTIFIER = io.github.scooper4711.FieldGuide
 
-// The suite's iCloud container, which Info.plist names (TablesideSyncContainer) so that the shared library and its
-// art sync. It is in the entitlements of the publishing team: with another team, empty it in Local.xcconfig and
-// remove that container from the entitlements, and the library stays on the device.
-TABLESIDE_SYNC_CONTAINER = iCloud.io.github.scooper4711.tableside
+// The iCloud containers, which Info.plist names: the suite's (TablesideSyncContainer), so that the shared library and
+// its art sync, and Field Guide's (LoreSyncContainer), for the books' lore. They are in the entitlements of the
+// publishing team: with another team, empty both in Local.xcconfig and remove them from the entitlements, and the
+// library and lore stay on the device.
+//
+// An unsigned build (CODE_SIGNING_ALLOWED=NO, as the simulator scripts build) has no entitlements, and CloudKit stops
+// an app that makes a container it isn't entitled to. So it names none, and doesn't sync.
+TABLESIDE_SYNC_CONTAINER_YES = iCloud.io.github.scooper4711.tableside
+TABLESIDE_SYNC_CONTAINER = $(TABLESIDE_SYNC_CONTAINER_$(CODE_SIGNING_ALLOWED))
+LORE_SYNC_CONTAINER_YES = iCloud.io.github.scooper4711.FieldGuide
+LORE_SYNC_CONTAINER = $(LORE_SYNC_CONTAINER_$(CODE_SIGNING_ALLOWED))
 
 // The CloudKit environment, which Info.plist names (TablesideSyncEnvironment). Builds installed from Xcode use
 // Development and archives use Production. The shared library must know which, as its sync state fits only one.

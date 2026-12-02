@@ -3,9 +3,10 @@
 <!-- Keys Xcode can't generate, merged into the Info.plist it writes (GENERATE_INFOPLIST_FILE). -->
 <plist version="1.0">
 <dict>
-    <!-- The iCloud container lore syncs through; the app syncs only when this is present (LoreSyncStatus). -->
+    <!-- The iCloud container lore syncs through; the app syncs only when this names one (LoreSyncStatus).
+         Signing.xcconfig sets it. -->
     <key>LoreSyncContainer</key>
-    <string>iCloud.io.github.scooper4711.FieldGuide</string>
+    <string>$(LORE_SYNC_CONTAINER)</string>
     <!-- The suite's container the shared library and its art sync through, and its CloudKit environment; the app
          syncs the library only when this names one (tabletop-kit library sync R6.1). Signing.xcconfig sets both. -->
     <key>TablesideSyncContainer</key>
