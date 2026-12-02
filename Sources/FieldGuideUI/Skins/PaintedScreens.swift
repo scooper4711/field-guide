@@ -81,7 +81,7 @@ struct EntryHeading: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Text(name.uppercased()).font(.title2.width(.condensed).bold())
+            Text(name).font(.title2.width(.condensed).bold()).textCase(.uppercase)
                 .padding(.vertical, 6).padding(.horizontal, skin.face(.heading) == nil ? 0 : 16)
                 .skinFace(.heading) { $0 }
                 .accessibilityAddTraits(.isHeader)
@@ -94,14 +94,15 @@ struct EntryHeading: View {
 }
 
 extension Skin {
-    /// The stylesheet that gives a page the panel's ink and hides its heading's name, which `EntryHeading` shows; the
-    /// heading's action glyph stays, at `entry.css`'s size. Nil in Flat.
+    /// The stylesheet that gives a page the panel's ink and hides its heading's name, which `EntryHeading` shows, from
+    /// sight and VoiceOver; the heading's action glyph stays, at `entry.css`'s size. Nil in Flat.
     var pageStyle: String? {
         style(of: .panel).map { $0 + Self.hiddenName + "body{padding:4px 0 24px}" }
     }
 
     private static let hiddenName =
-        ".entry-header h1{font-size:0;letter-spacing:0}.entry-header h1 .action-glyph{font-size:25px}"
+        ".entry-header h1{font-size:0;letter-spacing:0;visibility:hidden}"
+        + ".entry-header h1 .action-glyph{font-size:25px;visibility:visible}"
 
     /// The same for a popover's page, which keeps its own heading.
     var peekStyle: String? { style(of: .popover) }

@@ -41,6 +41,11 @@ enum AppSkins {
 
     @MainActor private static var loaded: [URL: SkinArt] = [:]
 
+    /// Whether Style is offered: when a painted skin's art is all there.
+    @MainActor static func offersStyle(in data: DataLocation) -> Bool {
+        !catalog.completeSkins(in: art(in: data)).isEmpty
+    }
+
     /// The game whose skin a system wears.
     static func game(of system: GameSystem) -> SkinGame {
         system == .starfinder ? .starfinder : .pathfinder
@@ -53,8 +58,8 @@ extension DataLocation {
 }
 
 extension View {
-    /// The skin of the system shown, by this device's style. Sheets and the Mac's other windows don't inherit it:
-    /// each sets its own.
+    /// The skin of the system shown, by this device's style, for everything inside, the sheets presented there
+    /// included.
     func appSkin() -> some View { modifier(AppSkinModifier()) }
 }
 
@@ -74,7 +79,7 @@ struct StylePicker: View {
     @AppStorage(AppStyle.key) private var style = AppStyle.standard
 
     var body: some View {
-        if !AppSkins.catalog.completeSkins(in: AppSkins.art(in: data)).isEmpty {
+        if AppSkins.offersStyle(in: data) {
             Picker("Style", selection: $style) {
                 ForEach(SkinStyle.allCases) { Text($0.title).tag($0) }
             }

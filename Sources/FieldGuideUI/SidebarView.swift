@@ -28,7 +28,9 @@ struct SidebarView: View {
             #if os(iOS)
             Button("About", systemImage: "info.circle") { isShowingAbout = true }
             // The Mac has Style in the View menu.
-            Menu("Style", systemImage: "paintbrush") { StylePicker(data: store.data).pickerStyle(.inline) }
+            if AppSkins.offersStyle(in: store.data) {
+                Menu("Style", systemImage: "paintbrush") { StylePicker(data: store.data).pickerStyle(.inline) }
+            }
             #endif
         }
         .focusedSceneValue(\.isShowingSourcebooks, $isShowingSourcebooks)

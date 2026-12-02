@@ -37,15 +37,19 @@ struct AppSkinTests {
 
     @Test("Without the art, Painted shows Flat and Style isn't offered")
     func missingArt() throws {
-        let art = SkinArt(folder: try Self.folder(with: []))
+        let data = try Self.data(with: [])
+        let art = AppSkins.art(in: data)
         #expect(AppSkins.catalog.completeSkins(in: art).isEmpty)
         #expect(AppSkins.catalog.skin(.painted, for: .pathfinder, art: art).id == .flat)
+        #expect(!AppSkins.offersStyle(in: data))
     }
 
     @Test("With every piece, Painted wears the game's skin and Flat stays flat", arguments: SkinGame.allCases)
     func completeArt(game: SkinGame) throws {
         let names = try SkinArtManifest.pieces(groups: [.levels], adding: []).map(\.name)
-        let art = SkinArt(folder: try Self.folder(with: names))
+        let data = try Self.data(with: names)
+        let art = AppSkins.art(in: data)
+        #expect(AppSkins.offersStyle(in: data))
         let expected: SkinID = game == .pathfinder ? .parchment : .starship
         #expect(AppSkins.catalog.skin(.painted, for: game, art: art).id == expected)
         #expect(AppSkins.catalog.skin(.flat, for: game, art: art).id == .flat)
@@ -54,13 +58,13 @@ struct AppSkinTests {
     @Test("A page in Flat gets no stylesheet; a painted one the panel's ink, with its name hidden and its glyph kept")
     func pageStyle() throws {
         let names = try SkinArtManifest.pieces(groups: [.levels], adding: []).map(\.name)
-        let art = SkinArt(folder: try Self.folder(with: names))
+        let art = AppSkins.art(in: try Self.data(with: names))
         #expect(AppSkins.catalog.skin(.flat, for: .pathfinder, art: art).pageStyle == nil)
         let painted = AppSkins.catalog.skin(.painted, for: .starfinder, art: art)
         let style = try #require(painted.pageStyle)
         #expect(style.contains("--text:#"))
-        #expect(style.contains(".entry-header h1{font-size:0;"))
-        #expect(style.contains(".entry-header h1 .action-glyph{font-size:25px}"))
+        #expect(style.contains(".entry-header h1{font-size:0;letter-spacing:0;visibility:hidden}"))
+        #expect(style.contains(".entry-header h1 .action-glyph{font-size:25px;visibility:visible}"))
         #expect(painted.peekStyle?.contains("h1") == false)
     }
 
@@ -72,9 +76,16 @@ struct AppSkinTests {
             + "color-scheme:dark!important}")
     }
 
-    /// A folder holding a one-pixel PNG for each name.
-    private static func folder(with names: [String]) throws -> URL {
+    /// A data folder whose skin art has a one-pixel PNG for each name.
+    private static func data(with names: [String]) throws -> DataLocation {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let data = DataLocation(folder: folder)
+        try write(names, in: data.skinArt)
+        return data
+    }
+
+    /// A one-pixel PNG for each name, in a new folder.
+    private static func write(_ names: [String], in folder: URL) throws {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let pixel = try #require(CGContext(data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
                                            space: CGColorSpaceCreateDeviceRGB(),
@@ -86,6 +97,5 @@ struct AppSkinTests {
             CGImageDestinationAddImage(destination, pixel, nil)
             #expect(CGImageDestinationFinalize(destination))
         }
-        return folder
     }
 }
