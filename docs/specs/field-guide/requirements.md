@@ -51,6 +51,10 @@ Foundry VTT's compendium browser.
   in Classes. There is no Journals section: the Hero Point Deck is left out, and a journal no rule places is
   reported by the import instead of shown. Links to skill-action macros open the action they run.
 
+- R3.7 Each category has a symbol in the sidebar. Organized Play's is the Society emblem of the system shown: the
+  Pathfinder Society emblem's figure and star, without its ring, and the Starfinder Society emblem, in the row's
+  color, credited to Paizo with the other notices.
+
 ## R4 Browsing
 - R4.1 Each category lists its entries with a small image, name, level (where it has one) and type.
 - R4.2 Search matches names as you type, ignoring case and accents. A switch extends the search to the
