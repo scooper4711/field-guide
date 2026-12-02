@@ -58,10 +58,9 @@ struct FacetMenu: View {
                 }
             }
         } label: {
-            Text(FacetMenu.label(chosen: store.query.chosen[facet] ?? []))
-                .lineLimit(1)
-                .truncationMode(.middle)
+            FilterMenuLabel(text: FacetMenu.label(chosen: store.query.chosen[facet] ?? []))
         }
+        .filterMenuStyle()
         .frame(maxWidth: 200, alignment: .trailing)
         .keepsMenuOpen()
         .accessibilityLabel(facet.title)
@@ -78,7 +77,29 @@ struct FacetMenu: View {
     }
 }
 
+/// A filter menu's label, drawn like the pills: the system's menu button took the popover's colors only after a
+/// choice, and was white until then.
+struct FilterMenuLabel: View {
+    let text: String
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Text(text).lineLimit(1).truncationMode(.middle)
+            Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold)).opacity(0.7)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 4)
+        .background(.quaternary, in: Capsule())
+        .contentShape(Capsule())
+    }
+}
+
 extension View {
+    /// A menu that shows only its label, as the filters draw it.
+    func filterMenuStyle() -> some View {
+        menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden)
+    }
+
     /// iOS closes a menu after each choice otherwise; the Mac's menus close anyway.
     fileprivate func keepsMenuOpen() -> some View {
         #if os(iOS)
