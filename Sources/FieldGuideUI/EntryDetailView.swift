@@ -194,9 +194,9 @@ struct PageView: View {
         }
     }
 
-    /// The entry's level, when its category has levels and the list holds it.
+    /// The entry's level, whichever list it was opened from; nil when it has none.
     private func level(of page: EntryPage) -> Int? {
-        store.entries.first { $0.id == page.id }?.level
+        store.level(page.id)
     }
 
     /// A creature's lore from the user's books, else the lore the import kept (the Paizo Blog's); nil for none.

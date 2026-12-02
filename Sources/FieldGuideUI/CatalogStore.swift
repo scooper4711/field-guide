@@ -186,6 +186,12 @@ public final class CatalogStore {
         return try? catalog?.page(of: id)
     }
 
+    /// An entry's level, whichever category it is in; nil when it has none.
+    public func level(_ id: String) -> Int? {
+        if let added = addedEntries.first(where: { $0.id == id }) { return added.level }
+        return (try? catalog?.level(of: id)) ?? nil
+    }
+
     private func added(in system: GameSystem, category: EntryCategory? = nil) -> [EntrySummary] {
         addedEntries.filter { $0.system == system && (category == nil || $0.category == category) }
     }

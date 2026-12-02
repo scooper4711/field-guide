@@ -54,6 +54,15 @@ public final class Catalog {
         return page
     }
 
+    /// The entry's level, or nil when it has none or there is no such entry.
+    public func level(of id: String) throws -> Int? {
+        var level: Int?
+        try database.query("SELECT level FROM entries WHERE id = ?", [.text(id)]) { row in
+            level = row.integer(0)
+        }
+        return level
+    }
+
     /// The category an entry is listed in, or nil when there is no such entry.
     public func category(of id: String) throws -> EntryCategory? {
         var category: EntryCategory?
