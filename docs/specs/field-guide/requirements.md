@@ -62,6 +62,13 @@ Foundry VTT's compendium browser.
 - R4.3 Filters: level range, rarity, traits and source in every category that has them, plus each
   category's own: action type; creature size; equipment type; feat category; hazard complexity; spell
   rank, kind (cantrip, focus, ritual), tradition and casting time.
+  The filters open in a popover sized to what they hold (on an iPhone, a sheet). A facet with up to 5 values
+  shows them as pills with their counts, one with 6 to 12 as a menu, and one with more as a field: typing part
+  of a value suggests the values containing it, and chosen values show as chips with an ✕. The fields come last.
+  The level range reads as two menus, lowest and highest ("5 – 8"); each grays out the levels that would put the
+  lower above the higher, so both may be the same level but the range can't be reversed. Where an entry can
+  hold several values (traits, tradition) the user chooses whether it must have all the chosen values or any of
+  them: all for traits, any for tradition at first. Other facets match any chosen value, as an entry holds only one.
 - R4.4 Sort by name or by level.
 - R4.5 The number of matching entries is shown.
 - R4.6 Search Everything, in the sidebar and from a button beside the entry, searches every category of the
@@ -81,7 +88,7 @@ Foundry VTT's compendium browser.
   `FormulaWording`).
 - R5.3 Links to other compendium entries and traits open their page in a popover beside the link, sized to the
   page up to 460 by 560 points; on an iPhone, in a sheet as wide as the screen. Its Open shows a listed entry as if chosen in the sidebar (its category, the row
-  selected and scrolled to), at the tab or heading the link names; a trait's page is pushed onto the entry's.
+  selected and fully visible, scrolled to if need be), at the tab or heading the link names; a trait's page is pushed onto the entry's.
   Back works like a browser's: it steps back through the pages followed, then to each entry left, however it
   was left (Open, the list, Search Everything), as it was. Links to entries the app doesn't hold read as plain
   text.

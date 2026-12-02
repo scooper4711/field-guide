@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Organized Play shows the Pathfinder Society or Starfinder Society emblem instead of three people
+- Filters open in a popover sized to what they hold. Type part of a trait or source to find it; short lists are
+  buttons or a menu. Traits and traditions can match all the chosen ones or any of them
 - Entries without an icon of their own show a fitting one instead of their category's symbol: an item takes the
   icon of items like it, by its traits too, so a potion shows a bottle, and each category has an icon for the rest
 - The GM Screen list is grouped under its sections: Playing the Game, Running the Game and the others
@@ -31,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On a new install, an iPad in portrait shows the categories instead of hiding them
 - On the Mac, Search Everything keeps the keyboard as you type, instead of losing it after the first letter
 - On an iPhone, the page a link opens fits the screen instead of being cut off at both sides
+- The list shows the whole row of the entry you open from a link or a search, instead of leaving it out of sight
 
 ## [2.0.1] - 2026-11-21
 

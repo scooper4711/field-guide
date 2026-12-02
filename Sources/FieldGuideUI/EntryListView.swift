@@ -5,27 +5,22 @@ import SwiftUI
 struct EntryListView: View {
     @Environment(CatalogStore.self) private var store
     @Binding var selection: String?
+    private static let scrollPasses = 6
     @State private var showsFilters = false
+    /// The entry last picked in the list itself.
+    @State private var chosenInList: String?
     @Environment(\.showsOneColumn) private var showsOneColumn
 
     var body: some View {
         @Bindable var store = store
         ScrollViewReader { reader in
             list(store: store)
-                // An entry opened from a link shows in the list, which may have been elsewhere.
-                .onChange(of: selection) {
-                    guard let selection else { return }
-                    withAnimation { reader.scrollTo(selection, anchor: .center) }
-                }
+                .task(id: selection) { await showSelection(with: reader) }
         }
         .searchable(text: $store.query.text, prompt: store.query.searchesText ? "Search text" : "Search names")
         .navigationTitle(store.category?.title ?? "")
         .toolbar { toolbar }
         .safeAreaInset(edge: Self.countEdge) { countBar }
-        .sheet(isPresented: $showsFilters) {
-            FilterView()
-                .environment(store)
-        }
         .overlay {
             if store.results.isEmpty, !store.entries.isEmpty {
                 ContentUnavailableView.search
@@ -33,8 +28,23 @@ struct EntryListView: View {
         }
     }
 
+    /// Scrolls to an entry chosen elsewhere, such as a link's Open, as far as it takes for its row to show. A list
+    /// only estimates the heights of rows that haven't shown, so the row can move as the rows around it are laid
+    /// out: it is scrolled to again until they have settled. It also happens when the list appears again, as after Back
+    /// on an iPhone, where the list was covered when the entry was opened.
+    private func showSelection(with reader: ScrollViewProxy) async {
+        guard selection != chosenInList else { return }
+        chosenInList = nil
+        guard let selection else { return }
+        for _ in 0..<Self.scrollPasses {
+            guard !Task.isCancelled else { return }
+            reader.scrollTo(selection)
+            try? await Task.sleep(for: .milliseconds(50))
+        }
+    }
+
     private func list(store: CatalogStore) -> some View {
-        List(selection: $selection) {
+        List(selection: Binding(get: { selection }, set: { choose($0) })) {
             if let order = store.category?.sectionOrder {
                 ForEach(EntryGroup.bySection(store.results, order: order)) { group in
                     Section(group.title) { rows(group.entries) }
@@ -44,6 +54,12 @@ struct EntryListView: View {
             }
         }
         .listStyle(.plain)
+    }
+
+    /// A row the reader picks is already showing, so the list stays where it is.
+    private func choose(_ id: String?) {
+        chosenInList = id
+        selection = id
     }
 
     private func rows(_ entries: [EntrySummary]) -> some View {
@@ -82,6 +98,11 @@ struct EntryListView: View {
             } label: {
                 Label("Filters", systemImage: store.query.isFiltered
                       ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+            }
+            // A popover from the button; an iPhone shows it as a sheet.
+            .popover(isPresented: $showsFilters) {
+                FilterView(isSheet: showsOneColumn)
+                    .environment(store)
             }
         }
     }

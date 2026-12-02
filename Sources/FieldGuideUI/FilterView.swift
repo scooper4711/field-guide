@@ -1,117 +1,214 @@
 import FieldGuideKit
 import SwiftUI
 
-/// The level range and each facet's values, for narrowing the list.
+/// The level range and each facet's values, for narrowing the list, in a popover sized to what they hold.
 struct FilterView: View {
+    static let width: CGFloat = 380
+    static let maximumHeight: CGFloat = 640
     @Environment(CatalogStore.self) private var store
     @Environment(\.dismiss) private var dismiss
+    /// True where the filters fill a sheet, as on an iPhone, which then needs a way to close it.
+    let isSheet: Bool
+
+    @State private var contentHeight: CGFloat?
 
     var body: some View {
+        // One scroll view, sized to the filters up to the limit. Switching to a scroll view only when they didn't fit
+        // made a new field when the keyboard shrank the popover, and the field lost the keyboard.
+        ScrollView {
+            content.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .frame(width: isSheet ? nil : Self.width)
+        .modifier(PopoverHeight(height: isSheet ? nil : fittedHeight))
+    }
+
+    private var fittedHeight: CGFloat {
+        min(contentHeight ?? Self.maximumHeight, Self.maximumHeight)
+    }
+
+    private var content: some View {
         @Bindable var store = store
-        NavigationStack {
-            Form {
-                if let range = store.levelRange {
-                    LevelRangeSection(range: range, minimum: $store.query.minimumLevel,
-                                      maximum: $store.query.maximumLevel)
-                }
-                ForEach(store.facets.filter { !store.options.values(of: $0).isEmpty }) { facet in
-                    FacetSection(facet: facet)
-                }
+        return VStack(alignment: .leading, spacing: 18) {
+            if let range = store.levelRange {
+                LevelRange(range: range, minimum: $store.query.minimumLevel, maximum: $store.query.maximumLevel)
             }
-            .navigationTitle("Filters")
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Clear") { store.query = EntryQuery(text: store.query.text,
-                                                               searchesText: store.query.searchesText) }
+            ForEach(FacetControl.ordered(store.facets, options: store.options)) { facet in
+                FacetFilter(facet: facet)
+            }
+            HStack {
+                Spacer()
+                Button("Clear Filters") {
+                    store.query = EntryQuery(text: store.query.text, searchesText: store.query.searchesText)
                 }
-                ToolbarItem(placement: .confirmationAction) {
+                .disabled(!store.query.isFiltered)
+                // The count bar has a Clear Filters too.
+                .accessibilityIdentifier("FilterView.clear")
+                if isSheet {
                     Button("Done") { dismiss() }
+                        .bold()
                 }
             }
         }
+        .padding(20)
+    }
+}
+
+/// The popover's height, following the filters as suggestions or chips change it. The Mac's popover keeps its size
+/// while the frame allows it, so there the height is exact. iOS may give less, as when the keyboard is up, and then
+/// the filters scroll.
+private struct PopoverHeight: ViewModifier {
+    let height: CGFloat?
+
+    func body(content: Content) -> some View {
         #if os(macOS)
-        .frame(minWidth: 420, minHeight: 520)
+        content.frame(height: height)
+        #else
+        content.frame(idealHeight: height, maxHeight: height)
         #endif
     }
 }
 
-struct LevelRangeSection: View {
+/// The lowest and highest level to list.
+struct LevelRange: View {
     let range: ClosedRange<Int>
     @Binding var minimum: Int?
     @Binding var maximum: Int?
 
     var body: some View {
-        Section("Level") {
-            Stepper("From \(minimum ?? range.lowerBound)", value: bound($minimum, default: range.lowerBound), in: range)
-            Stepper("To \(maximum ?? range.upperBound)", value: bound($maximum, default: range.upperBound), in: range)
+        let lower = minimum ?? range.lowerBound
+        let upper = maximum ?? range.upperBound
+        HStack {
+            Text("Level").font(.headline)
+            Spacer()
+            LevelMenu(title: "Lowest Level", value: lower, levels: range,
+                      allowed: LevelBounds.lowerChoices(in: range, upper: upper)) {
+                set($minimum, $0, unset: range.lowerBound)
+            }
+            Text("–")
+            LevelMenu(title: "Highest Level", value: upper, levels: range,
+                      allowed: LevelBounds.upperChoices(in: range, lower: lower)) {
+                set($maximum, $0, unset: range.upperBound)
+            }
         }
     }
 
-    /// A binding that reads the default when no bound is set and clears the bound when set back to it.
-    private func bound(_ value: Binding<Int?>, default fallback: Int) -> Binding<Int> {
-        Binding(get: { value.wrappedValue ?? fallback },
-                set: { value.wrappedValue = $0 == fallback ? nil : $0 })
+    /// Sets a bound, clearing it when set to the end of the range, where it doesn't narrow the list.
+    private func set(_ bound: Binding<Int?>, _ value: Int, unset: Int) {
+        bound.wrappedValue = value == unset ? nil : value
     }
 }
 
-/// A facet's values as toggles; long lists (traits, sources) get their own searchable page.
-struct FacetSection: View {
+/// The levels each end of the range may take, so that the lower can't pass the upper: both may be the same level.
+/// The other end may lie outside the range, as after switching to a system whose levels end sooner: it counts as
+/// the range's nearest end.
+enum LevelBounds {
+    static func lowerChoices(in range: ClosedRange<Int>, upper: Int) -> ClosedRange<Int> {
+        range.lowerBound...range.clamped(upper)
+    }
+
+    static func upperChoices(in range: ClosedRange<Int>, lower: Int) -> ClosedRange<Int> {
+        range.clamped(lower)...range.upperBound
+    }
+}
+
+extension ClosedRange<Int> {
+    /// The value, or the end of the range nearest to it.
+    func clamped(_ value: Int) -> Int {
+        Swift.min(Swift.max(value, lowerBound), upperBound)
+    }
+}
+
+/// One end of the level range, as a menu of every level; those it can't take are grayed out.
+private struct LevelMenu: View {
+    let title: String
+    let value: Int
+    let levels: ClosedRange<Int>
+    let allowed: ClosedRange<Int>
+    let choose: (Int) -> Void
+
+    var body: some View {
+        Menu {
+            ForEach(Array(levels), id: \.self) { level in
+                Button { choose(level) } label: {
+                    if level == value { Label("\(level)", systemImage: "checkmark") } else { Text("\(level)") }
+                }
+                .disabled(!allowed.contains(level))
+            }
+        } label: {
+            Text("\(value)").monospacedDigit()
+        }
+        .fixedSize()
+        .accessibilityLabel(title)
+        .accessibilityValue("\(value)")
+    }
+}
+
+/// One facet: its title, the control that suits how many values it has, and All or Any where that applies.
+struct FacetFilter: View {
     @Environment(CatalogStore.self) private var store
     let facet: Facet
-
-    private static let inlineLimit = 12
 
     var body: some View {
         let values = store.options.values(of: facet)
-        Section(facet.title) {
-            if values.count > Self.inlineLimit {
-                NavigationLink {
-                    FacetValuesList(facet: facet, values: values)
-                } label: {
-                    LabeledContent(facet.matchesAll ? "Must Have All" : "Any Of", value: chosenSummary)
+        let kind = FacetControl.kind(valueCount: values.count)
+        VStack(alignment: .leading, spacing: 6) {
+            if kind == .menu {
+                HStack {
+                    // The title keeps its room; a long choice in the menu is cut short instead.
+                    Text(facet.title).font(.headline).layoutPriority(1)
+                    Spacer()
+                    FacetMenu(facet: facet, values: values)
                 }
             } else {
-                ForEach(values, id: \.self) { FacetToggle(facet: facet, value: $0) }
+                Text(facet.title).font(.headline)
+                if kind == .pills {
+                    FacetPills(facet: facet, values: values)
+                } else {
+                    FacetTokenField(facet: facet, values: values)
+                }
+            }
+            if facet.holdsSeveral {
+                AllOrAny(facet: facet)
             }
         }
     }
+}
 
-    private var chosenSummary: String {
-        let chosen = store.query.chosen[facet] ?? []
-        return chosen.isEmpty ? "All" : chosen.sorted().joined(separator: ", ")
+/// Which control a facet gets, by how many values it has.
+enum FacetControl: Equatable {
+    case pills, menu, tokenField
+
+    static let pillLimit = 5
+    static let menuLimit = 12
+
+    /// The facets that have values, those with a token field last, each group in its own order.
+    static func ordered(_ facets: [Facet], options: FacetOptions) -> [Facet] {
+        let shown = facets.filter { !options.values(of: $0).isEmpty }
+        let isField = { (facet: Facet) in kind(valueCount: options.values(of: facet).count) == .tokenField }
+        return shown.filter { !isField($0) } + shown.filter(isField)
+    }
+
+    static func kind(valueCount: Int) -> FacetControl {
+        if valueCount <= pillLimit { return .pills }
+        return valueCount <= menuLimit ? .menu : .tokenField
     }
 }
 
-struct FacetValuesList: View {
-    let facet: Facet
-    let values: [String]
-    @State private var search = ""
-
-    var body: some View {
-        List(values.filter { search.isEmpty || $0.localizedCaseInsensitiveContains(search) }, id: \.self) {
-            FacetToggle(facet: facet, value: $0)
-        }
-        .searchable(text: $search)
-        .navigationTitle(facet.title)
-    }
-}
-
-struct FacetToggle: View {
+/// Whether an entry must have all the chosen values or any of them.
+private struct AllOrAny: View {
     @Environment(CatalogStore.self) private var store
     let facet: Facet
-    let value: String
 
     var body: some View {
         @Bindable var store = store
-        Toggle(isOn: Binding(
-            get: { store.query.chosen[facet]?.contains(value) ?? false },
-            set: { isOn in
-                var chosen = store.query.chosen[facet] ?? []
-                if isOn { chosen.insert(value) } else { chosen.remove(value) }
-                store.query.chosen[facet] = chosen
-            }
-        )) {
-            LabeledContent(value, value: store.options.count(of: value, in: facet).formatted())
+        Picker(facet.title, selection: Binding(get: { store.query.requiresAll(facet) },
+                                                set: { store.query.requiresAll[facet] = $0 })) {
+            Text("All of These").tag(true)
+            Text("Any of These").tag(false)
         }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+        .fixedSize()
     }
 }

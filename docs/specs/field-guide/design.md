@@ -5,7 +5,11 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
 ## Targets
 - `FieldGuideKit` (iOS, macOS): the catalog model and its SQLite store. `GameSystem` (pf2e, sf2e),
   `EntryCategory` (not `Category`, which clashes with an Objective-C type), `EntrySummary` (what lists and filters need), `Catalog` (reads the database), `EntryQuery`
-  (search text, filters and sort, applied in memory), `FacetValues` (the filter options of a list).
+  (search text, filters and sort, applied in memory), `FacetValues` (the filter options of a list). A facet's
+  `holdsSeveral` says whether All/Any applies; `EntryQuery.requiresAll(_:)` reads the user's choice, else the
+  facet's default. `FacetControl.kind(valueCount:)` picks pills, a menu or a token field (`ordered` puts the fields last;
+  `LevelBounds` gives each end of the level range the levels it may take), the field being `FacetTokenField`, whose
+  `suggestions` put values starting with the typed text before those containing it).
 - `CompendiumImport` (macOS): reads the pf2e repository and writes the database and images. Code that
   Turnkeeper's `FoundryImport` already proved (JSON access, pack manifests, enricher scanning, the
   Foundry art mapping) is adapted rather than shared, so the two apps change independently.
@@ -257,6 +261,9 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
   is recorded the same way, through `selection`'s `didSet`. `goBack` pops the path, then the history; a switch
   of system forgets the history. macOS shows the stack's own Back on followed pages, so `EntryDetailView` adds
   a Back button to the entry's page only.
+- The list shows an entry chosen elsewhere: `EntryListView` scrolls to its row, no farther than it takes, and again
+  while rows are laid out, since a list only estimates the heights of rows that haven't shown. A row picked in the
+  list is left where it is.
 - `CategoryIcon` draws a category's SF symbol, or for Organized Play the Society emblem of the system: template
   SVGs in `Icons.xcassets`: the figure and star of a copy of Paizo's Pathfinder Society emblem
   (`Pathfinder Society Logo.svg`), and Stephen's simplified SVG rendering of the Starfinder Second
