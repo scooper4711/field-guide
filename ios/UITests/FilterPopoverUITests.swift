@@ -1,0 +1,40 @@
+import XCTest
+
+/// The filters open in a popover from the list's Filters button: typing part of a trait suggests it, a suggestion
+/// becomes a chip, and the list narrows to it; Clear Filters lists everything again.
+final class FilterPopoverUITests: XCTestCase {
+    private var app: XCUIApplication!
+
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        app = XCUIApplication()
+        app.launchArguments += ["-system", "pf2e", "-category", "equipment"]
+        XCUIDevice.shared.orientation = .landscapeLeft
+    }
+
+    override func tearDown() {
+        XCUIDevice.shared.orientation = .portrait
+        super.tearDown()
+    }
+
+    func testATypedTraitNarrowsTheList() {
+        app.launch()
+        let count = app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "[0-9,.  ]+ of [0-9,.  ]+"))
+            .firstMatch
+        XCTAssertTrue(count.waitForExistence(timeout: 15), app.debugDescription)
+        let everything = count.label
+        app.buttons["Filters"].firstMatch.tap()
+        let field = app.textFields["Traits Field"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10), app.debugDescription)
+        field.tap()
+        field.typeText("agil")
+        let suggestion = app.buttons["Agile"].firstMatch
+        XCTAssertTrue(suggestion.waitForExistence(timeout: 5), app.debugDescription)
+        suggestion.tap()
+        XCTAssertTrue(app.buttons["Remove Agile"].waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertNotEqual(count.label, everything, app.debugDescription)
+        app.buttons["FilterView.clear"].tap()
+        XCTAssertFalse(app.buttons["Remove Agile"].waitForExistence(timeout: 2), app.debugDescription)
+        XCTAssertEqual(count.label, everything, app.debugDescription)
+    }
+}

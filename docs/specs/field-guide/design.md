@@ -5,7 +5,11 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
 ## Targets
 - `FieldGuideKit` (iOS, macOS): the catalog model and its SQLite store. `GameSystem` (pf2e, sf2e),
   `EntryCategory` (not `Category`, which clashes with an Objective-C type), `EntrySummary` (what lists and filters need), `Catalog` (reads the database), `EntryQuery`
-  (search text, filters and sort, applied in memory), `FacetValues` (the filter options of a list).
+  (search text, filters and sort, applied in memory), `FacetValues` (the filter options of a list). A facet's
+  `holdsSeveral` says whether All/Any applies; `EntryQuery.requiresAll(_:)` reads the user's choice, else the
+  facet's default. `FacetControl.kind(valueCount:)` picks pills, a menu or a token field (`ordered` puts the fields last;
+  `LevelBounds` gives each end of the level range the levels it may take), the field being `FacetTokenField`, whose
+  `suggestions` put values starting with the typed text before those containing it).
 - `CompendiumImport` (macOS): reads the pf2e repository and writes the database and images. Code that
   Turnkeeper's `FoundryImport` already proved (JSON access, pack manifests, enricher scanning, the
   Foundry art mapping) is adapted rather than shared, so the two apps change independently.

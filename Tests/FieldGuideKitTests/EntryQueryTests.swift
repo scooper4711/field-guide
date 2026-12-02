@@ -47,6 +47,25 @@ func summary(_ name: String, level: Int? = 1, facets: [Facet: [String]] = [:]) -
         #expect(query.apply(to: entries).count == 4)
     }
 
+    @Test("Traits can match any chosen one, tradition all; a facet with one value per entry can't require all")
+    func allOrAny() {
+        var query = EntryQuery()
+        query.chosen[.traits] = ["Healing", "Fire"]
+        #expect(query.apply(to: entries).isEmpty)
+        query.requiresAll[.traits] = false
+        #expect(query.apply(to: entries).map(\.name) == ["Fireball", "Élan Vital"])
+        let spells = [summary("Heal", facets: [.tradition: ["Divine", "Primal"]]),
+                      summary("Bless", facets: [.tradition: ["Divine"]])]
+        query = EntryQuery()
+        query.chosen[.tradition] = ["Divine", "Primal"]
+        #expect(query.apply(to: spells).count == 2 && !query.requiresAll(.tradition))
+        query.requiresAll[.tradition] = true
+        #expect(query.apply(to: spells).map(\.name) == ["Heal"])
+        query.requiresAll[.rarity] = true
+        query.chosen = [.rarity: ["Common", "Uncommon"]]
+        #expect(!query.requiresAll(.rarity) && query.apply(to: entries).count == 3)
+    }
+
     @Test func sortsByLevelThenNameWithUnleveledLast() {
         var query = EntryQuery()
         query.sort = .level
@@ -103,7 +122,8 @@ func summary(_ name: String, level: Int? = 1, facets: [Facet: [String]] = [:]) -
         #expect(EntryCategory.organizedPlay.symbol == "person.3")
         #expect(EntryCategory.organizedPlay.singularTitle == "Organized Play" && !EntryCategory.organizedPlay.hasLevels)
         #expect(EntryCategory.organizedPlay.facets == [.section])
-        #expect(Facet.allCases.allSatisfy { !$0.title.isEmpty } && Facet.traits.matchesAll && !Facet.rarity.matchesAll)
+        #expect(Facet.allCases.allSatisfy { !$0.title.isEmpty })
+        #expect(Facet.traits.requiresAllAtFirst && !Facet.rarity.holdsSeveral)
         #expect(GameSystem.pathfinder.title == "Pathfinder" && GameSystem.starfinder.title == "Starfinder")
     }
 }
