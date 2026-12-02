@@ -33,7 +33,7 @@ struct FilterView: View {
             if let range = store.levelRange {
                 LevelRange(range: range, minimum: $store.query.minimumLevel, maximum: $store.query.maximumLevel)
             }
-            ForEach(store.facets.filter { !store.options.values(of: $0).isEmpty }) { facet in
+            ForEach(FacetControl.ordered(store.facets, options: store.options)) { facet in
                 FacetFilter(facet: facet)
             }
             HStack {
@@ -76,19 +76,62 @@ struct LevelRange: View {
     @Binding var maximum: Int?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        let lower = minimum ?? range.lowerBound
+        let upper = maximum ?? range.upperBound
+        HStack {
             Text("Level").font(.headline)
-            Stepper("From \(minimum ?? range.lowerBound)", value: bound($minimum, default: range.lowerBound),
-                    in: range)
-            Stepper("To \(maximum ?? range.upperBound)", value: bound($maximum, default: range.upperBound),
-                    in: range)
+            Spacer()
+            LevelMenu(title: "Lowest Level", value: lower, levels: range,
+                      allowed: LevelBounds.lowerChoices(in: range, upper: upper)) {
+                set($minimum, $0, unset: range.lowerBound)
+            }
+            Text("–")
+            LevelMenu(title: "Highest Level", value: upper, levels: range,
+                      allowed: LevelBounds.upperChoices(in: range, lower: lower)) {
+                set($maximum, $0, unset: range.upperBound)
+            }
         }
     }
 
-    /// A binding that reads the default when no bound is set and clears the bound when set back to it.
-    private func bound(_ value: Binding<Int?>, default fallback: Int) -> Binding<Int> {
-        Binding(get: { value.wrappedValue ?? fallback },
-                set: { value.wrappedValue = $0 == fallback ? nil : $0 })
+    /// Sets a bound, clearing it when set to the end of the range, where it doesn't narrow the list.
+    private func set(_ bound: Binding<Int?>, _ value: Int, unset: Int) {
+        bound.wrappedValue = value == unset ? nil : value
+    }
+}
+
+/// The levels each end of the range may take, so that the lower can't pass the upper: both may be the same level.
+enum LevelBounds {
+    static func lowerChoices(in range: ClosedRange<Int>, upper: Int) -> ClosedRange<Int> {
+        range.lowerBound...min(upper, range.upperBound)
+    }
+
+    static func upperChoices(in range: ClosedRange<Int>, lower: Int) -> ClosedRange<Int> {
+        max(lower, range.lowerBound)...range.upperBound
+    }
+}
+
+/// One end of the level range, as a menu of every level; those it can't take are grayed out.
+private struct LevelMenu: View {
+    let title: String
+    let value: Int
+    let levels: ClosedRange<Int>
+    let allowed: ClosedRange<Int>
+    let choose: (Int) -> Void
+
+    var body: some View {
+        Menu {
+            ForEach(Array(levels), id: \.self) { level in
+                Button { choose(level) } label: {
+                    if level == value { Label("\(level)", systemImage: "checkmark") } else { Text("\(level)") }
+                }
+                .disabled(!allowed.contains(level))
+            }
+        } label: {
+            Text("\(value)").monospacedDigit()
+        }
+        .fixedSize()
+        .accessibilityLabel(title)
+        .accessibilityValue("\(value)")
     }
 }
 
@@ -129,6 +172,13 @@ enum FacetControl: Equatable {
 
     static let pillLimit = 5
     static let menuLimit = 12
+
+    /// The facets that have values, those with a token field last, each group in its own order.
+    static func ordered(_ facets: [Facet], options: FacetOptions) -> [Facet] {
+        let shown = facets.filter { !options.values(of: $0).isEmpty }
+        let isField = { (facet: Facet) in kind(valueCount: options.values(of: facet).count) == .tokenField }
+        return shown.filter { !isField($0) } + shown.filter(isField)
+    }
 
     static func kind(valueCount: Int) -> FacetControl {
         if valueCount <= pillLimit { return .pills }

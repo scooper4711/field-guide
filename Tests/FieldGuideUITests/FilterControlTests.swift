@@ -31,6 +31,22 @@ struct FilterControlTests {
         #expect(FacetMenu.label(chosen: ["Medium", "Small"]) == "2 Chosen")
     }
 
+    @Test("Facets with a token field come last; the rest keep their order")
+    func order() throws {
+        let store = try FilterViewTests.store()
+        // Rarity has 4 values (pills), size 8 (a menu), traits 16 (a field); source has none.
+        #expect(FacetControl.ordered([.rarity, .traits, .source, .size], options: store.options) ==
+                [.rarity, .size, .traits])
+    }
+
+    @Test("A level range's ends can meet but not cross", arguments: [
+        (5, 0...5, 5...20), (0, 0...0, 0...20), (20, 0...20, 20...20)
+    ])
+    func levelBounds(level: Int, lower: ClosedRange<Int>, upper: ClosedRange<Int>) {
+        #expect(LevelBounds.lowerChoices(in: 0...20, upper: level) == lower)
+        #expect(LevelBounds.upperChoices(in: 0...20, lower: level) == upper)
+    }
+
     @Test("Toggling a value chooses it, then unchooses it")
     func toggles() throws {
         let store = try CatalogStoreTests.store()
