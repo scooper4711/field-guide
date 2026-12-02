@@ -5,7 +5,8 @@
 # PF2E_REPO      a pf2e system repository to read instead of the release in pf2e.release, which is fetched
 #                into build/pf2e (scripts/fetch-pf2e.sh); release builds always use that release
 # FOUNDRY_APP    the Foundry app's public folder, for core icons; without it, icon-matches.tsv stands in
-# REXARD_PACKS   the folder holding the user's Rexard packs, for the entries' icons and the battle cards' art
+# REXARD_PACKS   the folder holding the user's Rexard packs, for the entries' icons, the battle cards' and the
+#                painted skins' art
 #                (default ~/git/rexard-packs)
 # COMMUNITY_USE  the folder holding Paizo's Community Use Package, for the deities' religious symbols
 #                (default ~/git/tableside-toolkit/community-use-artwork)
@@ -48,6 +49,11 @@ swift build -c release --product FieldGuideImport
     --artwork "$ARTWORK" --lorespire build/lorespire --out Generated
 echo "Copying the battle cards' art from $REXARD_PACKS..."
 swift run -c release CardArtImport "$REXARD_PACKS" Generated/CardArt
+# The painted skins' art, with the levels' pennant and hexagon. A skin missing any piece isn't offered: the app stays
+# Flat.
+echo "Copying the painted skins' art from $REXARD_PACKS..."
+rm -rf Generated/SkinArt
+swift run -c release SkinArtImport --with levels "$REXARD_PACKS" Generated/SkinArt
 # The pf2e update workflow compares this to decide whether a new pf2e release changes anything Field Guide shows.
 scripts/fingerprint.sh > import.sha256
 echo "See Generated/import-report.md for what could not be converted."
