@@ -58,17 +58,18 @@ struct FacetMenu: View {
                 }
             }
         } label: {
-            Text(FacetMenu.label(chosen: store.query.chosen[facet] ?? [], in: values))
+            Text(FacetMenu.label(chosen: store.query.chosen[facet] ?? []))
                 .lineLimit(1)
                 .truncationMode(.middle)
         }
         .frame(maxWidth: 200, alignment: .trailing)
         .keepsMenuOpen()
         .accessibilityLabel(facet.title)
+        .accessibilityValue(FacetMenu.label(chosen: store.query.chosen[facet] ?? []))
     }
 
     /// "Any" while nothing is chosen, the value when one is, else how many.
-    static func label(chosen: Set<String>, in values: [String]) -> String {
+    static func label(chosen: Set<String>) -> String {
         switch chosen.count {
         case 0: "Any"
         case 1: chosen.first ?? "Any"

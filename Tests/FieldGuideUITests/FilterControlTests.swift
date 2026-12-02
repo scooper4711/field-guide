@@ -24,11 +24,11 @@ struct FilterControlTests {
         #expect(FacetTokenField.suggestions(for: "trait", among: many, leaving: []).count == 6)
     }
 
-    @Test("A menu's label is Any, or the chosen values in order")
+    @Test("A menu's label is Any, the one value chosen, or how many are")
     func menuLabel() {
-        #expect(FacetMenu.label(chosen: [], in: ["Small", "Medium"]) == "Any")
-        #expect(FacetMenu.label(chosen: ["Medium"], in: ["Small", "Medium"]) == "Medium")
-        #expect(FacetMenu.label(chosen: ["Medium", "Small"], in: ["Small", "Medium", "Large"]) == "2 Chosen")
+        #expect(FacetMenu.label(chosen: []) == "Any")
+        #expect(FacetMenu.label(chosen: ["Medium"]) == "Medium")
+        #expect(FacetMenu.label(chosen: ["Medium", "Small"]) == "2 Chosen")
     }
 
     @Test("Toggling a value chooses it, then unchooses it")
