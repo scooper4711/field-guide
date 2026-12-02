@@ -40,7 +40,9 @@ struct FilterControlTests {
     }
 
     @Test("A level range's ends can meet but not cross", arguments: [
-        (5, 0...5, 5...20), (0, 0...0, 0...20), (20, 0...20, 20...20)
+        (5, 0...5, 5...20), (0, 0...0, 0...20), (20, 0...20, 20...20),
+        // Outside the range, as after switching to a system whose levels end sooner.
+        (25, 0...20, 20...20), (-3, 0...0, 0...20)
     ])
     func levelBounds(level: Int, lower: ClosedRange<Int>, upper: ClosedRange<Int>) {
         #expect(LevelBounds.lowerChoices(in: 0...20, upper: level) == lower)

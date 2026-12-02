@@ -100,13 +100,22 @@ struct LevelRange: View {
 }
 
 /// The levels each end of the range may take, so that the lower can't pass the upper: both may be the same level.
+/// The other end may lie outside the range, as after switching to a system whose levels end sooner: it counts as
+/// the range's nearest end.
 enum LevelBounds {
     static func lowerChoices(in range: ClosedRange<Int>, upper: Int) -> ClosedRange<Int> {
-        range.lowerBound...min(upper, range.upperBound)
+        range.lowerBound...range.clamped(upper)
     }
 
     static func upperChoices(in range: ClosedRange<Int>, lower: Int) -> ClosedRange<Int> {
-        max(lower, range.lowerBound)...range.upperBound
+        range.clamped(lower)...range.upperBound
+    }
+}
+
+extension ClosedRange<Int> {
+    /// The value, or the end of the range nearest to it.
+    func clamped(_ value: Int) -> Int {
+        Swift.min(Swift.max(value, lowerBound), upperBound)
     }
 }
 
