@@ -40,7 +40,9 @@ public struct FieldGuideApp: App {
         }
         .defaultSize(width: 1280, height: 820)
         .onChange(of: scenePhase) { _, phase in
-            if phase == .background { Task { await pdfArt.closeSharedLibrary() } }
+            if phase == .background {
+                BackgroundTime.system.finish("Close the shared library") { await pdfArt.closeSharedLibrary() }
+            }
             if phase == .active { pdfArt.resumeSharedLibrary() }
         }
         .handlesExternalEvents(matching: ["*"])

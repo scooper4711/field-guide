@@ -144,7 +144,8 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
   counter is read before the first read of the library; `startFollowingSharedLibrary()` observes
   `SharedLibraryChange` and asks `changes(since:)` what changed: the creature tables read the contents again, the art tables refresh the art catalog. The art
   catalog is read again once per burst of changes, and not during the app's own import. Going to the background
-  closes the database (`closeSharedLibrary()`, R5.4 there) and ignores changes until the app is active again
+  closes the database (`closeSharedLibrary()`, R5.4 there), in background time asked of iOS (`BackgroundTime`): closing
+  writes the journal back into the database, and iOS kills an app suspended while it holds that file's lock and ignores changes until the app is active again
   (`resumeSharedLibrary()`), which reads what changed meanwhile.
 - Library sync (R6.7 to R6.9), `ArtModel+CloudSync.swift`. `startCloudSync()` runs at launch only when the art
   library is the shared one (`SharedLibraryOpening.isShared`) and the build names `TablesideSyncContainer`: the
