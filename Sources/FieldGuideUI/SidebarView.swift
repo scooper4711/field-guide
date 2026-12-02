@@ -1,5 +1,6 @@
 import AppNotices
 import FieldGuideKit
+import PaintedSkins
 import SwiftUI
 
 /// The categories under the system switch, or, while searching everything, the matches.
@@ -26,6 +27,8 @@ struct SidebarView: View {
             // The Mac has About in the app menu.
             #if os(iOS)
             Button("About", systemImage: "info.circle") { isShowingAbout = true }
+            // The Mac has Style in the View menu.
+            Menu("Style", systemImage: "paintbrush") { StylePicker(data: store.data).pickerStyle(.inline) }
             #endif
         }
         .focusedSceneValue(\.isShowingSourcebooks, $isShowingSourcebooks)
@@ -76,6 +79,7 @@ struct SidebarView: View {
         return List(selection: showsOneColumn ? nil : $store.category) {
             Section { categoryRows } header: { systemPicker.padding(.bottom, 8) }
         }
+        .skinScreen()
     }
     #endif
 
@@ -84,6 +88,7 @@ struct SidebarView: View {
             if showsOneColumn {
                 Button { open(category) } label: { CategoryButtonLabel(category: category, system: store.system) }
                     .tint(.primary)
+                    .entryRow(.waiting)
             } else {
                 Label { Text(category.title) } icon: { CategoryIcon(category: category, system: store.system) }
                     .tag(category)

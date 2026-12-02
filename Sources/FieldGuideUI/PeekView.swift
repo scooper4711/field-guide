@@ -1,4 +1,5 @@
 import FieldGuideKit
+import PaintedSkins
 import SwiftUI
 
 /// An in-app link tapped on a page, and where, in the web view's coordinates.
@@ -16,6 +17,7 @@ struct PeekView: View {
     @Environment(ArtModel.self) private var pdfArt
     @Environment(SourcebookModel.self) private var sourcebooks
     @Environment(\.openURL) private var openURL
+    @Environment(\.skin) private var skin
     @Environment(\.showsOneColumn) private var showsOneColumn
     let link: PageLink
     let open: (PageLink) -> Void
@@ -33,6 +35,7 @@ struct PeekView: View {
             Divider()
             if let page {
                 EntryWebView(html: html(of: page), data: store.data, pdfArt: pdfArt, anchor: anchor,
+                             style: skin.peekStyle,
                              onHeight: { laidOutHeight = $0 }, onLink: { url in
                     switch PageView.destination(for: url, system: page.system) {
                     case let .page(next): open(next)
@@ -52,6 +55,7 @@ struct PeekView: View {
         }
         // An iPhone shows the popover as a sheet, narrower than a popover, which the page fills.
         .frame(width: showsOneColumn ? nil : Self.width)
+        .skinPopover { $0 }
     }
 
     /// A page's height as the popover shows it: whole up to the limit, then scrolling.

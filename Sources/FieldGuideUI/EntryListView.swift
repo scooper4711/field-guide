@@ -1,4 +1,5 @@
 import FieldGuideKit
+import PaintedSkins
 import SwiftUI
 
 /// The current category's entries: search, filters, sort and the matching count.
@@ -54,6 +55,7 @@ struct EntryListView: View {
             }
         }
         .listStyle(.plain)
+        .skinScreen()
     }
 
     /// A row the reader picks is already showing, so the list stays where it is.
@@ -64,7 +66,9 @@ struct EntryListView: View {
 
     private func rows(_ entries: [EntrySummary]) -> some View {
         ForEach(entries) { entry in
-            EntryRow(entry: entry, images: store.data.images).tag(entry.id)
+            EntryRow(entry: entry, images: store.data.images)
+                .entryRow(selection == entry.id ? .selected : .waiting)
+                .tag(entry.id)
         }
     }
 
@@ -103,6 +107,7 @@ struct EntryListView: View {
             .popover(isPresented: $showsFilters) {
                 FilterView(isSheet: showsOneColumn)
                     .environment(store)
+                    .skinPopover { $0 }
             }
         }
     }
@@ -129,7 +134,9 @@ struct EntryListView: View {
         .padding(.horizontal)
         .padding(.vertical, 6)
         // Kept to the bar: reaching into the safe area, at the top it would cover the category's title.
-        .background(.bar, ignoresSafeAreaEdges: [])
+        .skinBar { $0.background(.bar, ignoresSafeAreaEdges: []) }
+        // A painted bar runs its face under the safe area, which would cover the title too.
+        .clipped()
     }
 }
 
@@ -144,7 +151,7 @@ struct EntryRow: View {
                 .frame(width: 40, height: 40)
             VStack(alignment: .leading, spacing: 2) {
                 Text(entry.name).font(.body)
-                Text(entry.subtitle).font(.caption).foregroundStyle(.secondary)
+                Text(entry.subtitle).font(.caption).skinInk(.secondary) { $0.foregroundStyle(.secondary) }
             }
         }
     }
