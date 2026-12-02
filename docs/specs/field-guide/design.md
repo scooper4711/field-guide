@@ -257,6 +257,9 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
   is recorded the same way, through `selection`'s `didSet`. `goBack` pops the path, then the history; a switch
   of system forgets the history. macOS shows the stack's own Back on followed pages, so `EntryDetailView` adds
   a Back button to the entry's page only.
+- The list shows an entry chosen elsewhere: `EntryListView` scrolls to its row, no farther than it takes, and again
+  while rows are laid out, since a list only estimates the heights of rows that haven't shown. A row picked in the
+  list is left where it is.
 - About: Tabletop Kit's `AppNotices`, with `AboutInfo.fieldGuide` (`About.swift`): `AboutCommands` on the Mac and
   an `AboutSheet` from the sidebar's toolbar on the iPad.
 
