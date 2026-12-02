@@ -82,10 +82,11 @@ struct SidebarView: View {
     private var categoryRows: some View {
         ForEach(store.categories) { category in
             if showsOneColumn {
-                Button { open(category) } label: { CategoryButtonLabel(category: category) }
+                Button { open(category) } label: { CategoryButtonLabel(category: category, system: store.system) }
                     .tint(.primary)
             } else {
-                Label(category.title, systemImage: category.symbol).tag(category)
+                Label { Text(category.title) } icon: { CategoryIcon(category: category, system: store.system) }
+                    .tag(category)
             }
         }
     }
@@ -108,10 +109,11 @@ struct SidebarView: View {
 /// A category on an iPhone's categories screen, with the chevron of a row that opens the next screen.
 private struct CategoryButtonLabel: View {
     let category: EntryCategory
+    let system: GameSystem
 
     var body: some View {
         HStack {
-            Label(category.title, systemImage: category.symbol)
+            Label { Text(category.title) } icon: { CategoryIcon(category: category, system: system) }
             Spacer()
             Image(systemName: "chevron.forward")
                 .font(.footnote.weight(.semibold))
