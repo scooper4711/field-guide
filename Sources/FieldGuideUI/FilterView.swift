@@ -20,8 +20,7 @@ struct FilterView: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .frame(width: isSheet ? nil : Self.width)
-        // The filters' height is what the popover asks for, but it can be less: with the keyboard up, it scrolls.
-        .frame(idealHeight: isSheet ? nil : fittedHeight, maxHeight: isSheet ? nil : fittedHeight)
+        .modifier(PopoverHeight(height: isSheet ? nil : fittedHeight))
     }
 
     private var fittedHeight: CGFloat {
@@ -43,6 +42,8 @@ struct FilterView: View {
                     store.query = EntryQuery(text: store.query.text, searchesText: store.query.searchesText)
                 }
                 .disabled(!store.query.isFiltered)
+                // The count bar has a Clear Filters too.
+                .accessibilityIdentifier("FilterView.clear")
                 if isSheet {
                     Button("Done") { dismiss() }
                         .bold()
@@ -50,6 +51,21 @@ struct FilterView: View {
             }
         }
         .padding(20)
+    }
+}
+
+/// The popover's height, following the filters as suggestions or chips change it. The Mac's popover keeps its size
+/// while the frame allows it, so there the height is exact. iOS may give less, as when the keyboard is up, and then
+/// the filters scroll.
+private struct PopoverHeight: ViewModifier {
+    let height: CGFloat?
+
+    func body(content: Content) -> some View {
+        #if os(macOS)
+        content.frame(height: height)
+        #else
+        content.frame(idealHeight: height, maxHeight: height)
+        #endif
     }
 }
 
@@ -87,7 +103,8 @@ struct FacetFilter: View {
         VStack(alignment: .leading, spacing: 6) {
             if kind == .menu {
                 HStack {
-                    Text(facet.title).font(.headline)
+                    // The title keeps its room; a long choice in the menu is cut short instead.
+                    Text(facet.title).font(.headline).layoutPriority(1)
                     Spacer()
                     FacetMenu(facet: facet, values: values)
                 }

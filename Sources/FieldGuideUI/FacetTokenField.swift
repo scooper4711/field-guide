@@ -72,6 +72,8 @@ private struct Chip: View {
         Button(action: remove) {
             HStack(spacing: 4) {
                 Text(value.uppercased()).font(.caption.bold())
+                    .lineLimit(1)
+                    .truncationMode(.middle)
                 Image(systemName: "xmark").font(.caption2.bold())
             }
             .padding(.horizontal, 8)

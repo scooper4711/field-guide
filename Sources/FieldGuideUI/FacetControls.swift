@@ -59,14 +59,32 @@ struct FacetMenu: View {
             }
         } label: {
             Text(FacetMenu.label(chosen: store.query.chosen[facet] ?? [], in: values))
+                .lineLimit(1)
+                .truncationMode(.middle)
         }
-        .fixedSize()
+        .frame(maxWidth: 200, alignment: .trailing)
+        .keepsMenuOpen()
         .accessibilityLabel(facet.title)
     }
 
-    /// "Any" while nothing is chosen, else the chosen values in the facet's order.
+    /// "Any" while nothing is chosen, the value when one is, else how many.
     static func label(chosen: Set<String>, in values: [String]) -> String {
-        chosen.isEmpty ? "Any" : values.filter(chosen.contains).joined(separator: ", ")
+        switch chosen.count {
+        case 0: "Any"
+        case 1: chosen.first ?? "Any"
+        default: "\(chosen.count) Chosen"
+        }
+    }
+}
+
+extension View {
+    /// iOS closes a menu after each choice otherwise; the Mac's menus close anyway.
+    fileprivate func keepsMenuOpen() -> some View {
+        #if os(iOS)
+        menuActionDismissBehavior(.disabled)
+        #else
+        self
+        #endif
     }
 }
 
@@ -79,13 +97,14 @@ extension CatalogStore {
     }
 }
 
-/// Lays its views out in rows, starting a new row when one is full.
+/// Lays its views out in rows, starting a new row when one is full. A view wider than a row gets the row's width.
 struct FlowLayout: Layout {
     var spacing: CGFloat = 6
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let rows = rows(of: subviews, width: proposal.width ?? .infinity)
-        let width = rows.map { $0.width }.max() ?? 0
+        let available = proposal.width ?? .infinity
+        let rows = rows(of: subviews, width: available)
+        let width = min(rows.map { $0.width }.max() ?? 0, available)
         let height = rows.map { $0.height }.reduce(0, +) + spacing * CGFloat(max(rows.count - 1, 0))
         return CGSize(width: width, height: height)
     }
@@ -95,12 +114,19 @@ struct FlowLayout: Layout {
         for row in rows(of: subviews, width: bounds.width) {
             var left = bounds.minX
             for index in row.indices {
-                let size = subviews[index].sizeThatFits(.unspecified)
+                let size = Self.size(of: subviews[index], width: bounds.width)
                 subviews[index].place(at: CGPoint(x: left, y: top), proposal: ProposedViewSize(size))
                 left += size.width + spacing
             }
             top += row.height + spacing
         }
+    }
+
+    /// A view's own size, or the row's width when it is wider.
+    private static func size(of subview: LayoutSubview, width: CGFloat) -> CGSize {
+        let ideal = subview.sizeThatFits(.unspecified)
+        guard ideal.width > width else { return ideal }
+        return subview.sizeThatFits(ProposedViewSize(width: width, height: nil))
     }
 
     private struct Row {
@@ -112,7 +138,7 @@ struct FlowLayout: Layout {
     private func rows(of subviews: Subviews, width: CGFloat) -> [Row] {
         var rows = [Row()]
         for index in subviews.indices {
-            let size = subviews[index].sizeThatFits(.unspecified)
+            let size = Self.size(of: subviews[index], width: width)
             let needed = rows[rows.count - 1].indices.isEmpty ? size.width : size.width + spacing
             if rows[rows.count - 1].width + needed > width, !rows[rows.count - 1].indices.isEmpty {
                 rows.append(Row())

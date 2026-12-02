@@ -27,7 +27,8 @@ struct FilterControlTests {
     @Test("A menu's label is Any, or the chosen values in order")
     func menuLabel() {
         #expect(FacetMenu.label(chosen: [], in: ["Small", "Medium"]) == "Any")
-        #expect(FacetMenu.label(chosen: ["Medium", "Small"], in: ["Small", "Medium", "Large"]) == "Small, Medium")
+        #expect(FacetMenu.label(chosen: ["Medium"], in: ["Small", "Medium"]) == "Medium")
+        #expect(FacetMenu.label(chosen: ["Medium", "Small"], in: ["Small", "Medium", "Large"]) == "2 Chosen")
     }
 
     @Test("Toggling a value chooses it, then unchooses it")
@@ -83,6 +84,18 @@ struct FilterViewTests {
             .environment(store).frame(width: 340))
         // Trait 10 to 14 are suggested under the field, so it grows.
         #expect(hosting.fittingSize.height > empty.fittingSize.height + 60)
+    }
+
+    @Test("A view wider than a row gets the row's width, and so does the layout")
+    func flowCapsWideViews() {
+        var measured = CGSize.zero
+        let flow = FlowLayout { Text(String(repeating: "Scrambling the Tribes ", count: 6)).lineLimit(1) }
+            .onGeometryChange(for: CGSize.self) { $0.size } action: { measured = $0 }
+            .frame(width: 300)
+        let hosting = NSHostingView(rootView: flow)
+        hosting.frame = NSRect(x: 0, y: 0, width: 300, height: 100)
+        hosting.layoutSubtreeIfNeeded()
+        #expect(measured.width <= 300 && measured.width > 200)
     }
 
     /// Fifteen bestiary creatures: four rarities, eight sizes and fifteen traits, one each and Common for all.

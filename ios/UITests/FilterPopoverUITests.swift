@@ -33,7 +33,7 @@ final class FilterPopoverUITests: XCTestCase {
         suggestion.tap()
         XCTAssertTrue(app.buttons["Remove Agile"].waitForExistence(timeout: 5), app.debugDescription)
         XCTAssertNotEqual(count.label, everything, app.debugDescription)
-        app.popovers.buttons["Clear Filters"].tap()
+        app.buttons["FilterView.clear"].tap()
         XCTAssertFalse(app.buttons["Remove Agile"].waitForExistence(timeout: 2), app.debugDescription)
         XCTAssertEqual(count.label, everything, app.debugDescription)
     }
