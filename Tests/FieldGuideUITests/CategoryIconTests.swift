@@ -14,11 +14,11 @@ struct CategoryIconTests {
     }
 
     #if os(macOS)
-    @Test("Both emblems are in the app's resources and draw at the size of a symbol", arguments: GameSystem.allCases)
+    @Test("Both emblems are in the app's resources and draw at a symbol's size",
+          arguments: GameSystem.allCases)
     func drawn(system: GameSystem) throws {
         let name = try #require(CategoryIcon.emblem(of: .organizedPlay, in: system))
-        let image = try #require(Bundle.module.image(forResource: name))
-        #expect(image.size.height == 20)
+        #expect(CategoryIcon.image(named: name) != nil)
         let hosting = NSHostingView(rootView: CategoryIcon(category: .organizedPlay, system: system))
         #expect(hosting.fittingSize.height == 20)
     }

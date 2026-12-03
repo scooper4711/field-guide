@@ -267,9 +267,12 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
   while rows are laid out, since a list only estimates the heights of rows that haven't shown. A row picked in the
   list is left where it is.
 - `CategoryIcon` draws a category's SF symbol, or for Organized Play the Society emblem of the system: template
-  SVGs in `Icons.xcassets`: the figure and star of a copy of Paizo's Pathfinder Society emblem
-  (`Pathfinder Society Logo.svg`), and Stephen's simplified SVG rendering of the Starfinder Second
-  Edition emblem (`starfinder-society-2e.svg`). About and the README name them Paizo's trademarks.
+  PNGs in `Resources`, rendered 80 points high at 1x, 2x and 3x by `scripts/render-emblems.swift` from
+  `scripts/emblems/*.svg` and scaled down to the text's size. They aren't an asset catalog because the Mac store
+  build's `swift build` (Xcode 26) doesn't compile a package's catalog. The SVGs are the figure and star of a copy
+  of Paizo's Pathfinder Society emblem (`Pathfinder Society Logo.svg`), and Stephen's simplified SVG rendering of
+  the Starfinder Second Edition emblem (`starfinder-society-2e.svg`). About and the README name them Paizo's
+  trademarks.
 - About: Tabletop Kit's `AppNotices`, with `AboutInfo.fieldGuide` (`About.swift`): `AboutCommands` on the Mac and
   an `AboutSheet` from the sidebar's toolbar on the iPad.
 
