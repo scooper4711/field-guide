@@ -10,7 +10,7 @@ struct CategoryIcon: View {
 
     var body: some View {
         if let emblem = Self.emblem(of: category, in: system) {
-            // Decorative: the row's title names it, and VoiceOver mustn't read the asset's name.
+            // Decorative: the row's title names it, and VoiceOver mustn't read the image's name.
             Image(decorative: emblem, bundle: .module)
                 .renderingMode(.template)
                 .resizable()
@@ -21,7 +21,8 @@ struct CategoryIcon: View {
         }
     }
 
-    /// The asset name of the category's emblem; nil for a category shown with a system symbol.
+    /// The image name of the category's emblem; nil for a category shown with a system symbol. The emblems are PNGs
+    /// in Resources, not an asset catalog: the Mac store build's `swift build` (Xcode 26) doesn't compile one.
     static func emblem(of category: EntryCategory, in system: GameSystem) -> String? {
         category == .organizedPlay ? "organized-play-\(system.rawValue)" : nil
     }
