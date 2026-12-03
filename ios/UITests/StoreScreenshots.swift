@@ -1,7 +1,8 @@
 import XCTest
 
 /// The App Store's screenshots, made by `scripts/store-screenshots.sh`: the categories, one stat block in Painted, in
-/// Flat and in Starfinder's Painted, item and spell pages, Valeros's card art, and a search with filters.
+/// Flat and in Starfinder's Painted, item and spell pages, Valeros's card art, and the filters. A phone's
+/// popover is a trait's on a battle card, and its filters are the sheet itself.
 /// `SCREENSHOT_DIR` is where they go; `STORE_ART` is Valeros's Community Use art, and the script puts his custom
 /// creature in the simulator's shared library first.
 final class StoreScreenshots: XCTestCase {
@@ -14,6 +15,9 @@ final class StoreScreenshots: XCTestCase {
     private static let bowOfSunSlaying = "Compendium.pf2e.equipment-srd.Item.fqOcjvpOdIIAx0k5"
     private static let valeros = "custom.5A1E0505-0000-4000-8000-000000000003"
 
+    /// A phone shows a link's page and the filters as sheets, which cover the page and the list.
+    @MainActor private static var isPhone: Bool { UIDevice.current.userInterfaceIdiom == .phone }
+
     private var folder: URL!
 
     override func setUpWithError() throws {
@@ -25,16 +29,24 @@ final class StoreScreenshots: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
     }
 
-    func testTour() throws {
+    @MainActor func testTour() throws {
         try save("1-categories", launch())
         try save("2-stat-block-painted", launch(Self.wyvern, category: "bestiary"))
         try save("3-stat-block-flat", launch(Self.wyvern, style: "flat", category: "bestiary"))
         try save("4-stat-block-starfinder", launch(Self.dragon, system: "sf2e", category: "bestiary"))
         try save("5-item-flat", launch(Self.staff, style: "flat", category: "equipment"))
-        try save("6-spell-popover", spellWithPopover())
+        if Self.isPhone {
+            try save("6-trait-popover", traitWithPopover())
+        } else {
+            try save("6-spell-popover", spellWithPopover())
+        }
         try save("7-item-starfinder", launch(Self.laserPistol, system: "sf2e", category: "equipment"))
         try save("8-valeros-art", valerosArt())
-        try save("9-search-and-filters", searchWithFilters())
+        if Self.isPhone {
+            try save("9-filters", filters())
+        } else {
+            try save("9-search-and-filters", searchWithFilters())
+        }
     }
 
     private func spellWithPopover() throws -> XCUIApplication {
@@ -49,6 +61,36 @@ final class StoreScreenshots: XCTestCase {
         return app
     }
 
+    /// A phone's popover: a trait on the battle card, whose glossary stays a popover over the card.
+    private func traitWithPopover() throws -> XCUIApplication {
+        let app = try launch(Self.wyvern, category: "bestiary")
+        let trait = app.buttons["DRAGON"].firstMatch
+        XCTAssertTrue(trait.waitForExistence(timeout: 60), app.debugDescription)
+        trait.tap()
+        let entry = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "dragon")).element(boundBy: 1)
+        XCTAssertTrue(entry.waitForExistence(timeout: 60), app.debugDescription)
+        return app
+    }
+
+    /// A phone's filters sheet over the spells: two traditions, a multiple choice, and a trait.
+    private func filters() throws -> XCUIApplication {
+        let app = try launch(category: "spells")
+        let spells = app.buttons["Spells"].firstMatch
+        if spells.waitForExistence(timeout: 3), spells.isHittable { spells.tap() }
+        try chooseTrait("fire", "Fire", in: app)
+        // Return puts the keyboard away, so the sheet shows whole.
+        app.textFields["Traits Field"].typeText("\n")
+        for tradition in ["Arcane", "Primal"] {
+            let pill = app.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] %@", tradition)).firstMatch
+            XCTAssertTrue(pill.waitForExistence(timeout: 60), app.debugDescription)
+            pill.tap()
+        }
+        let any = app.buttons["Any of These"].firstMatch
+        XCTAssertTrue(any.waitForExistence(timeout: 60), app.debugDescription)
+        any.tap()
+        return app
+    }
+
     private func valerosArt() throws -> XCUIApplication {
         let app = try launch(Self.valeros, category: "bestiary")
         let hitPoints = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "HP 47")).firstMatch
@@ -60,23 +102,12 @@ final class StoreScreenshots: XCTestCase {
         return app
     }
 
-    /// On an iPad, the filters' popover over a search; on an iPhone, whose search bar covers the list's toolbar and
-    /// whose filters cover the list, the search's results after the filters are chosen.
+    /// An iPad's filters popover over a search, beside a page.
     private func searchWithFilters() throws -> XCUIApplication {
-        let isPhone = UIDevice.current.userInterfaceIdiom == .phone
-        // An iPad shows a page beside the list; an iPhone opens the list from the categories.
-        let app = try launch(isPhone ? nil : Self.bowOfSunSlaying, category: "equipment")
-        let equipment = app.buttons["Equipment"].firstMatch
-        if isPhone, equipment.waitForExistence(timeout: 3), equipment.isHittable { equipment.tap() }
-        if isPhone {
-            try chooseMagical(in: app)
-            app.buttons["Done"].firstMatch.tap()
-            try search(in: app)
-        } else {
-            try search(in: app)
-            try chooseMagical(in: app)
-            hideKeyboard(in: app)
-        }
+        let app = try launch(Self.bowOfSunSlaying, category: "equipment")
+        try search(in: app)
+        try chooseTrait("magi", "Magical", in: app)
+        hideKeyboard(in: app)
         return app
     }
 
@@ -108,7 +139,7 @@ final class StoreScreenshots: XCTestCase {
         search.typeText("bow\n")
     }
 
-    private func chooseMagical(in app: XCUIApplication) throws {
+    private func chooseTrait(_ typed: String, _ trait: String, in app: XCUIApplication) throws {
         let filters = app.buttons["Filters"].firstMatch
         XCTAssertTrue(filters.waitForExistence(timeout: 60), app.debugDescription)
         filters.tap()
@@ -118,10 +149,10 @@ final class StoreScreenshots: XCTestCase {
         Thread.sleep(forTimeInterval: 1.5)
         field.tap()
         if !field.hasKeyboardFocus { field.tap() }
-        field.typeText("magi")
-        let magical = app.buttons["Magical"].firstMatch
-        XCTAssertTrue(magical.waitForExistence(timeout: 60), app.debugDescription)
-        magical.tap()
+        field.typeText(typed)
+        let suggestion = app.buttons[trait].firstMatch
+        XCTAssertTrue(suggestion.waitForExistence(timeout: 60), app.debugDescription)
+        suggestion.tap()
     }
 
     /// The app at `entry` in `category`, so an iPad's list matches the page, or at its categories, once the sourcebook
