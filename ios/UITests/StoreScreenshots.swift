@@ -86,7 +86,8 @@ final class StoreScreenshots: XCTestCase {
             pill.tap()
         }
         let any = app.buttons["Any of These"].firstMatch
-        if any.waitForExistence(timeout: 5) { any.tap() }
+        XCTAssertTrue(any.waitForExistence(timeout: 60), app.debugDescription)
+        any.tap()
         return app
     }
 

@@ -100,5 +100,8 @@ mkdir -p "$WORK/final"
 build
 for set in $DEVICES; do shoot "$set"; done
 mkdir -p "$OUT_DIR"
+# A set's older pictures go first, so a renamed shot doesn't leave its old one for the upload. The digit keeps
+# "iphone" from matching "iphone-duo".
+for set in $DEVICES; do rm -f "$OUT_DIR/$set"-[0-9]*.png; done
 cp "$WORK"/final/*.png "$OUT_DIR"/
 ls "$OUT_DIR"
