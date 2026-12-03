@@ -150,6 +150,10 @@ Guide's issues on GitHub](https://github.com/scooper4711/field-guide/issues).
 `make test`, `make lint` and `make coverage` (80% of lines and regions in `FieldGuideKit` and
 `CompendiumImport`). The importer's tests run against a small fake repository, so they need no Paizo data.
 
+`scripts/store-screenshots.sh <folder>` makes the App Store's iPhone, iPhone Duo and 13-inch iPad screenshots on
+fresh simulators, after `make import`. It adds Valeros (`scripts/store/valeros.json`) as a custom creature for his
+card, with his Community Use art on its back.
+
 ## Layout
 - `Sources/FieldGuideKit`: the catalog model, its SQLite store and list filtering
 - `Sources/CompendiumImport`, `Sources/FieldGuideImport`: the importer
