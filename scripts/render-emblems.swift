@@ -1,7 +1,7 @@
 // Renders the Society emblems (scripts/emblems/*.svg) as the app's template PNGs, 80 points high at 1x, 2x and 3x.
 // CategoryIcon scales them down to the text's size; 80 points at 3x stays sharp at the largest accessibility size.
-// They're PNGs rather than an asset catalog because the Mac store build's `swift build` (Xcode 26) doesn't compile
-// a package's catalog.
+// They're PNGs rather than an asset catalog: in the store build's tests on the hosted runner (Xcode 26.6), the Mac
+// didn't find the emblems in this package's catalog of SVG image sets.
 // Usage: swift scripts/render-emblems.swift   (from the repo's root)
 import AppKit
 
