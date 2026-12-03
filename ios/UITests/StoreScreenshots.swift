@@ -9,6 +9,7 @@ final class StoreScreenshots: XCTestCase {
     private static let wyvern = "Compendium.pf2e.pathfinder-monster-core.Actor.5iqkL9Me5164H7NY"
     private static let dragon = "Compendium.sf2e.alien-core-bestiary.Actor.5vXec1yLAA0L44im"
     private static let staff = "Compendium.pf2e.equipment-srd.Item.opfpl1JmKgrfds9P"
+    private static let fireball = "Compendium.pf2e.spells-srd.Item.sxQZ6yqTn0czJxVd"
     private static let stinkingCloud = "Compendium.pf2e.spells-srd.Item.GKpEcy9WId6NJvtx"
     private static let laserPistol = "Compendium.sf2e.equipment.Item.qIgcUV22LaDCzmb2"
     /// The custom creature the script adds: `scripts/store/valeros.json`.
@@ -30,10 +31,11 @@ final class StoreScreenshots: XCTestCase {
     }
 
     @MainActor func testTour() throws {
-        try save("1-categories", launch())
-        try save("2-stat-block-painted", launch(Self.wyvern, category: "bestiary"))
-        try save("3-stat-block-flat", launch(Self.wyvern, style: "flat", category: "bestiary"))
-        try save("4-stat-block-starfinder", launch(Self.dragon, system: "sf2e", category: "bestiary"))
+        // An iPad shows the categories beside a spell, not beside an empty page.
+        try save("1-categories", Self.isPhone ? launch() : launch(Self.fireball, category: "spells"))
+        try save("2-stat-block-painted", withoutSidebar(launch(Self.wyvern, category: "bestiary")))
+        try save("3-stat-block-flat", withoutSidebar(launch(Self.wyvern, style: "flat", category: "bestiary")))
+        try save("4-stat-block-starfinder", withoutSidebar(launch(Self.dragon, system: "sf2e", category: "bestiary")))
         try save("5-item-flat", launch(Self.staff, style: "flat", category: "equipment"))
         if Self.isPhone {
             try save("6-trait-popover", traitWithPopover())
@@ -61,14 +63,16 @@ final class StoreScreenshots: XCTestCase {
         return app
     }
 
-    /// A phone's popover: a trait on the battle card, whose glossary stays a popover over the card.
+    /// A phone's popover: a linked word on the battle card whose glossary entry is short, so the popover over the
+    /// card leaves the creature's name in sight.
     private func traitWithPopover() throws -> XCUIApplication {
         let app = try launch(Self.wyvern, category: "bestiary")
-        let trait = app.buttons["DRAGON"].firstMatch
-        XCTAssertTrue(trait.waitForExistence(timeout: 60), app.debugDescription)
-        trait.tap()
-        let entry = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "dragon")).element(boundBy: 1)
-        XCTAssertTrue(entry.waitForExistence(timeout: 60), app.debugDescription)
+        let link = app.links["Grabbed"].firstMatch
+        XCTAssertTrue(link.waitForExistence(timeout: 60), app.debugDescription)
+        link.tap()
+        // The popover's heading; the card's own line holds more than the word.
+        let heading = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH[c] %@", "Grabbed")).firstMatch
+        XCTAssertTrue(heading.waitForExistence(timeout: 60), app.debugDescription)
         return app
     }
 
@@ -91,8 +95,13 @@ final class StoreScreenshots: XCTestCase {
         return app
     }
 
-    private func valerosArt() throws -> XCUIApplication {
+    @MainActor private func valerosArt() throws -> XCUIApplication {
         let app = try launch(Self.valeros, category: "bestiary")
+        if !Self.isPhone {
+            // Custom creatures after Ō sort to the end of the list (#150); a search shows him on his own.
+            try search("Valeros", in: app)
+            hideKeyboard(in: app)
+        }
         let hitPoints = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "HP 47")).firstMatch
         XCTAssertTrue(hitPoints.waitForExistence(timeout: 60), app.debugDescription)
         hitPoints.tap()
@@ -103,11 +112,21 @@ final class StoreScreenshots: XCTestCase {
     }
 
     /// An iPad's filters popover over a search, beside a page.
-    private func searchWithFilters() throws -> XCUIApplication {
-        let app = try launch(Self.bowOfSunSlaying, category: "equipment")
-        try search(in: app)
+    @MainActor private func searchWithFilters() throws -> XCUIApplication {
+        let app = try withoutSidebar(launch(Self.bowOfSunSlaying, category: "equipment"))
+        try search("bow", in: app)
         try chooseTrait("magi", "Magical", in: app)
         hideKeyboard(in: app)
+        return app
+    }
+
+    /// An iPad's list and page without the categories beside them.
+    @MainActor private func withoutSidebar(_ app: XCUIApplication) throws -> XCUIApplication {
+        guard !Self.isPhone else { return app }
+        let toggle = app.buttons.matching(NSPredicate(format: "identifier == %@ OR label CONTAINS[c] %@",
+                                                      "ToggleSidebar", "Sidebar")).firstMatch
+        XCTAssertTrue(toggle.waitForExistence(timeout: 60), app.debugDescription)
+        toggle.tap()
         return app
     }
 
@@ -128,7 +147,7 @@ final class StoreScreenshots: XCTestCase {
         }
     }
 
-    private func search(in app: XCUIApplication) throws {
+    private func search(_ text: String, in app: XCUIApplication) throws {
         // The list's own search, not the sidebar's Search Everything.
         let search = app.searchFields["Search names"].firstMatch
         // The iPhone Duo's toolbar, down the side, shows search as a button until it is tapped.
@@ -136,7 +155,7 @@ final class StoreScreenshots: XCTestCase {
         if !search.waitForExistence(timeout: 5), searchButton.exists { searchButton.tap() }
         XCTAssertTrue(search.waitForExistence(timeout: 60), app.debugDescription)
         search.tap()
-        search.typeText("bow\n")
+        search.typeText(text + "\n")
     }
 
     private func chooseTrait(_ typed: String, _ trait: String, in app: XCUIApplication) throws {
