@@ -2,7 +2,7 @@ import XCTest
 
 /// The App Store's screenshots, made by `scripts/store-screenshots.sh`: the categories, one stat block in Painted, in
 /// Flat and in Starfinder's Painted, item and spell pages, Valeros's page with his art, and the filters. A phone's
-/// popover is a condition's over the wyvern's page, and its filters are the sheet itself.
+/// popover is a condition's over the wyvern's full-screen battle card, and its filters are the sheet itself.
 /// `SCREENSHOT_DIR` is where they go; `STORE_ART` is Valeros's Community Use art, and the script puts his custom
 /// creature in the simulator's shared library first.
 final class StoreScreenshots: XCTestCase {
@@ -63,15 +63,18 @@ final class StoreScreenshots: XCTestCase {
         return app
     }
 
-    /// A phone's popover: a condition linked from the wyvern's page, whose entry is short, so the popover leaves
-    /// the creature's stat block in sight.
+    /// A phone's popover: the wyvern's battle card full screen, with a linked condition's glossary entry over it.
+    /// A link on the page would open as a sheet, which hides the page, and the card shows nowhere else.
     private func traitWithPopover() throws -> XCUIApplication {
         let app = try launch(Self.wyvern, category: "bestiary")
-        let link = app.webViews.links["Grabbed"].firstMatch
+        let battleCard = app.buttons["Battle Card"]
+        XCTAssertTrue(battleCard.waitForExistence(timeout: 60), app.debugDescription)
+        battleCard.tap()
+        let label = NSPredicate(format: "label ==[c] %@", "Grabbed")
+        let link = app.links.matching(label).firstMatch
         XCTAssertTrue(link.waitForExistence(timeout: 60), app.debugDescription)
         link.tap()
-        // The popover's page, not just its spinner.
-        let condition = app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "held in place"))
+        let condition = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "held in place"))
         XCTAssertTrue(condition.firstMatch.waitForExistence(timeout: 60), app.debugDescription)
         return app
     }
