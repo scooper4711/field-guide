@@ -160,7 +160,7 @@ struct MissingArtNote: View {
             Label("Art needs \(sources.formatted()), which was deleted or moved.",
                   systemImage: "exclamationmark.triangle")
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .skinInk(.secondary) { $0.foregroundStyle(.secondary) }
         }
     }
 }
