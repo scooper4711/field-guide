@@ -28,34 +28,43 @@ enum CreatureView: String, CaseIterable, Identifiable {
     }
 }
 
-/// A creature's or complex hazard's page, written like an item's, with a bar below it: the note on art whose PDF is
-/// missing, and a button that opens its battle card full screen.
+/// A creature's or complex hazard's page, written like an item's, with a button floating over its lower right corner
+/// that opens its battle card full screen, and below it the note on art whose PDF is missing, when there is one.
 struct CreaturePageBar: ViewModifier {
     let creature: Creature
     let key: String
     @Environment(ArtModel.self) private var pdfArt
     @AppStorage(AppStyle.key) private var style = AppStyle.standard
+    /// Room after a creature page's last line, so it scrolls clear of the floating button.
+    static let pageEnd = "<div class=\"button-room\"></div>"
+
     /// The page's own: a flag kept elsewhere would reopen the card when the page comes back.
     @State private var showsCard = false
 
     func body(content: Content) -> some View {
         content
-            // Below the page rather than over it, so its last line scrolls clear of the button; inside its painted
-            // screen, so the note takes the screen's colors.
+            // Over the page, which leaves room after its last line (`CreaturePageBar.pageEnd`) so the end scrolls
+            // clear of the button (Stephen's choice over a bar below the page, which took a line from every page).
+            .overlay(alignment: .bottomTrailing) {
+                Button("Battle Card", systemImage: "arrow.up.left.and.arrow.down.right") { showsCard = true }
+                    .labelStyle(.iconOnly)
+                    .font(.title2)
+                    .buttonStyle(.borderless)
+                    .padding(10)
+                    .background(.ultraThinMaterial, in: Circle())
+                    .help("Show the battle card full screen")
+                    .padding()
+            }
+            // Below the page, inside its painted screen, so the note takes the screen's colors; only when art is
+            // missing.
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                HStack(spacing: 12) {
-                    MissingArtNote(sources: pdfArt.missingSources(forCreature: key))
-                    Spacer(minLength: 0)
-                    Button("Battle Card", systemImage: "arrow.up.left.and.arrow.down.right") { showsCard = true }
-                        .labelStyle(.iconOnly)
-                        .font(.title2)
-                        .buttonStyle(.borderless)
-                        .padding(10)
-                        .background(.ultraThinMaterial, in: Circle())
-                        .help("Show the battle card full screen")
+                let missing = pdfArt.missingSources(forCreature: key)
+                if !missing.isEmpty {
+                    MissingArtNote(sources: missing)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal)
+                        .padding(.vertical, 8)
                 }
-                .padding(.horizontal)
-                .padding(.vertical, 8)
             }
             // The card is drawn where it opens, which on the Mac is the window's host, outside this page: it takes
             // its art and glossary with it.

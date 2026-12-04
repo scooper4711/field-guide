@@ -174,7 +174,9 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
   Mac" or "On My iPad", in the App Group, its old Mac folder or an iPad app's Documents folder.
 - On a page whose id is `Compendium.<system>.<pack>.Actor.<id>` and whose creature the import wrote, or a custom
   creature's, `creaturePage` (`CreaturePageBar`) shows the stat block in the web view, like an item's page, with a
-  bar below it, inside the painted screen: the missing-art note and a button that opens Tabletop Kit's
+  button floating over its lower right corner (the page ends in `CreaturePageBar.pageEnd`, 48 points of room, so
+  its last line scrolls clear) and, only when art is missing, the missing-art note below it inside the painted
+  screen. The button opens Tabletop Kit's
   `battleCardFullScreen`: the `BattleCard`, and `CardBack` around an
   `ArtPicture`. Each face gets the card art, glossary and an `ArtPictureLoader` over `ArtModel`
   (`cardEnvironment`), since on the Mac the card is drawn in the window's host, outside the page. The flag that

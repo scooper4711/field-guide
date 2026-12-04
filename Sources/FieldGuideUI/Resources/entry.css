@@ -85,6 +85,9 @@ body {
     -webkit-text-size-adjust: 100%;
 }
 
+/* After a creature page's last line, so it scrolls clear of the battle card button floating over the corner. */
+.button-room { height: 48px; }
+
 a { color: var(--link); text-decoration: none; border-bottom: 1px dotted currentColor; }
 /* Links that leave the app, for the browser or mail, end in an arrow; links to other pages of the app have none. */
 a:is([href^="http:"], [href^="https:"], [href^="mailto:"]):not(:has(img))::after {
