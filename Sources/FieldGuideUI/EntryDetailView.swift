@@ -185,7 +185,7 @@ struct PageView: View {
     private func content(of page: EntryPage) -> some View {
         if let (key, creature) = creature(on: page) {
             let lore = creatureView == .lore ? creatureLore(of: page) : nil
-            webView(lore ?? statBlock(of: page, creature: creature), system: page.system)
+            webView((lore ?? statBlock(of: page, creature: creature)) + CreaturePageBar.pageEnd, system: page.system)
                 .creaturePage(creature, key: key)
                 .paintedPage(page, level: level(of: page))
         } else {
