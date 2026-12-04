@@ -49,7 +49,8 @@ struct PageBuilder {
         return EntryRow(
             id: document.uuid, system: document.system, category: document.category, name: document.name,
             level: facets.level, subtitle: facets.subtitle, image: image, facets: facets.values, html: html,
-            text: HTML.plainText(html), traitSlugs: slugs + [traitsJSON["rarity"].string].filter { !$0.isEmpty }
+            text: HTML.plainText(html),
+            traitSlugs: slugs + [traitsJSON["rarity"].string].filter { !$0.isEmpty } + HTML.traitLinks(in: html)
         )
     }
 

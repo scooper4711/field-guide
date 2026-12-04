@@ -197,7 +197,8 @@ device as art is. Lore the Paizo Blog published stays in the import.
 ## R8 Battle cards
 - R8.1 A creature's or complex hazard's page shows its stat block, written like an item's page, and switches
   between [Stats | Lore], its lore from the user's books (R9.7); the choice is remembered. A creature without lore
-  shows only its stats. A simple hazard has no battle card and shows only its page.
+  shows only its stats. A simple hazard has no battle card and shows only its page. On an imported page, its
+  items, spells and Strike traits link to their entries and trait pages, as the battle card's did.
 - R8.2 A button at the page's lower right shows the battle card (Tabletop Kit's interactive card, in the Rexard
   style, as in Turnkeeper) full screen. There, a tap on an empty part shows its icons: one turns the card over to
   its back, the creature's art in a backdrop chosen by its traits, with its name; its close icon, a pinch in or

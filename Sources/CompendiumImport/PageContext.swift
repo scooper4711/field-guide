@@ -32,5 +32,13 @@ final class PageContext {
         return HTML.link(name, to: "entry:\(target)")
     }
 
+    /// A link to the compendium entry an embedded item (a spell or a creature's gear) was copied from, or its name
+    /// as plain text when it names none or the catalog lacks it.
+    func link(copyOf item: JSONValue, name: String) -> String {
+        let source = item[path: "_stats.compendiumSource"].string
+        let sourceID = source.isEmpty ? item[path: "flags.core.sourceId"].string : source
+        return sourceID.isEmpty ? HTML.escape(name) : link(uuid: sourceID, name: name)
+    }
+
     func traits(_ system: GameSystem) -> TraitsHTML { TraitsHTML(glossary: glossary, system: system) }
 }

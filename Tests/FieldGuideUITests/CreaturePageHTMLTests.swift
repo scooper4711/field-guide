@@ -125,6 +125,14 @@ struct CreaturePageHTMLTests {
         #expect(!page(trap).contains("<strong>AC</strong>"))
     }
 
+    @Test("A Strike's trait links to its page when the catalog has one")
+    func strikeTraits() {
+        var creature = fighter()
+        creature.strikes[0].traits = ["agile", "versatile-p"]
+        let html = page(creature) { $0 == "versatile-p" ? "Versatile P" : nil }
+        #expect(html.contains("+1 longsword +12 (agile, <a href=\"trait:versatile-p\">versatile p</a>), "))
+    }
+
     @Test("A Strike's name is lowercased, as the import and the card print it")
     func strikeName() {
         var creature = fighter()

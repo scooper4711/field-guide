@@ -8,15 +8,17 @@ import Testing
         "<strong>Perception</strong> +2; darkvision; scent (imprecise) 30 feet; smell 30 feet",
         "<strong>Languages</strong> Goblin, Common; telepathy",
         "<strong>Skills</strong> Acrobatics +5, Stealth +5, Goblin Lore +4",
-        "<strong>Wis</strong> –1", "<strong>Items</strong> dogslicer, javelin (4)",
+        "<strong>Wis</strong> –1",
+        "<strong>Items</strong> <a href=\"entry:Compendium.pf2e.equipment-srd.Item.ls1\">dogslicer</a>, " +
+            "javelin (4)",
         "<strong>AC</strong> 16 (18 with shield); <strong>Fort</strong> +5, <strong>Ref</strong> +7, " +
             "<strong>Will</strong> +3; +1 vs. magic",
         "<strong>HP</strong> 6, regeneration 2", "<strong>Immunities</strong> fire",
         "<strong>Weaknesses</strong> cold iron 3 (except magic)",
         "<strong>Resistances</strong> physical 5 (except adamantine) (double resistance vs. critical hits)",
         "<strong>Speed</strong> 25 feet, climb 15 feet, ignores difficult terrain",
-        "dogslicer +7 (agile), <strong>Damage</strong> 1d6+2 slashing plus 1d4 fire plus 1d6 persistent bleed " +
-            "plus Grab plus knockdown",
+        "dogslicer +7 (agile, <a href=\"trait:deadly-d12\">deadly d12</a>), <strong>Damage</strong> 1d6+2 " +
+            "slashing plus 1d4 fire plus 1d6 persistent bleed plus Grab plus knockdown",
         "<strong>Ranged</strong> <span class=\"action-glyph\">\u{E902}</span> javelin –1 (range increment 30 feet), " +
             "<strong>Damage</strong> 1d6 piercing",
         "spit +3 (range 10 feet)</p>",
@@ -38,6 +40,13 @@ import Testing
                      "Grab</strong>"]
         let positions = order.compactMap { html.range(of: $0)?.lowerBound }
         #expect(positions == positions.sorted() && positions.count == order.count)
+    }
+
+    @Test func aStrikesLinkedTraitGetsAPage() throws {
+        let imported = try Imported()
+        defer { imported.repository.remove() }
+        let deadly = try #require(try imported.catalog.trait("deadly-d12", in: .pathfinder))
+        #expect(deadly.html.contains("On a critical hit"))
     }
 
     @Test func hazardsShowStealthDisableDefensesAndRoutine() throws {

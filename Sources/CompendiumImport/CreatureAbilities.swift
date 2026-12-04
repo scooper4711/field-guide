@@ -30,18 +30,21 @@ struct CreatureAbilities {
     }
 
     /// "Melee ◆ jaws +12 (reach 10 feet), Damage 2d8+6 piercing plus Grab".
-    func strikes() -> String {
+    func strikes(in system: GameSystem) -> String {
         let abilityNames = Dictionary(
             items.filter { $0["type"].string == "action" }.map { ($0[path: "system.slug"].string, $0["name"].string) },
             uniquingKeysWith: { first, _ in first }
         )
-        return items.filter { $0["type"].string == "melee" }.map { strike($0, abilityNames: abilityNames) }.joined()
+        let traits = context.traits(system)
+        return items.filter { $0["type"].string == "melee" }
+            .map { strike($0, abilityNames: abilityNames, traits: traits) }.joined()
     }
 
-    private func strike(_ item: JSONValue, abilityNames: [String: String]) -> String {
+    /// Its traits link to their pages; range text stays plain.
+    private func strike(_ item: JSONValue, abilityNames: [String: String], traits glossary: TraitsHTML) -> String {
         let system = item["system"]
         let range = system["range"]
-        var traits = system[path: "traits.value"].strings.map(Words.label)
+        var traits = system[path: "traits.value"].strings.map { glossary.link($0, text: Words.label($0)) }
         if let increment = range["increment"].optionalInt {
             traits.append("range increment \(increment) feet")
         } else if let maximum = range["max"].optionalInt {
@@ -52,8 +55,8 @@ struct CreatureAbilities {
         let effects = system[path: "attackEffects.value"].strings.map { abilityNames[$0] ?? Words.label($0) }
         let damage = ([Self.damage(system["damageRolls"])] + effects).filter { !$0.isEmpty }.joined(separator: " plus ")
         return "<p class=\"strike\"><strong>\(kind)</strong> \(HTML.actionGlyph("1")) "
-            + HTML.escape("\(item["name"].string.lowercased()) " +
-                "\(Words.modifier(system[path: "bonus.value"].int))\(traitText)")
+            + HTML.escape("\(item["name"].string.lowercased()) \(Words.modifier(system[path: "bonus.value"].int))")
+            + traitText
             + (damage.isEmpty ? "" : ", <strong>Damage</strong> \(HTML.escape(damage))") + "</p>"
     }
 
@@ -126,7 +129,7 @@ struct Spellcasting {
             let isCantrip = spell[path: "system.traits.value"].strings.contains("cantrip")
             let rank = isCantrip ? cantripRank : listedRank(spell)
             let empty = emptyGroup(rank: rank, isConstant: isConstant, isCantrip: isCantrip)
-            groups[empty.label, default: empty].spells.append(link(spell, name: name))
+            groups[empty.label, default: empty].spells.append(context.link(copyOf: spell, name: name))
         }
         return groups.values.sorted { $0.order < $1.order }
     }
@@ -151,7 +154,7 @@ struct Spellcasting {
             counts[name, default: (spell, 0)].count += 1
         }
         return order.compactMap { name in
-            counts[name].map { link($0.spell, name: name) + ($0.count > 1 ? " (×\($0.count))" : "") }
+            counts[name].map { context.link(copyOf: $0.spell, name: name) + ($0.count > 1 ? " (×\($0.count))" : "") }
         }
     }
 
@@ -165,13 +168,6 @@ struct Spellcasting {
         let atWill = spell["name"].string.hasSuffix("(At Will)") ? " (at will)" : ""
         let uses = spell[path: "system.location.uses.max"].int
         return (name + atWill + (uses > 1 ? " (×\(uses))" : ""), isConstant)
-    }
-
-    /// A link to the compendium spell the creature's copy came from, when it is imported.
-    private func link(_ spell: JSONValue, name: String) -> String {
-        let source = spell[path: "_stats.compendiumSource"].string
-        let sourceID = source.isEmpty ? spell[path: "flags.core.sourceId"].string : source
-        return sourceID.isEmpty ? HTML.escape(name) : context.link(uuid: sourceID, name: name)
     }
 
     private func listedRank(_ spell: JSONValue) -> Int {

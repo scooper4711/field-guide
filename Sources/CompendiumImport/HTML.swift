@@ -33,6 +33,11 @@ enum HTML {
         value.isEmpty ? "" : "<p><strong>\(escape(label))</strong> \(value)</p>"
     }
 
+    /// The slugs of the traits `html` links to (`trait:<slug>`), such as a Strike's.
+    static func traitLinks(in html: String) -> [String] {
+        html.matches(of: /href="trait:([^"]+)"/).map { String($0.output.1) }
+    }
+
     /// The text of some HTML, for searching: tags removed, entities decoded and space collapsed.
     static func plainText(_ html: String) -> String {
         var text = html.replacingOccurrences(of: "<[^>]+>", with: " ", options: .regularExpression)

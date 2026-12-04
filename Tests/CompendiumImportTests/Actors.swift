@@ -11,11 +11,12 @@ enum Actors {
     }
 
     nonisolated(unsafe) static let goblinItems: [[String: Any]] = [
-        ["_id": "w1", "name": "Dogslicer", "type": "weapon", "system": ["quantity": 1]],
+        ["_id": "w1", "name": "Dogslicer", "type": "weapon", "system": ["quantity": 1],
+         "_stats": ["compendiumSource": "Compendium.pf2e.equipment-srd.Item.ls1"]],
         ["_id": "w2", "name": "Javelin", "type": "weapon", "system": ["quantity": 4]],
         ["_id": "l1", "name": "Goblin Lore", "type": "lore", "system": ["mod": ["value": 4]]],
         ["_id": "m1", "name": "Dogslicer", "type": "melee",
-         "system": ["bonus": ["value": 7], "traits": ["value": ["agile"]], "range": NSNull(),
+         "system": ["bonus": ["value": 7], "traits": ["value": ["agile", "deadly-d12"]], "range": NSNull(),
                     "attackEffects": ["value": ["grab", "knockdown"]],
                     "damageRolls": ["a": ["damage": "1d6", "damageType": "bleed", "category": "persistent"],
                                     "b": ["damage": "1d6 + 2", "damageType": "slashing"],

@@ -14,6 +14,13 @@ struct TraitsHTML {
         return tags.isEmpty ? "" : "<div class=\"traits\">\(tags.joined(separator: " "))</div>"
     }
 
+    /// `text` linked to the trait's page when the trait has a description, else plain: a Strike's traits, written
+    /// lowercase as Paizo prints them.
+    func link(_ slug: String, text: String) -> String {
+        guard glossary.description(of: slug, in: system) != nil else { return HTML.escape(text) }
+        return "<a href=\"trait:\(HTML.escape(slug))\">\(HTML.escape(text))</a>"
+    }
+
     /// Display labels for filtering.
     func labels(_ traits: [String]) -> [String] {
         traits.map { glossary.label(of: $0, in: system) }
