@@ -20,8 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   heading they point at
 
 ### Changed
-- Creatures and hazards, custom ones too, show their stat block like an item's page, with [Stats | Lore]; the battle
-  card opens full screen from the button at the lower right
+- Creatures and hazards, custom ones too, show their stat block like an item's page, with [Stats | Lore] and
+  their items and Strike traits linked; the battle card opens full screen from the button at the lower right
 - Switching between Pathfinder and Starfinder clears the filters and keeps your search
 - Organized Play shows the Pathfinder Society or Starfinder Society emblem instead of three people
 - Filters open in a popover sized to what they hold. Type part of a trait or source to find it; short lists are

@@ -61,6 +61,10 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
   the lines, or the creature's space lettered M, L or H) and a key.
 - `LinkIndex` maps every imported document's `Compendium.<system>.<pack>.Item|Actor.<id or name>` to its
   ID, so links can be checked and rewritten.
+- A creature's gear in its Items line and its spells link to the compendium entry each was copied from
+  (`PageContext.link(copyOf:name:)`: `_stats.compendiumSource`, else `flags.core.sourceId`). A Strike's traits link
+  to their trait pages where the glossary describes them (`TraitsHTML.link`); range text stays plain. Every
+  `trait:` link on a page adds its slug to the row's `traitSlugs` (`HTML.traitLinks`), so its trait page is written.
 - `Enricher` replaces `@UUID`, `@Check`, `@Damage`, `@Template`, `@Localize`, `@Embed` and `[[/r …]]` in
   description HTML. A link to an imported entry becomes `<a href="entry:<id>">`; any other becomes its
   label. Checks and damage are wrapped in spans for styling. Formulas in damage and inline rolls go through

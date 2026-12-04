@@ -10,14 +10,14 @@ enum CreatureBlock {
         let abilities = CreatureAbilities(items: items, context: context, creature: values(system))
         return [
             "<section class=\"stat-block\">",
-            top(system, items: items),
+            top(system, items: items, context: context),
             abilities.html(category: "interaction"),
             "<hr>",
             defenses(system),
             abilities.html(category: "defensive"),
             "<hr>",
             HTML.line("Speed", HTML.escape(speeds(system[path: "attributes.speed"]))),
-            abilities.strikes(),
+            abilities.strikes(in: document.system),
             abilities.spellcasting(creatureLevel: system[path: "details.level.value"].int),
             abilities.html(category: "offensive"),
             "</section>"
@@ -29,13 +29,13 @@ enum CreatureBlock {
         FormulaValues(["@actor.level": Double(system[path: "details.level.value"].int)])
     }
 
-    private static func top(_ system: JSONValue, items: [JSONValue]) -> String {
+    private static func top(_ system: JSONValue, items: [JSONValue], context: PageContext) -> String {
         [
             HTML.line("Perception", HTML.escape(perception(system["perception"]))),
             HTML.line("Languages", HTML.escape(languages(system[path: "details.languages"]))),
             HTML.line("Skills", HTML.escape(skills(system["skills"], items: items))),
             "<p class=\"attributes\">\(attributes(system["abilities"]))</p>",
-            HTML.line("Items", HTML.escape(inventory(items)))
+            HTML.line("Items", inventory(items, context: context))
         ].joined()
     }
 
@@ -79,10 +79,11 @@ enum CreatureBlock {
         "weapon", "armor", "shield", "equipment", "consumable", "treasure", "backpack", "ammo"
     ]
 
-    static func inventory(_ items: [JSONValue]) -> String {
+    /// The creature's gear, each linked to the compendium item it was copied from when the catalog has it.
+    static func inventory(_ items: [JSONValue], context: PageContext) -> String {
         items.filter { inventoryTypes.contains($0["type"].string) }.map { item in
             let quantity = item[path: "system.quantity"].int
-            let name = item["name"].string.lowercased()
+            let name = context.link(copyOf: item, name: item["name"].string.lowercased())
             return quantity > 1 ? "\(name) (\(quantity))" : name
         }.joined(separator: ", ")
     }

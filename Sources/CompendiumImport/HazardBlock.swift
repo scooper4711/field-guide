@@ -20,7 +20,7 @@ enum HazardBlock {
             HTML.line("Disable", context.inline(details["disable"].string)),
             defenses(system),
             abilities.html(category: "defensive") + abilities.html(category: "interaction"),
-            abilities.strikes(),
+            abilities.strikes(in: document.system),
             abilities.html(category: "offensive"),
             HTML.line("Routine", context.inline(details["routine"].string)),
             HTML.line("Reset", context.inline(details["reset"].string)),
