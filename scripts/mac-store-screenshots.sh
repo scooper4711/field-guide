@@ -56,6 +56,10 @@ main() {
 
 # Unregisters and removes the copy, as make install does, so Finder and Spotlight don't open it for Field Guide.
 remove_copy() {
+    # A shot that failed may have left the copy running.
+    osascript -e "tell application id \"$BUNDLE_ID\" to quit" > /dev/null 2>&1 || true
+    local _
+    for _ in $(seq 30); do pgrep -x FieldGuide > /dev/null || break; sleep 1; done
     /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister \
         -u "$APP" 2> /dev/null || true
     rm -rf "$APP"
