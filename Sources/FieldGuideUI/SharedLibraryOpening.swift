@@ -22,7 +22,7 @@ struct SharedLibraryOpening {
     /// Opens the shared library in the App Group and moves the app's own art library into it, once. A build
     /// outside the group (ad hoc, the tests) keeps its own. When the move fails the app keeps its own art library
     /// and still shows the shared custom creatures and chosen art; the next launch tries the move again.
-    static func open(groupContainer: URL? = ToolkitGroup.containerURL(),
+    static func open(groupContainer: URL? = groupContainer(),
                      ownFolder: URL = ownFolder()) -> SharedLibraryOpening {
         guard let groupContainer else { return SharedLibraryOpening(art: try? CreatureArtStore(folder: ownFolder)) }
         let folder = groupContainer.appendingPathComponent(SharedLibrary.groupFolderName, isDirectory: true)
@@ -38,6 +38,17 @@ struct SharedLibraryOpening {
             return keepingOwnArt(in: ownFolder, creatures: shared, after: error)
         }
         return openingSharedArt(in: folder, creatures: shared)
+    }
+
+    /// The App Group's folder, or for the Mac's store screenshots the folder `FIELD_GUIDE_GROUP_CONTAINER` names, so
+    /// that a build without the group has a shared library of its own to show a custom creature from.
+    static func groupContainer(environment: [String: String] = ProcessInfo.processInfo.environment) -> URL? {
+        #if DEBUG || STORE_SCREENSHOTS
+        if let path = environment["FIELD_GUIDE_GROUP_CONTAINER"] {
+            return URL(fileURLWithPath: path, isDirectory: true)
+        }
+        #endif
+        return ToolkitGroup.containerURL()
     }
 
     /// The shared art library, once the move has finished: the app's own has been retired, so there is no going

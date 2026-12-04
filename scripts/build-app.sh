@@ -13,6 +13,9 @@
 #            the variables of tabletop-kit's scripts/package-appstore.sh are needed (PACKAGER names another copy;
 #            TRIAL=1 checks the package without them). iCloud is the Production environment unless
 #            ICLOUD_ENVIRONMENT says otherwise.
+# STORE_SCREENSHOTS  set to 1 for the Mac's store screenshots (scripts/mac-store-screenshots.sh): compiles in the
+#            screenshot art and a shared library of their own (-DSTORE_SCREENSHOTS), under a bundle ID of their own
+#            so the build's sandbox and settings are apart from the real app's. Never for a build that ships.
 set -eu
 
 cd "$(dirname "$0")/.."
@@ -26,6 +29,14 @@ scripts/check-generated.sh "Building the app"
 
 SWIFT_FLAGS=""
 [ "${CHANNEL:-}" = "appstore" ] && SWIFT_FLAGS="-Xswiftc -DAPP_STORE"
+BUNDLE_ID="io.github.scooper4711.FieldGuide"
+if [ "${STORE_SCREENSHOTS:-0}" = "1" ]; then
+    # Signed ad hoc, the copy can't ship.
+    [ "${SIGNING_IDENTITY:-}" = "-" ] \
+        || { echo "Building the app failed: STORE_SCREENSHOTS=1 needs SIGNING_IDENTITY=-" >&2; exit 1; }
+    SWIFT_FLAGS="$SWIFT_FLAGS -Xswiftc -DSTORE_SCREENSHOTS"
+    BUNDLE_ID="$BUNDLE_ID.StoreScreenshots"
+fi
 
 if [ "${UNIVERSAL:-0}" = "1" ]; then
     # shellcheck disable=SC2086 # SWIFT_FLAGS is a list of words
@@ -61,8 +72,9 @@ iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
 rm -rf "$ICONSET"
 # The imported compendium (see "make import"), bundled as a folder like on the iPad.
 ditto Generated "$APP/Contents/Resources/Generated"
-# Moves the data an unsandboxed version kept into the sandbox on the first sandboxed launch.
-cp Resources/container-migration.plist "$APP/Contents/Resources/"
+# Moves the data an unsandboxed version kept into the sandbox on the first sandboxed launch. Not into the screenshot
+# copy's container: that would take the real app's old data.
+[ "${STORE_SCREENSHOTS:-0}" = "1" ] || cp Resources/container-migration.plist "$APP/Contents/Resources/"
 # The privacy manifest the App Store requires, shared with the iPad app.
 cp ios/App/PrivacyInfo.xcprivacy "$APP/Contents/Resources/"
 
@@ -80,7 +92,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <key>CFBundleIconFile</key>
     <string>AppIcon</string>
     <key>CFBundleIdentifier</key>
-    <string>io.github.scooper4711.FieldGuide</string>
+    <string>$BUNDLE_ID</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>

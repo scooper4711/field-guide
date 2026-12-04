@@ -3,6 +3,7 @@ import CreatureArt
 import FieldGuideKit
 import Foundation
 import SharedLibraries
+import TablesideShared
 import Testing
 @testable import FieldGuideUI
 
@@ -235,5 +236,13 @@ struct SharedLibraryOpeningTests {
         let opening = SharedLibraryOpening.open(groupContainer: file, ownFolder: root.appendingPathComponent("Own"))
         #expect(opening.art != nil && opening.creatures == nil)
         #expect(opening.failure?.contains("Field Guide is using its own") == true)
+    }
+
+    @Test("FIELD_GUIDE_GROUP_CONTAINER stands in for the App Group, for the Mac's store screenshots")
+    func groupContainerForScreenshots() {
+        let folder = "/tmp/Field Guide store screenshots"
+        #expect(SharedLibraryOpening.groupContainer(environment: ["FIELD_GUIDE_GROUP_CONTAINER": folder])?.path
+            == folder)
+        #expect(SharedLibraryOpening.groupContainer(environment: [:]) == ToolkitGroup.containerURL())
     }
 }
