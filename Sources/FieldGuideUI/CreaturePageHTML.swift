@@ -29,7 +29,7 @@ struct CreaturePageHTML {
         let line = creature.traits
         var tags: [String] = []
         if !line.rarity.isEmpty, line.rarity != "common" {
-            tags.append(tag(line.rarity, className: "trait rarity-\(line.rarity)"))
+            tags.append(tag(line.rarity, className: "trait rarity-\(PageText.escape(line.rarity))"))
         }
         if !line.size.isEmpty { tags.append("<span class=\"trait size\">\(PageText.escape(line.size))</span>") }
         tags += line.traits.map { tag($0, className: "trait") }
@@ -60,7 +60,7 @@ struct CreaturePageHTML {
         return [
             PageText.line("Stealth", stealth),
             PageText.line("Description", offense.inline(hazard.description)), "<hr>",
-            PageText.line("Disable", offense.inline(hazard.disable)), defenses,
+            PageText.line("Disable", offense.inline(hazard.disable)), hazardDefenses,
             offense.abilities(.defensive), offense.abilities(.interaction), offense.strikes,
             offense.abilities(.offensive),
             PageText.line("Routine", offense.inline(hazard.routine)),
@@ -102,13 +102,26 @@ struct CreaturePageHTML {
         return "<p>\(armorClass); \(saves)\(saveDetails)</p><p>\(hitPoints)</p>"
     }
 
-    /// Hardness, HP, immunities, weaknesses and resistances.
+    /// A hazard's AC and saves, leaving out those it doesn't have (zero), as the import's `HazardBlock` does.
+    private var hazardDefenses: String {
+        let defenses = creature.defenses
+        var parts = defenses.armorClass > 0 ? ["<strong>AC</strong> \(defenses.armorClass)"] : []
+        for (label, value) in [("Fort", defenses.fortitude), ("Ref", defenses.reflex), ("Will", defenses.will)]
+        where value != 0 {
+            parts.append("<strong>\(label)</strong> \(PageText.modifier(value))")
+        }
+        let hitPoints = hitPoints
+        return (parts.isEmpty ? "" : "<p>\(parts.joined(separator: "; "))</p>")
+            + (hitPoints.isEmpty ? "" : "<p>\(hitPoints)</p>")
+    }
+
+    /// Hardness, HP (unless it has none), immunities, weaknesses and resistances.
     private var hitPoints: String {
         let defenses = creature.defenses
         var parts: [String] = []
         if defenses.hardness > 0 { parts.append("<strong>Hardness</strong> \(defenses.hardness)") }
         let details = defenses.hitPointDetails.isEmpty ? "" : ", \(PageText.escape(defenses.hitPointDetails))"
-        parts.append("<strong>HP</strong> \(defenses.hitPoints)\(details)")
+        if defenses.hitPoints > 0 { parts.append("<strong>HP</strong> \(defenses.hitPoints)\(details)") }
         let lists = [("Immunities", defenses.immunities.joined(separator: ", ")),
                      ("Weaknesses", adjustments(defenses.weaknesses)),
                      ("Resistances", adjustments(defenses.resistances))]

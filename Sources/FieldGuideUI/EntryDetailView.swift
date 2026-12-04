@@ -179,8 +179,8 @@ struct PageView: View {
     }
 
     /// A creature's or complex hazard's stat block, or its lore when it has some and the Lore tab is chosen, with its
-    /// battle card a button away; a custom creature's card, since it has no page yet; an ancestry's or class's Details
-    /// or a deity's Lore when chosen; other pages as written.
+    /// battle card a button away (a custom creature's page written from its stat block); an ancestry's or class's
+    /// Details or a deity's Lore when chosen; other pages as written.
     @ViewBuilder
     private func content(of page: EntryPage) -> some View {
         if let (key, creature) = creature(on: page) {
@@ -199,13 +199,13 @@ struct PageView: View {
         store.level(page.id)
     }
 
-    /// A creature's lore from the user's books, else the lore the import kept (the Paizo Blog's); nil for none.
     /// The creature's page from the catalog; a custom creature's, which has none there, written from its stat block.
     private func statBlock(of page: EntryPage, creature: Creature) -> String {
         guard page.html.isEmpty else { return page.html }
         return CreaturePageHTML(creature: creature) { store.trait($0, in: page.system)?.name }.html
     }
 
+    /// A creature's lore from the user's books, else the lore the import kept (the Paizo Blog's); nil for none.
     private func creatureLore(of page: EntryPage) -> String? {
         sourcebooks.creatureLore(of: page.id)?.html ?? (page.lore.isEmpty ? nil : page.lore)
     }

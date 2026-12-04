@@ -27,7 +27,7 @@ struct CreatureOffenseHTML {
                 .joined(separator: " plus ")
             return "<p class=\"strike\"><strong>\(strike.isRanged ? "Ranged" : "Melee")</strong> "
                 + "\(PageText.glyph(.one)) "
-                + PageText.escape("\(strike.name) \(PageText.modifier(strike.attackBonus))\(traitText)")
+                + PageText.escape("\(strike.name.lowercased()) \(PageText.modifier(strike.attackBonus))\(traitText)")
                 + (damage.isEmpty ? "" : ", <strong>Damage</strong> \(PageText.escape(damage))") + "</p>"
         }.joined()
     }

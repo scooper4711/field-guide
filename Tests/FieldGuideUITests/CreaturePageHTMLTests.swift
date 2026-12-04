@@ -105,6 +105,31 @@ struct CreaturePageHTMLTests {
             + "\(ActionIcons.character(for: .one))</span> The blades spin.</p>"
             + "<p><strong>Reset</strong> One minute.</p></section>"))
         #expect(!html.contains("Speed"))
+        #expect(html.contains("<p><strong>Disable</strong> DC 22 Thievery</p><p><strong>AC</strong> 10</p>"
+            + "<p><strong>HP</strong> 1</p>"))
+        #expect(!html.contains("Fort"))
+    }
+
+    @Test("A hazard's defenses leave out a zero AC, each zero save and zero HP")
+    func hazardDefenses() {
+        var trap = Creature(key: "custom.H2", name: "Haunted Mirror", game: .pathfinder)
+        trap.kind = .hazard
+        trap.hazard = HazardDetails(stealth: 10, description: "A mirror.")
+        var details = DefenseDetails()
+        details.hardness = 5
+        trap.defenses = Defenses(armorClass: 0, fortitude: 8, reflex: 0, will: -2, hitPoints: 20, details: details)
+        #expect(page(trap).contains("<p><strong>Fort</strong> +8; <strong>Will</strong> –2</p>"
+            + "<p><strong>Hardness</strong> 5; <strong>HP</strong> 20</p>"))
+        trap.defenses = Defenses(armorClass: 0, fortitude: 0, reflex: 0, will: 0, hitPoints: 0)
+        #expect(!page(trap).contains("<strong>HP</strong>"))
+        #expect(!page(trap).contains("<strong>AC</strong>"))
+    }
+
+    @Test("A Strike's name is lowercased, as the import and the card print it")
+    func strikeName() {
+        var creature = fighter()
+        creature.strikes[0].name = "Longsword"
+        #expect(page(creature).contains("</span> longsword +12 ("))
     }
 
     @Test("Text from the stat block is escaped")
