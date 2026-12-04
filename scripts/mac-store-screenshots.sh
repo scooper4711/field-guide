@@ -92,7 +92,7 @@ take() {
         5) steps="show-sidebar leave-search" shoot 5-item-flat "$STAFF" equipment pf2e flat ;;
         6) spell_popover ;;
         7) steps="show-sidebar leave-search" shoot 7-item-starfinder "$LASER_PISTOL" equipment sf2e ;;
-        8) valeros_art ;;
+        8) steps="show-sidebar leave-search" shoot 8-valeros-page "$VALEROS" bestiary ;;
         9) search_and_filters ;;
         *) fail "there is no shot $1" ;;
     esac
@@ -123,16 +123,6 @@ spell_popover() {
     to_foot_of_screen
     click_at 845 806 # Sickened 1, in the spell's Success line
     capture_area 6-spell-popover
-}
-
-valeros_art() {
-    KEEP_RUNNING=1 steps=show-sidebar shoot 8-valeros-art "$VALEROS" bestiary
-    to_foot_of_screen
-    # Custom creatures after Ō sort to the end of the list (#150); a search shows him on his own.
-    search_names Valeros
-    click_at 720 672 # his card, which shows its buttons
-    click_at 1366 120 # Flip Card
-    capture_area 8-valeros-art
 }
 
 # Usage: search_names <text>; the list's own search, in the toolbar.

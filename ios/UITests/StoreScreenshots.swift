@@ -1,8 +1,8 @@
 import XCTest
 
 /// The App Store's screenshots, made by `scripts/store-screenshots.sh`: the categories, one stat block in Painted, in
-/// Flat and in Starfinder's Painted, item and spell pages, Valeros's card art, and the filters. A phone's
-/// popover is a trait's on a battle card, and its filters are the sheet itself.
+/// Flat and in Starfinder's Painted, item and spell pages, Valeros's page with his art, and the filters. A phone's
+/// popover is a trait's over the wyvern's full-screen battle card, and its filters are the sheet itself.
 /// `SCREENSHOT_DIR` is where they go; `STORE_ART` is Valeros's Community Use art, and the script puts his custom
 /// creature in the simulator's shared library first.
 final class StoreScreenshots: XCTestCase {
@@ -43,7 +43,7 @@ final class StoreScreenshots: XCTestCase {
             try save("6-spell-popover", spellWithPopover())
         }
         try save("7-item-starfinder", launch(Self.laserPistol, system: "sf2e", category: "equipment"))
-        try save("8-valeros-art", valerosArt())
+        try save("8-valeros-page", valerosPage())
         if Self.isPhone {
             try save("9-filters", filters())
         } else {
@@ -63,16 +63,20 @@ final class StoreScreenshots: XCTestCase {
         return app
     }
 
-    /// A phone's popover: a linked word on the battle card whose glossary entry is short, so the popover over the
-    /// card leaves the creature's name in sight.
+    /// A phone's popover: the wyvern's battle card full screen, with its Dragon trait's glossary entry over it. A link
+    /// on the page would open as a sheet, which hides the page, and the card shows nowhere else. The trait tag, since
+    /// a linked word's frame in the card's text is off by a word on some phones (the iPhone Duo), though a finger on
+    /// the word works.
     private func traitWithPopover() throws -> XCUIApplication {
         let app = try launch(Self.wyvern, category: "bestiary")
-        let link = app.links["Grabbed"].firstMatch
-        XCTAssertTrue(link.waitForExistence(timeout: 60), app.debugDescription)
-        link.tap()
-        // The popover's heading; the card's own line holds more than the word.
-        let heading = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH[c] %@", "Grabbed")).firstMatch
-        XCTAssertTrue(heading.waitForExistence(timeout: 60), app.debugDescription)
+        let battleCard = app.buttons["Battle Card"]
+        XCTAssertTrue(battleCard.waitForExistence(timeout: 60), app.debugDescription)
+        battleCard.tap()
+        let dragon = app.buttons.matching(NSPredicate(format: "label ==[c] %@", "dragon")).firstMatch
+        XCTAssertTrue(dragon.waitForExistence(timeout: 60), app.debugDescription)
+        dragon.tap()
+        let entry = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "reptilian creatures"))
+        XCTAssertTrue(entry.firstMatch.waitForExistence(timeout: 60), app.debugDescription)
         return app
     }
 
@@ -95,19 +99,16 @@ final class StoreScreenshots: XCTestCase {
         return app
     }
 
-    @MainActor private func valerosArt() throws -> XCUIApplication {
+    /// Valeros's page, written from his stat block, with his art in its header.
+    @MainActor private func valerosPage() throws -> XCUIApplication {
         let app = try launch(Self.valeros, category: "bestiary")
         if !Self.isPhone {
             // Custom creatures after Ō sort to the end of the list (#150); a search shows him on his own.
             try search("Valeros", in: app)
             hideKeyboard(in: app)
         }
-        let hitPoints = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "HP 47")).firstMatch
-        XCTAssertTrue(hitPoints.waitForExistence(timeout: 60), app.debugDescription)
-        hitPoints.tap()
-        let flip = app.buttons["Flip Card"]
-        XCTAssertTrue(flip.waitForExistence(timeout: 60), app.debugDescription)
-        flip.tap()
+        let statBlock = app.webViews.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Perception"))
+        XCTAssertTrue(statBlock.firstMatch.waitForExistence(timeout: 60), app.debugDescription)
         return app
     }
 
@@ -134,7 +135,8 @@ final class StoreScreenshots: XCTestCase {
     private func hideKeyboard(in app: XCUIApplication) {
         let labels = ["Hide keyboard", "Dismiss keyboard"]
         let hide = app.keyboards.buttons.matching(NSPredicate(format: "label IN %@", labels)).firstMatch
-        if hide.exists { hide.tap() }
+        // The keyboard may put itself away between the check and the tap.
+        if hide.exists, hide.isHittable { hide.tap() }
         dismissKeyboardTip(in: app)
     }
 

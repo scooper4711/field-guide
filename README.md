@@ -152,7 +152,7 @@ Guide's issues on GitHub](https://github.com/scooper4711/field-guide/issues).
 
 `scripts/store-screenshots.sh <folder>` makes the App Store's iPhone, iPhone Duo and 13-inch iPad screenshots on
 fresh simulators, after `make import`. It adds Valeros (`scripts/store/valeros.json`) as a custom creature for his
-card, with his Community Use art on its back. `scripts/mac-store-screenshots.sh <folder>` makes the Mac's nine, the
+page, with his Community Use art in its header. `scripts/mac-store-screenshots.sh <folder>` makes the Mac's nine, the
 same as the iPad's, with Tabletop Kit's `store-screenshots-mac.sh`. It needs a desktop session, Screen Recording and
 Accessibility for the terminal, and ImageMagick. Quit Field Guide first: the script builds a copy with its own bundle
 ID and sandbox, so it never touches your library or settings.
