@@ -131,7 +131,8 @@ final class StoreScreenshots: XCTestCase {
     private func hideKeyboard(in app: XCUIApplication) {
         let labels = ["Hide keyboard", "Dismiss keyboard"]
         let hide = app.keyboards.buttons.matching(NSPredicate(format: "label IN %@", labels)).firstMatch
-        if hide.exists { hide.tap() }
+        // The keyboard may put itself away between the check and the tap.
+        if hide.exists, hide.isHittable { hide.tap() }
         dismissKeyboardTip(in: app)
     }
 
