@@ -93,8 +93,8 @@ Foundry VTT's compendium browser.
   Back works like a browser's: it steps back through the pages followed, then to each entry left, however it
   was left (Open, the list, Search Everything), as it was. Links to entries the app doesn't hold read as plain
   text.
-- R5.4 Creatures show their battle card and lore (R8). Hazards, and creatures without a battle card, show a
-  full stat block: traits, Perception and senses, languages, skills, attribute modifiers, items, AC, saves, HP,
+- R5.4 Creatures and hazards show their stat block like any other page, their lore (R8) and their battle card a
+  button away. The stat block is a full one: traits, Perception and senses, languages, skills, attribute modifiers, items, AC, saves, HP,
   immunities, resistances and weaknesses, speeds, Strikes, actions and reactions in stat-block order, and
   spellcasting by rank; then the creature's description.
 - R5.5 Tapping a trait shows its description.
@@ -128,7 +128,7 @@ Foundry VTT's compendium browser.
   it reads Scrollkeeper's folder in the Tableside Toolkit's App Group without asking (scrollkeeper#52), and
   asks for a folder only when that isn't there.
 - R6.4 PDFs deleted or moved since they were read are listed as missing in Sourcebooks, and a creature's
-  card says which missing PDF its art needs.
+  page says which missing PDF its art needs.
 - R6.5 The art library is the one Pawn Shop, Turnkeeper and Field Guide share in the Tableside Toolkit's App Group
   (tabletop-kit's shared libraries spec, R1 and R6), so a PDF one of them read shows its art here without being
   read again. The first launch of this version moves the app's own art library in, once; if the move fails, the
@@ -195,22 +195,19 @@ device as art is. Lore the Paizo Blog published stays in the import.
   paragraphs split mid-sentence and no stray characters; pictures and sidebars don't interrupt it.
 
 ## R8 Battle cards
-- R8.1 A creature's page switches between its battle card (Tabletop Kit's interactive card, in the Rexard
-  style, as in Turnkeeper) and its lore from the user's books (R9.7); the choice is remembered. A
-  creature without lore shows only its card. The card fills the width of its column, padded, and grows when
-  the sidebar is hidden. In a column narrower than the card's own width (a phone) its text keeps its size and wraps
-  instead of shrinking.
-- R8.2 Tapping an empty part of the card shows its corner icons and a second tap hides them; with a pointer,
-  each icon shows while the pointer is over its corner. The top-right icon turns the card over to its back:
-  the creature's art in a backdrop chosen by its traits, with its name. The bottom-right icon, or a pinch
-  out, shows the card full screen, where flipping works too; its icon, a pinch in or Escape closes it.
+- R8.1 A creature's or complex hazard's page shows its stat block, written like an item's page, and switches
+  between [Stats | Lore], its lore from the user's books (R9.7); the choice is remembered. A creature without lore
+  shows only its stats. A simple hazard has no battle card and shows only its page.
+- R8.2 A button at the page's lower right shows the battle card (Tabletop Kit's interactive card, in the Rexard
+  style, as in Turnkeeper) full screen. There, a tap on an empty part shows its icons: one turns the card over to
+  its back, the creature's art in a backdrop chosen by its traits, with its name; its close icon, a pinch in or
+  Escape closes it.
 - R8.3 Linked words and trait or condition tags on the card open their glossary entries in popovers, two
-  deep, instead of showing the icons. Cards pop up, pages navigate: links in the lore and on other pages
-  open their entries (R5.3).
+  deep, instead of showing the icons. Links on the page open their entries in popovers too (R5.3).
 - R8.4 Custom creatures from the shared creature library (shared libraries R4.3) are listed with their game's
   bestiary, complex hazards with its hazards, among the other entries by name, with their level, rarity, size,
   traits and "Custom" as their source. They are found by name in the list (with Search Text on too) and in Search
-  Everything, and their page is their battle card. The name and size the library's row holds are shown over the
+  Everything. Until they have a page of their own (#146), their page is their battle card. The name and size the library's row holds are shown over the
   stat block's, so a rename or size set in Pawn Shop shows here. One without a stat block (a custom pawn made in
   Pawn Shop) isn't listed until Turnkeeper gives it one. Changes made in the other apps show within a second.
   Field Guide shows custom creatures but doesn't edit them: making and editing stat blocks stays in Turnkeeper.

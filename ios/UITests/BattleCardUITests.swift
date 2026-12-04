@@ -1,7 +1,7 @@
 import XCTest
 
-/// A creature's page: its interactive battle card, whose linked words and traits open glossary popovers, and its
-/// lore on a tab of its own.
+/// A creature's page: its stat block, written like an item's, whose links open glossary popovers; its battle card,
+/// full screen from a button; and its lore on a tab of its own.
 final class BattleCardUITests: XCTestCase {
     private static let granitescale = "Compendium.pf2e.pathfinder-monster-core.Actor.MXSKccQqbQqQ77Ii"
     /// A creature with a battle card but no lore.
@@ -13,56 +13,57 @@ final class BattleCardUITests: XCTestCase {
         app = XCUIApplication()
     }
 
-    func testLinkedWordOpensItsGlossaryEntry() {
+    func testPageShowsTheStatBlock() {
         launch(Self.granitescale)
-        // Links inside a line aren't elements of their own, so this taps "longspear", the line's last word.
-        let items = text(containing: "Items javelin")
-        XCTAssertTrue(items.waitForExistence(timeout: 15), app.debugDescription)
-        items.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5)).tap()
-        XCTAssertTrue(text(containing: "thrusting rather than throwing").waitForExistence(timeout: 10),
-                      app.debugDescription)
+        XCTAssertTrue(statBlock.waitForExistence(timeout: 60), app.debugDescription)
+        XCTAssertTrue(app.buttons["Battle Card"].waitForExistence(timeout: 15), app.debugDescription)
     }
 
     func testTraitOpensItsGlossaryEntry() {
         launch(Self.granitescale)
-        let humanoid = app.buttons.matching(NSPredicate(format: "label ==[c] %@", "humanoid")).firstMatch
+        let humanoid = app.webViews.links.matching(NSPredicate(format: "label ==[c] %@", "humanoid")).firstMatch
         XCTAssertTrue(humanoid.waitForExistence(timeout: 15), app.debugDescription)
         humanoid.tap()
-        XCTAssertTrue(text(containing: "reason and act much like humans").waitForExistence(timeout: 10),
+        // The popover's own page, which can take a while to draw.
+        XCTAssertTrue(text(containing: "reason and act much like humans").waitForExistence(timeout: 60),
                       app.debugDescription)
     }
 
-    func testTapShowsIconsThatFlipTheCardAndShowItFullScreen() {
+    func testButtonShowsTheBattleCardFullScreen() {
         launch(Self.granitescale)
-        XCTAssertFalse(app.buttons["Flip Card"].exists)
-        tapEmptyCardArea()
-        XCTAssertTrue(app.buttons["Flip Card"].waitForExistence(timeout: 5), app.debugDescription)
-        app.buttons["Flip Card"].tap()
-        XCTAssertTrue(app.buttons["Show Stat Block"].waitForExistence(timeout: 5), app.debugDescription)
-
-        app.buttons["Full Screen"].tap()
+        let battleCard = app.buttons["Battle Card"]
+        XCTAssertTrue(battleCard.waitForExistence(timeout: 15), app.debugDescription)
+        battleCard.tap()
+        // The card's trait opens its glossary entry: the card took the glossary to where it opened.
+        let humanoid = app.buttons.matching(NSPredicate(format: "label ==[c] %@", "humanoid")).firstMatch
+        XCTAssertTrue(humanoid.waitForExistence(timeout: 15), app.debugDescription)
+        humanoid.tap()
+        XCTAssertTrue(text(containing: "reason and act much like humans").waitForExistence(timeout: 30),
+                      app.debugDescription)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.05)).tap()
         // Full screen opens with its icons hidden; a tap shows the one that closes it.
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         XCTAssertTrue(app.buttons["Exit Full Screen"].waitForExistence(timeout: 5), app.debugDescription)
         app.buttons["Exit Full Screen"].tap()
-        XCTAssertTrue(app.buttons["Full Screen"].waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(battleCard.waitForExistence(timeout: 5), app.debugDescription)
     }
 
     /// Lore comes from the user's own sourcebooks, so a Simulator without them (a clean one, as in CI) skips this.
     func testLoreTabShowsTheLoreWithoutTheStatBlock() throws {
         launch(Self.granitescale, view: "lore")
-        try XCTSkipUnless(app.segmentedControls.buttons["Battle Card"].waitForExistence(timeout: 15),
+        try XCTSkipUnless(app.segmentedControls.buttons["Stats"].waitForExistence(timeout: 15),
                           "The granitescale has no lore here: add a sourcebook with it to run this.")
         let lore = app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "shed scales"))
         XCTAssertTrue(lore.firstMatch.waitForExistence(timeout: 15), app.debugDescription)
-        XCTAssertFalse(app.webViews.staticTexts["Perception"].exists)
-        XCTAssertTrue(app.segmentedControls.buttons["Battle Card"].exists)
+        XCTAssertFalse(statBlock.exists)
+        XCTAssertTrue(app.segmentedControls.buttons["Stats"].exists)
     }
 
-    func testCreatureWithoutLoreShowsOnlyItsCard() {
+    func testCreatureWithoutLoreShowsOnlyItsStats() {
         launch(Self.luckyLanks, view: "lore")
-        XCTAssertTrue(text(containing: "LUCKY").waitForExistence(timeout: 15), app.debugDescription)
+        XCTAssertTrue(statBlock.waitForExistence(timeout: 60), app.debugDescription)
         XCTAssertFalse(app.segmentedControls.buttons["Lore"].exists)
+        XCTAssertTrue(app.buttons["Battle Card"].waitForExistence(timeout: 15), app.debugDescription)
     }
 
     private func launch(_ entry: String, view: String = "card") {
@@ -71,11 +72,9 @@ final class BattleCardUITests: XCTestCase {
         app.launch()
     }
 
-    /// On card text that isn't linked, which a tap passes through to the card.
-    private func tapEmptyCardArea() {
-        let hitPoints = text(containing: "HP 120")
-        XCTAssertTrue(hitPoints.waitForExistence(timeout: 15), app.debugDescription)
-        hitPoints.tap()
+    /// The stat block's Perception line, on the page.
+    private var statBlock: XCUIElement {
+        app.webViews.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Perception")).firstMatch
     }
 
     private func text(containing fragment: String) -> XCUIElement {

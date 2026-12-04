@@ -128,7 +128,7 @@ struct PageView: View {
     @Environment(\.skin) private var skin
     let link: PageLink
     let follow: (PageLink) -> Void
-    /// A stored value from before the Lore tab ("statBlock") reads as the default, the card.
+    /// A stored value from before the Lore tab ("statBlock") reads as the default, the stats.
     @AppStorage("creatureView") private var creatureView = CreatureView.card
     @State private var entryTab: EntryTab
     /// The in-app link shown in a popover, and where it was tapped.
@@ -157,7 +157,7 @@ struct PageView: View {
         }
     }
 
-    /// A creature's [Battle Card | Lore], an ancestry's or class's [Overview | Details], or a deity's [Overview |
+    /// A creature's [Stats | Lore], an ancestry's or class's [Overview | Details], or a deity's [Overview |
     /// Lore]; nothing for pages with only one.
     @ToolbarContentBuilder
     private func tabs(of page: EntryPage) -> some ToolbarContent {
@@ -178,15 +178,19 @@ struct PageView: View {
         }
     }
 
-    /// A creature's battle card, or its lore when it has some and the Lore tab is chosen; an ancestry's or class's
-    /// Details or a deity's Lore when chosen; other pages, and creatures without a card, as written.
+    /// A creature's or complex hazard's stat block, or its lore when it has some and the Lore tab is chosen, with its
+    /// battle card a button away; a custom creature's card, since it has no page yet; an ancestry's or class's Details
+    /// or a deity's Lore when chosen; other pages as written.
     @ViewBuilder
     private func content(of page: EntryPage) -> some View {
         if let (key, creature) = creature(on: page) {
-            if creatureView == .lore, let lore = creatureLore(of: page) {
-                webView(lore, system: page.system).paintedPage(page, level: level(of: page))
-            } else {
+            if page.html.isEmpty {
                 CreatureCardView(creature: creature, key: key).skinScreen()
+            } else {
+                let lore = creatureView == .lore ? creatureLore(of: page) : nil
+                webView(lore ?? page.html, system: page.system)
+                    .creaturePage(creature, key: key)
+                    .paintedPage(page, level: level(of: page))
             }
         } else {
             webView(pageTabs(of: page).html(for: entryTab), system: page.system)
