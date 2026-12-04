@@ -169,13 +169,16 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
   `FolderName` (`TablesideShared`): Scrollkeeper's downloads read "Scrollkeeper ▸ <title folder>" with "On this
   Mac" or "On My iPad", in the App Group, its old Mac folder or an iPad app's Documents folder.
 - On a page whose id is `Compendium.<system>.<pack>.Actor.<id>` and whose creature the import wrote,
-  `CreatureCardView` shows Tabletop Kit's `InteractiveBattleCard`: the `BattleCard`, and `CardBack` around an
-  `ArtPicture`, with the card art, glossary and an `ArtPictureLoader` over `ArtModel` in the environment. When
-  the page has lore (from the user's books through `SourcebookModel.creatureLore(of:)`, else the Paizo Blog's
-  `EntryPage.lore`, the `PageDescription` section the import writes after the stat block), a toolbar picker
-  switches to it in the web view. `FittedCard` lays the card out 440 points wide and scales it up to
-  the column's width; a narrower column (a phone) lays it out at the column's width, unscaled, so its text is
-  not shrunk. An entry with Details gets an [Overview | Details] picker instead (`EntryTab`, opened on
+  `CreaturePage` shows the imported stat block in the web view, like an item's page, with a button at the lower
+  right that opens Tabletop Kit's `battleCardFullScreen`: the `BattleCard`, and `CardBack` around an
+  `ArtPicture`. Each face gets the card art, glossary and an `ArtPictureLoader` over `ArtModel`
+  (`cardEnvironment`), since on the Mac the card is drawn in the window's host, outside the page. The flag that
+  shows it is the page's own `@State`. `MissingArtNote` sits below the page. When the page has lore (from the
+  user's books through `SourcebookModel.creatureLore(of:)`, else the Paizo Blog's `EntryPage.lore`, the
+  `PageDescription` section the import writes after the stat block), a [Stats | Lore] picker switches to it;
+  `CreatureView.card` keeps the raw value it had as the battle card's. A custom creature, which has no page yet,
+  still shows `CreatureCardView`, the card in its column: `FittedCard` lays it out 440 points wide and scales it up
+  to the column's width; a narrower column (a phone) lays it out at the column's width, unscaled. An entry with Details gets an [Overview | Details] picker instead (`EntryTab`, opened on
   Details by `entry:<id>#details` links). `RootView` is the Mac's `battleCardFullScreenHost()`. The web
   fonts in `Generated` are registered at launch for the cards.
 - `SourcebooksView` ("Sourcebooks"), from the sidebar's toolbar, is Turnkeeper's creature art settings adapted (a
