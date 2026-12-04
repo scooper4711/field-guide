@@ -2,7 +2,7 @@ import XCTest
 
 /// The App Store's screenshots, made by `scripts/store-screenshots.sh`: the categories, one stat block in Painted, in
 /// Flat and in Starfinder's Painted, item and spell pages, Valeros's page with his art, and the filters. A phone's
-/// popover is a trait's over the wyvern's full-screen battle card, and its filters are the sheet itself.
+/// popover is a condition's over the wyvern's full-screen battle card, and its filters are the sheet itself.
 /// `SCREENSHOT_DIR` is where they go; `STORE_ART` is Valeros's Community Use art, and the script puts his custom
 /// creature in the simulator's shared library first.
 final class StoreScreenshots: XCTestCase {
@@ -63,20 +63,26 @@ final class StoreScreenshots: XCTestCase {
         return app
     }
 
-    /// A phone's popover: the wyvern's battle card full screen, with its Dragon trait's glossary entry over it. A link
-    /// on the page would open as a sheet, which hides the page, and the card shows nowhere else. The trait tag, since
-    /// a linked word's frame in the card's text is off by a word on some phones (the iPhone Duo), though a finger on
-    /// the word works.
+    /// A phone's popover: the wyvern's battle card full screen, with a linked condition's glossary entry over its
+    /// middle, so the creature's name stays in sight. A link on the page would open as a sheet, which hides the page,
+    /// and the card shows nowhere else.
     private func traitWithPopover() throws -> XCUIApplication {
         let app = try launch(Self.wyvern, category: "bestiary")
         let battleCard = app.buttons["Battle Card"]
         XCTAssertTrue(battleCard.waitForExistence(timeout: 60), app.debugDescription)
         battleCard.tap()
-        let dragon = app.buttons.matching(NSPredicate(format: "label ==[c] %@", "dragon")).firstMatch
-        XCTAssertTrue(dragon.waitForExistence(timeout: 60), app.debugDescription)
-        dragon.tap()
-        let entry = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "reptilian creatures"))
-        XCTAssertTrue(entry.firstMatch.waitForExistence(timeout: 60), app.debugDescription)
+        // The card's own link: the page's, behind the card, stays in the tree on some phones.
+        let onCard = NSPredicate(format: "label ==[c] %@ AND identifier BEGINSWITH %@", "Grabbed", "tabletop-glossary:")
+        let link = app.links.matching(onCard).firstMatch
+        XCTAssertTrue(link.waitForExistence(timeout: 60), app.debugDescription)
+        let entry = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "held in place")).firstMatch
+        link.tap()
+        if !entry.waitForExistence(timeout: 10) {
+            // The iPhone Duo reports a linked word in the card's text about two thirds of its width right of where
+            // it draws it, so the tap above lands beside it (a finger on the word works): tap where it is drawn.
+            link.coordinate(withNormalizedOffset: CGVector(dx: -0.4, dy: 0.5)).tap()
+        }
+        XCTAssertTrue(entry.waitForExistence(timeout: 60), app.debugDescription)
         return app
     }
 
