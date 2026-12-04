@@ -13,6 +13,9 @@
 #            the variables of tabletop-kit's scripts/package-appstore.sh are needed (PACKAGER names another copy;
 #            TRIAL=1 checks the package without them). iCloud is the Production environment unless
 #            ICLOUD_ENVIRONMENT says otherwise.
+# STORE_SCREENSHOTS  set to 1 for the Mac's store screenshots (scripts/mac-store-screenshots.sh): compiles in the
+#            screenshot art and a shared library of their own (-DSTORE_SCREENSHOTS), under a bundle ID of their own
+#            so the build's sandbox and settings are apart from the real app's. Never for a build that ships.
 set -eu
 
 cd "$(dirname "$0")/.."
@@ -26,6 +29,11 @@ scripts/check-generated.sh "Building the app"
 
 SWIFT_FLAGS=""
 [ "${CHANNEL:-}" = "appstore" ] && SWIFT_FLAGS="-Xswiftc -DAPP_STORE"
+BUNDLE_ID="io.github.scooper4711.FieldGuide"
+if [ "${STORE_SCREENSHOTS:-0}" = "1" ]; then
+    SWIFT_FLAGS="$SWIFT_FLAGS -Xswiftc -DSTORE_SCREENSHOTS"
+    BUNDLE_ID="$BUNDLE_ID.StoreScreenshots"
+fi
 
 if [ "${UNIVERSAL:-0}" = "1" ]; then
     # shellcheck disable=SC2086 # SWIFT_FLAGS is a list of words
@@ -80,7 +88,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <key>CFBundleIconFile</key>
     <string>AppIcon</string>
     <key>CFBundleIdentifier</key>
-    <string>io.github.scooper4711.FieldGuide</string>
+    <string>$BUNDLE_ID</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
