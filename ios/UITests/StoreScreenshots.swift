@@ -1,8 +1,8 @@
 import XCTest
 
 /// The App Store's screenshots, made by `scripts/store-screenshots.sh`: the categories, one stat block in Painted, in
-/// Flat and in Starfinder's Painted, item and spell pages, Valeros's card art, and the filters. A phone's
-/// popover is a trait's on a battle card, and its filters are the sheet itself.
+/// Flat and in Starfinder's Painted, item and spell pages, Valeros's page with his art, and the filters. A phone's
+/// popover is a condition's over the wyvern's page, and its filters are the sheet itself.
 /// `SCREENSHOT_DIR` is where they go; `STORE_ART` is Valeros's Community Use art, and the script puts his custom
 /// creature in the simulator's shared library first.
 final class StoreScreenshots: XCTestCase {
@@ -43,7 +43,7 @@ final class StoreScreenshots: XCTestCase {
             try save("6-spell-popover", spellWithPopover())
         }
         try save("7-item-starfinder", launch(Self.laserPistol, system: "sf2e", category: "equipment"))
-        try save("8-valeros-art", valerosArt())
+        try save("8-valeros-page", valerosPage())
         if Self.isPhone {
             try save("9-filters", filters())
         } else {
@@ -63,16 +63,16 @@ final class StoreScreenshots: XCTestCase {
         return app
     }
 
-    /// A phone's popover: a linked word on the battle card whose glossary entry is short, so the popover over the
-    /// card leaves the creature's name in sight.
+    /// A phone's popover: a condition linked from the wyvern's page, whose entry is short, so the popover leaves
+    /// the creature's stat block in sight.
     private func traitWithPopover() throws -> XCUIApplication {
         let app = try launch(Self.wyvern, category: "bestiary")
-        let link = app.links["Grabbed"].firstMatch
+        let link = app.webViews.links["Grabbed"].firstMatch
         XCTAssertTrue(link.waitForExistence(timeout: 60), app.debugDescription)
         link.tap()
-        // The popover's heading; the card's own line holds more than the word.
-        let heading = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH[c] %@", "Grabbed")).firstMatch
-        XCTAssertTrue(heading.waitForExistence(timeout: 60), app.debugDescription)
+        // The popover's page, not just its spinner.
+        let condition = app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "held in place"))
+        XCTAssertTrue(condition.firstMatch.waitForExistence(timeout: 60), app.debugDescription)
         return app
     }
 
@@ -95,19 +95,16 @@ final class StoreScreenshots: XCTestCase {
         return app
     }
 
-    @MainActor private func valerosArt() throws -> XCUIApplication {
+    /// Valeros's page, written from his stat block, with his art in its header.
+    @MainActor private func valerosPage() throws -> XCUIApplication {
         let app = try launch(Self.valeros, category: "bestiary")
         if !Self.isPhone {
             // Custom creatures after Ō sort to the end of the list (#150); a search shows him on his own.
             try search("Valeros", in: app)
             hideKeyboard(in: app)
         }
-        let hitPoints = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "HP 47")).firstMatch
-        XCTAssertTrue(hitPoints.waitForExistence(timeout: 60), app.debugDescription)
-        hitPoints.tap()
-        let flip = app.buttons["Flip Card"]
-        XCTAssertTrue(flip.waitForExistence(timeout: 60), app.debugDescription)
-        flip.tap()
+        let statBlock = app.webViews.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Perception"))
+        XCTAssertTrue(statBlock.firstMatch.waitForExistence(timeout: 60), app.debugDescription)
         return app
     }
 

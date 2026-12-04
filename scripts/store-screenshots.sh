@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Makes Field Guide's App Store screenshots: the StoreScreenshots UI test on a fresh iPhone, iPhone Duo and 13-inch
 # iPad simulator, with Valeros (scripts/store/valeros.json, ORC stats) in the shared library as a custom creature and
-# his Community Use art on the back of his card. The painted skins' art must be imported into Generated first.
+# his Community Use art on his page. The painted skins' art must be imported into Generated first.
 #
 # Usage: scripts/store-screenshots.sh <out-dir>
 #   writes <out-dir>/{iphone,iphone-duo,ipad}-<n>-<name>.png, as tableside-store's field-guide/screenshots/ios/en-US
