@@ -79,7 +79,9 @@ final class StoreScreenshots: XCTestCase {
         link.tap()
         if !entry.waitForExistence(timeout: 10) {
             // The iPhone Duo reports a linked word in the card's text about two thirds of its width right of where
-            // it draws it, so the tap above lands beside it (a finger on the word works): tap where it is drawn.
+            // it draws it, so the tap above lands beside it (a finger on the word works) and shows the card's icons.
+            // The same tap again hides them; then tap where the word is drawn.
+            link.tap()
             link.coordinate(withNormalizedOffset: CGVector(dx: -0.4, dy: 0.5)).tap()
         }
         XCTAssertTrue(entry.waitForExistence(timeout: 60), app.debugDescription)
