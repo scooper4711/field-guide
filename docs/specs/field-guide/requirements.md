@@ -128,7 +128,7 @@ Foundry VTT's compendium browser.
   it reads Scrollkeeper's folder in the Tableside Toolkit's App Group without asking (scrollkeeper#52), and
   asks for a folder only when that isn't there.
 - R6.4 PDFs deleted or moved since they were read are listed as missing in Sourcebooks, and a creature's
-  card says which missing PDF its art needs.
+  page says which missing PDF its art needs.
 - R6.5 The art library is the one Pawn Shop, Turnkeeper and Field Guide share in the Tableside Toolkit's App Group
   (tabletop-kit's shared libraries spec, R1 and R6), so a PDF one of them read shows its art here without being
   read again. The first launch of this version moves the app's own art library in, once; if the move fails, the

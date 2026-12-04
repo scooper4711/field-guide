@@ -59,31 +59,34 @@ struct CreatureCardView: View {
     }
 }
 
-/// A creature's or complex hazard's page, written like an item's, with a button at the lower right that opens its
-/// battle card full screen.
-struct CreaturePage<Page: View>: View {
+/// A creature's or complex hazard's page, written like an item's, with a bar below it: the note on art whose PDF is
+/// missing, and a button that opens its battle card full screen.
+struct CreaturePageBar: ViewModifier {
     let creature: Creature
     let key: String
-    @ViewBuilder let page: Page
     @Environment(ArtModel.self) private var pdfArt
     @AppStorage(AppStyle.key) private var style = AppStyle.standard
     /// The page's own: a flag kept elsewhere would reopen the card when the page comes back.
     @State private var showsCard = false
 
-    var body: some View {
-        page
+    func body(content: Content) -> some View {
+        content
+            // Below the page rather than over it, so its last line scrolls clear of the button; inside its painted
+            // screen, so the note takes the screen's colors.
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                MissingArtNote(sources: pdfArt.missingSources(forCreature: key))
-            }
-            .overlay(alignment: .bottomTrailing) {
-                Button("Battle Card", systemImage: "arrow.up.left.and.arrow.down.right") { showsCard = true }
-                    .labelStyle(.iconOnly)
-                    .font(.title2)
-                    .buttonStyle(.borderless)
-                    .padding(10)
-                    .background(.ultraThinMaterial, in: Circle())
-                    .padding()
-                    .help("Show the battle card full screen")
+                HStack(spacing: 12) {
+                    MissingArtNote(sources: pdfArt.missingSources(forCreature: key))
+                    Spacer(minLength: 0)
+                    Button("Battle Card", systemImage: "arrow.up.left.and.arrow.down.right") { showsCard = true }
+                        .labelStyle(.iconOnly)
+                        .font(.title2)
+                        .buttonStyle(.borderless)
+                        .padding(10)
+                        .background(.ultraThinMaterial, in: Circle())
+                        .help("Show the battle card full screen")
+                }
+                .padding(.horizontal)
+                .padding(.vertical, 8)
             }
             // The card is drawn where it opens, which on the Mac is the window's host, outside this page: it takes
             // its art and glossary with it.
@@ -95,6 +98,13 @@ struct CreaturePage<Page: View>: View {
                 }
                 .cardEnvironment(pdfArt, style: style)
             }
+    }
+}
+
+extension View {
+    /// The page of `creature`, with its bar below it (`CreaturePageBar`).
+    func creaturePage(_ creature: Creature, key: String) -> some View {
+        modifier(CreaturePageBar(creature: creature, key: key))
     }
 }
 

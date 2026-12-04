@@ -188,9 +188,9 @@ struct PageView: View {
                 CreatureCardView(creature: creature, key: key).skinScreen()
             } else {
                 let lore = creatureView == .lore ? creatureLore(of: page) : nil
-                CreaturePage(creature: creature, key: key) {
-                    webView(lore ?? page.html, system: page.system).paintedPage(page, level: level(of: page))
-                }
+                webView(lore ?? page.html, system: page.system)
+                    .creaturePage(creature, key: key)
+                    .paintedPage(page, level: level(of: page))
             }
         } else {
             webView(pageTabs(of: page).html(for: entryTab), system: page.system)

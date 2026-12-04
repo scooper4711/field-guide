@@ -169,11 +169,13 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
   `FolderName` (`TablesideShared`): Scrollkeeper's downloads read "Scrollkeeper ▸ <title folder>" with "On this
   Mac" or "On My iPad", in the App Group, its old Mac folder or an iPad app's Documents folder.
 - On a page whose id is `Compendium.<system>.<pack>.Actor.<id>` and whose creature the import wrote,
-  `CreaturePage` shows the imported stat block in the web view, like an item's page, with a button at the lower
-  right that opens Tabletop Kit's `battleCardFullScreen`: the `BattleCard`, and `CardBack` around an
+  `creaturePage` (`CreaturePageBar`) shows the imported stat block in the web view, like an item's page, with a
+  bar below it, inside the painted screen: the missing-art note and a button that opens Tabletop Kit's
+  `battleCardFullScreen`: the `BattleCard`, and `CardBack` around an
   `ArtPicture`. Each face gets the card art, glossary and an `ArtPictureLoader` over `ArtModel`
   (`cardEnvironment`), since on the Mac the card is drawn in the window's host, outside the page. The flag that
-  shows it is the page's own `@State`. `MissingArtNote` sits below the page. When the page has lore (from the
+  shows it is the page's own `@State`. On the Mac the host draws the card once, as it opens, so art chosen in
+  another app while it is open shows when it next opens. When the page has lore (from the
   user's books through `SourcebookModel.creatureLore(of:)`, else the Paizo Blog's `EntryPage.lore`, the
   `PageDescription` section the import writes after the stat block), a [Stats | Lore] picker switches to it;
   `CreatureView.card` keeps the raw value it had as the battle card's. A custom creature, which has no page yet,

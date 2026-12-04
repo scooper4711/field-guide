@@ -34,6 +34,13 @@ final class BattleCardUITests: XCTestCase {
         let battleCard = app.buttons["Battle Card"]
         XCTAssertTrue(battleCard.waitForExistence(timeout: 15), app.debugDescription)
         battleCard.tap()
+        // The card's trait opens its glossary entry: the card took the glossary to where it opened.
+        let humanoid = app.buttons.matching(NSPredicate(format: "label ==[c] %@", "humanoid")).firstMatch
+        XCTAssertTrue(humanoid.waitForExistence(timeout: 15), app.debugDescription)
+        humanoid.tap()
+        XCTAssertTrue(text(containing: "reason and act much like humans").waitForExistence(timeout: 30),
+                      app.debugDescription)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.05)).tap()
         // Full screen opens with its icons hidden; a tap shows the one that closes it.
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         XCTAssertTrue(app.buttons["Exit Full Screen"].waitForExistence(timeout: 5), app.debugDescription)
