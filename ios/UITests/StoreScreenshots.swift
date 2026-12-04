@@ -74,9 +74,13 @@ final class StoreScreenshots: XCTestCase {
         let onCard = NSPredicate(format: "label ==[c] %@ AND identifier BEGINSWITH %@", "Grabbed", "tabletop-glossary:")
         let link = app.links.matching(onCard).firstMatch
         XCTAssertTrue(link.waitForExistence(timeout: 60), app.debugDescription)
-        link.tap()
-        let condition = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "held in place"))
-        XCTAssertTrue(condition.firstMatch.waitForExistence(timeout: 60), app.debugDescription)
+        let condition = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "held in place")).firstMatch
+        // A tap while the card is still opening shows its controls instead (seen on the iPhone Duo): tap again.
+        for _ in 1...3 where !condition.exists {
+            link.tap()
+            _ = condition.waitForExistence(timeout: 10)
+        }
+        XCTAssertTrue(condition.exists, app.debugDescription)
         return app
     }
 
