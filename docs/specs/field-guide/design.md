@@ -251,6 +251,11 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
   system chooses one.
 - `FIELD_GUIDE_SELECT` opens an entry at launch and `FIELD_GUIDE_DATA` points the Mac build at another data
   folder, for trying pages out from a script.
+- The Mac's store screenshots (`scripts/mac-store-screenshots.sh`) use a copy built with `STORE_SCREENSHOTS=1`:
+  compiled with `-DSTORE_SCREENSHOTS`, signed ad hoc, under the bundle ID
+  `io.github.scooper4711.FieldGuide.StoreScreenshots`, so its sandbox and settings are its own, and without the
+  container migration. `FIELD_GUIDE_GROUP_CONTAINER` (a folder standing in for the App Group) and
+  `FIELD_GUIDE_STORE_ART` (the art on a card's back) are read only in debug and screenshot builds.
 - Mac menus: `FieldGuideCommands` adds the Go menu and Sourcebooks… to File. The store is the app's, so
   the system commands set it directly; Back and Search Everything reach the window through focused scene
   values (`goBack`, the navigator's Back, and `searchEverything`, `RootView`'s action), and

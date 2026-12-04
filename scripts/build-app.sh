@@ -31,6 +31,9 @@ SWIFT_FLAGS=""
 [ "${CHANNEL:-}" = "appstore" ] && SWIFT_FLAGS="-Xswiftc -DAPP_STORE"
 BUNDLE_ID="io.github.scooper4711.FieldGuide"
 if [ "${STORE_SCREENSHOTS:-0}" = "1" ]; then
+    # Signed ad hoc, the copy can't ship.
+    [ "${SIGNING_IDENTITY:-}" = "-" ] \
+        || { echo "Building the app failed: STORE_SCREENSHOTS=1 needs SIGNING_IDENTITY=-" >&2; exit 1; }
     SWIFT_FLAGS="$SWIFT_FLAGS -Xswiftc -DSTORE_SCREENSHOTS"
     BUNDLE_ID="$BUNDLE_ID.StoreScreenshots"
 fi
@@ -69,8 +72,9 @@ iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
 rm -rf "$ICONSET"
 # The imported compendium (see "make import"), bundled as a folder like on the iPad.
 ditto Generated "$APP/Contents/Resources/Generated"
-# Moves the data an unsandboxed version kept into the sandbox on the first sandboxed launch.
-cp Resources/container-migration.plist "$APP/Contents/Resources/"
+# Moves the data an unsandboxed version kept into the sandbox on the first sandboxed launch. Not into the screenshot
+# copy's container: that would take the real app's old data.
+[ "${STORE_SCREENSHOTS:-0}" = "1" ] || cp Resources/container-migration.plist "$APP/Contents/Resources/"
 # The privacy manifest the App Store requires, shared with the iPad app.
 cp ios/App/PrivacyInfo.xcprivacy "$APP/Contents/Resources/"
 

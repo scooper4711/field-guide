@@ -45,12 +45,20 @@ main() {
     [[ -x "$CAPTURE" ]] || fail "no $CAPTURE: set KIT to a tabletop-kit checkout"
     command -v magick > /dev/null || fail "ImageMagick isn't installed (brew install imagemagick)"
     ! pgrep -x FieldGuide > /dev/null || fail "Field Guide is running; quit it first"
+    trap remove_copy EXIT
     STORE_SCREENSHOTS=1 SIGNING_IDENTITY=- scripts/build-app.sh > /dev/null
     prepare_library
     mkdir -p "$OUT_DIR"
     local shot
     for shot in $SHOTS; do take "$shot"; done
     ls "$OUT_DIR"
+}
+
+# Unregisters and removes the copy, as make install does, so Finder and Spotlight don't open it for Field Guide.
+remove_copy() {
+    /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister \
+        -u "$APP" 2> /dev/null || true
+    rm -rf "$APP"
 }
 
 # A launch of the copy makes its shared library; Valeros goes in once the app has quit.
@@ -146,10 +154,15 @@ search_and_filters() {
 to_foot_of_screen() {
     # The bottom of the screen's visible part, above the Dock, in the top-left coordinates windows are placed in.
     FOOT="$(osascript -l JavaScript -e 'ObjC.import("AppKit"); const screen = $.NSScreen.mainScreen;
-        String(screen.frame.size.height - screen.visibleFrame.origin.y - 900)')"
+        String(Math.round(screen.frame.size.height - screen.visibleFrame.origin.y - 900))')"
     osascript -e "tell application \"System Events\" to tell process \"Field Guide\" to set position of window 1 \
         to {300, $FOOT}"
     sleep 2
+    local position
+    position="$(osascript -e "tell application \"System Events\" to tell process \"Field Guide\" \
+        to get position of window 1")"
+    # Before any click: placed elsewhere, the clicks and the picture would land on whatever else is on the screen.
+    [[ "$position" == "300, $FOOT" ]] || fail "Field Guide's window is at $position, not 300, $FOOT"
 }
 
 # Usage: click_at <x> <y>; a real click at a point of the window, which to_foot_of_screen placed.
@@ -167,17 +180,15 @@ JAVASCRIPT
 }
 
 # Usage: capture_area <name>; the screen where to_foot_of_screen put the window, popovers included, then quits the
-# app. It refuses when the window isn't there, since the picture would show whatever else is on the screen.
+# app. It refuses a picture clipped by a small screen, whose corners wouldn't line up with the window's.
 capture_area() {
-    local position
-    position="$(osascript -e "tell application \"System Events\" to tell process \"Field Guide\" \
-        to get position of window 1")"
-    [[ "$position" == "300, $FOOT" ]] || fail "Field Guide's window is at $position, not 300, $FOOT, for mac-$1"
     osascript -l JavaScript -e 'ObjC.import("CoreGraphics"); $.CGWarpMouseCursorPosition($.CGPointMake(60, 600))' \
         > /dev/null
     sleep 1
     local area="$PWD/tmp/mac-store-screenshots/area.png" picture="$OUT_DIR/mac-$1.png"
     screencapture -x -R"300,$FOOT,1440,900" "$area"
+    [[ "$(magick identify -format %wx%h "$area")" == "$(magick identify -format %wx%h "$picture")" ]] \
+        || fail "the screen around Field Guide's window is too small for mac-$1: it needs 1740x900 points"
     # The kit's capture of the window alone, made first, gives the window's rounded corners: the area would show
     # the desktop in them.
     magick "$area" \( "$picture" -alpha extract \) -compose CopyOpacity -composite "$picture"
