@@ -70,8 +70,9 @@ final class StoreScreenshots: XCTestCase {
         let battleCard = app.buttons["Battle Card"]
         XCTAssertTrue(battleCard.waitForExistence(timeout: 60), app.debugDescription)
         battleCard.tap()
-        let label = NSPredicate(format: "label ==[c] %@", "Grabbed")
-        let link = app.links.matching(label).firstMatch
+        // The card's own link: the page's, behind the card, stays in the tree on some phones.
+        let onCard = NSPredicate(format: "label ==[c] %@ AND identifier BEGINSWITH %@", "Grabbed", "tabletop-glossary:")
+        let link = app.links.matching(onCard).firstMatch
         XCTAssertTrue(link.waitForExistence(timeout: 60), app.debugDescription)
         link.tap()
         let condition = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "held in place"))
