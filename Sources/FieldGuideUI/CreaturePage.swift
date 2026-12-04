@@ -28,37 +28,6 @@ enum CreatureView: String, CaseIterable, Identifiable {
     }
 }
 
-/// A creature's battle card (Tabletop Kit's interactive card): a tap on empty card area shows the icons that turn
-/// it over to the art from the user's PDFs and show it full screen; linked words open glossary popovers.
-struct CreatureCardView: View {
-    /// Card backs draw the art this large on its long side; the art store scales to the size asked for.
-    static let artPixels = 1600
-    let creature: Creature
-    let key: String
-    @Environment(ArtModel.self) private var pdfArt
-    @AppStorage(AppStyle.key) private var style = AppStyle.standard
-
-    var body: some View {
-        VStack(spacing: 12) {
-            FittedCard {
-                InteractiveBattleCard {
-                    BattleCard(creature: creature)
-                } back: {
-                    CardBack(name: creature.name, game: creature.game, traits: creature.traits.traits) {
-                        ArtPicture(path: key)
-                    }
-                }
-                // A new choice of art in another app draws the card again with it (R6.6).
-                .id("\(key)#\(pdfArt.artChoiceTag(forCreature: key))")
-            }
-            MissingArtNote(sources: pdfArt.missingSources(forCreature: key))
-        }
-        .padding()
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .cardEnvironment(pdfArt, style: style)
-    }
-}
-
 /// A creature's or complex hazard's page, written like an item's, with a bar below it: the note on art whose PDF is
 /// missing, and a button that opens its battle card full screen.
 struct CreaturePageBar: ViewModifier {
@@ -108,6 +77,9 @@ extension View {
     }
 }
 
+/// Card backs draw the art this large on its long side; the art store scales to the size asked for.
+private let cardArtPixels = 1600
+
 extension View {
     /// What a battle card draws with: the style's art, the glossary for its linked words, and the creature art from
     /// the user's PDFs (or the store screenshots' art).
@@ -116,38 +88,8 @@ extension View {
             .environment(\.glossary, GlossaryContext(bestiary: pdfArt.bestiary))
             .environment(\.artPictureLoader, ArtPictureLoader { [pdfArt] key in
                 if let art = StoreScreenshotArt.picture { return art }
-                return await pdfArt.picture(forCreature: key, maxPixels: CreatureCardView.artPixels)
+                return await pdfArt.picture(forCreature: key, maxPixels: cardArtPixels)
             })
-    }
-}
-
-/// A card laid out at its own width and scaled up as a whole to fill a wider space, so its text wraps the same in
-/// any column, whether the sidebar shows or not. A narrower space (a phone) lays the card out at the space's own
-/// width instead: shrinking it would make its text smaller than the rest of the app's.
-struct FittedCard<Card: View>: View {
-    static var fullWidth: CGFloat { 440 }
-    @ViewBuilder let card: Card
-
-    var body: some View {
-        GeometryReader { proxy in
-            let scale = Self.scale(toFit: proxy.size.width)
-            card
-                .frame(width: Self.layoutWidth(toFit: proxy.size.width), height: proxy.size.height / scale)
-                .scaleEffect(scale, anchor: .top)
-                .frame(width: proxy.size.width, height: proxy.size.height, alignment: .top)
-        }
-    }
-
-    /// The width the card is laid out at: its full width, or `width` when that is narrower; the full width before
-    /// there is a width.
-    static func layoutWidth(toFit width: CGFloat) -> CGFloat {
-        width > 0 ? min(width, fullWidth) : fullWidth
-    }
-
-    /// How much the card is scaled to fill `width`: never below 1, so its text is never shrunk; not at all before
-    /// there is a width.
-    static func scale(toFit width: CGFloat) -> CGFloat {
-        width > 0 ? width / layoutWidth(toFit: width) : 1
     }
 }
 

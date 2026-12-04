@@ -184,14 +184,10 @@ struct PageView: View {
     @ViewBuilder
     private func content(of page: EntryPage) -> some View {
         if let (key, creature) = creature(on: page) {
-            if page.html.isEmpty {
-                CreatureCardView(creature: creature, key: key).skinScreen()
-            } else {
-                let lore = creatureView == .lore ? creatureLore(of: page) : nil
-                webView(lore ?? page.html, system: page.system)
-                    .creaturePage(creature, key: key)
-                    .paintedPage(page, level: level(of: page))
-            }
+            let lore = creatureView == .lore ? creatureLore(of: page) : nil
+            webView(lore ?? statBlock(of: page, creature: creature), system: page.system)
+                .creaturePage(creature, key: key)
+                .paintedPage(page, level: level(of: page))
         } else {
             webView(pageTabs(of: page).html(for: entryTab), system: page.system)
                 .paintedPage(page, level: level(of: page))
@@ -204,6 +200,12 @@ struct PageView: View {
     }
 
     /// A creature's lore from the user's books, else the lore the import kept (the Paizo Blog's); nil for none.
+    /// The creature's page from the catalog; a custom creature's, which has none there, written from its stat block.
+    private func statBlock(of page: EntryPage, creature: Creature) -> String {
+        guard page.html.isEmpty else { return page.html }
+        return CreaturePageHTML(creature: creature) { store.trait($0, in: page.system)?.name }.html
+    }
+
     private func creatureLore(of page: EntryPage) -> String? {
         sourcebooks.creatureLore(of: page.id)?.html ?? (page.lore.isEmpty ? nil : page.lore)
     }

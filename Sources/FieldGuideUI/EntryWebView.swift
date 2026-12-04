@@ -147,7 +147,7 @@ final class ResourceSchemeHandler: NSObject, WKURLSchemeHandler {
         if path.hasPrefix(Self.creaturePrefix) {
             let key = String(path.dropFirst(Self.creaturePrefix.count))
             Task {
-                let body = await pdfArt.png(forCreature: key, maxPixels: Self.artPixels)
+                let body = await creaturePNG(key)
                 answer(task, url: url, body: body, mimeType: "image/png")
             }
             return
@@ -159,6 +159,14 @@ final class ResourceSchemeHandler: NSObject, WKURLSchemeHandler {
         let file = file(for: url)
         answer(task, url: url, body: file.flatMap { try? Data(contentsOf: $0) },
                mimeType: file.map(Self.mimeType(of:)) ?? "")
+    }
+
+    /// The creature's art from the user's PDFs; a custom creature's is the store screenshots' art when it is set.
+    private func creaturePNG(_ key: String) async -> Data? {
+        if CreatureLibraryContents.isCustomKey(key), let art = StoreScreenshotArt.picture {
+            return ArtModel.png(of: art)
+        }
+        return await pdfArt.png(forCreature: key, maxPixels: Self.artPixels)
     }
 
     /// The item's art from the user's decks, else its stored icon.

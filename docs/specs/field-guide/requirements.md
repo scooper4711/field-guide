@@ -207,7 +207,7 @@ device as art is. Lore the Paizo Blog published stays in the import.
 - R8.4 Custom creatures from the shared creature library (shared libraries R4.3) are listed with their game's
   bestiary, complex hazards with its hazards, among the other entries by name, with their level, rarity, size,
   traits and "Custom" as their source. They are found by name in the list (with Search Text on too) and in Search
-  Everything. Until they have a page of their own (#146), their page is their battle card. The name and size the library's row holds are shown over the
+  Everything. Their page shows their stat block as R8.1 says, with the battle card full screen (R8.2). The name and size the library's row holds are shown over the
   stat block's, so a rename or size set in Pawn Shop shows here. One without a stat block (a custom pawn made in
   Pawn Shop) isn't listed until Turnkeeper gives it one. Changes made in the other apps show within a second.
   Field Guide shows custom creatures but doesn't edit them: making and editing stat blocks stays in Turnkeeper.
