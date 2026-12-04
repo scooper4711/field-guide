@@ -178,7 +178,7 @@ public final class CatalogStore {
         return true
     }
 
-    /// An entry's page; an added entry's is empty, since its page is its battle card.
+    /// An entry's page; an added entry's is empty: the detail view writes a custom creature's from its stat block.
     public func page(_ id: String) -> EntryPage? {
         if let added = addedEntries.first(where: { $0.id == id }) {
             return EntryPage(id: id, name: added.name, system: added.system, html: "")

@@ -42,10 +42,10 @@ After that it opens normally. To build the iPad and iPhone app yourself, use `ma
 - Filters narrow by level, rarity, traits, source and each category's own (spell rank, tradition and
   casting time, item type, feat category, creature size and more).
 - Links in an entry open the linked entry, and traits open their description; Back returns.
-- A creature's page switches between its stat block and its battle card (Card at the top); Turn Over shows
-  the card's back with the creature's art.
+- A creature's or hazard's page shows its stat block like an item's, with its lore a tab away when there is
+  some; the button at the lower right shows its battle card full screen, which turns over to the creature's art.
 - Custom creatures you made in [Turnkeeper](https://github.com/scooper4711/turnkeeper) are in the Bestiary too,
-  with their battle cards, and art you gave a creature in Turnkeeper or Pawn Shop shows on its card. The art
+  with pages of their own, and art you gave a creature in Turnkeeper or Pawn Shop shows on its card. The art
   library is the one those apps share, so a PDF any of them read shows its art here.
 - A deity's **Lore** tab shows its edicts, anathema and other lines, its write-up and its divine intercession,
   read from your own Paizo sourcebooks: Divine Mysteries and other Lost Omens books, and Paizo's free Divine

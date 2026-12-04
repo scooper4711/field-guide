@@ -164,12 +164,12 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
   `ArtModel.customCreatures` (`EntrySummary`s, source "Custom", hazards "Complex", empty values left out) feeds `CatalogStore.addedEntries`, which merges
   them into the lists by name (`EntrySummary.merging`), into Search Everything (ahead of the catalog's text matches, as name matches), and into a
   list's text search by name; `CatalogStore.page` gives each an empty `EntryPage`, and `CreatureView.creatureKey(ofEntry:)` takes a
-  `custom.` id as it is, so the page shows the card.
+  `custom.` id as it is, so the page is a creature's (below).
 - Sourcebooks shows watched folders and each PDF's folder by name, not by path, with tabletop-kit's
   `FolderName` (`TablesideShared`): Scrollkeeper's downloads read "Scrollkeeper ▸ <title folder>" with "On this
   Mac" or "On My iPad", in the App Group, its old Mac folder or an iPad app's Documents folder.
-- On a page whose id is `Compendium.<system>.<pack>.Actor.<id>` and whose creature the import wrote,
-  `creaturePage` (`CreaturePageBar`) shows the imported stat block in the web view, like an item's page, with a
+- On a page whose id is `Compendium.<system>.<pack>.Actor.<id>` and whose creature the import wrote, or a custom
+  creature's, `creaturePage` (`CreaturePageBar`) shows the stat block in the web view, like an item's page, with a
   bar below it, inside the painted screen: the missing-art note and a button that opens Tabletop Kit's
   `battleCardFullScreen`: the `BattleCard`, and `CardBack` around an
   `ArtPicture`. Each face gets the card art, glossary and an `ArtPictureLoader` over `ArtModel`
@@ -178,9 +178,12 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
   another app while it is open shows when it next opens. When the page has lore (from the
   user's books through `SourcebookModel.creatureLore(of:)`, else the Paizo Blog's `EntryPage.lore`, the
   `PageDescription` section the import writes after the stat block), a [Stats | Lore] picker switches to it;
-  `CreatureView.card` keeps the raw value it had as the battle card's. A custom creature, which has no page yet,
-  still shows `CreatureCardView`, the card in its column: `FittedCard` lays it out 440 points wide and scales it up
-  to the column's width; a narrower column (a phone) lays it out at the column's width, unscaled. An entry with Details gets an [Overview | Details] picker instead (`EntryTab`, opened on
+  `CreatureView.card` keeps the raw value it had as the battle card's. A custom creature has no catalog page, so
+  `CreaturePageHTML` (with `CreatureOffenseHTML` for abilities, Strikes and spells) writes one from its `Creature`
+  at run time, in the import's order and classes (`CreatureBlock`, `HazardBlock`): header with its art
+  (`fieldguide:///images/creature/custom.<id>`), trait tags linked where the catalog has the trait, then the stat
+  block. Rules text's glossary links stay plain words, since they name bestiary glossary entries the pages don't
+  link to. In screenshot builds a custom creature's page art is `StoreScreenshotArt`. An entry with Details gets an [Overview | Details] picker instead (`EntryTab`, opened on
   Details by `entry:<id>#details` links). `RootView` is the Mac's `battleCardFullScreenHost()`. The web
   fonts in `Generated` are registered at launch for the cards.
 - `SourcebooksView` ("Sourcebooks"), from the sidebar's toolbar, is Turnkeeper's creature art settings adapted (a
