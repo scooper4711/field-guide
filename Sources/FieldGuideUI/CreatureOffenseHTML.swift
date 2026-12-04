@@ -5,6 +5,8 @@ import Foundation
 /// CompendiumImport's `CreatureAbilities` writes them for imported creatures.
 struct CreatureOffenseHTML {
     let creature: Creature
+    /// A trait's label when the catalog has a page for it, which a Strike's trait then links to; nil otherwise.
+    let traitLabel: (String) -> String?
 
     /// The abilities in one part of the stat block: name, action glyph and traits, then their text.
     func abilities(_ section: AbilitySection) -> String {
@@ -17,17 +19,17 @@ struct CreatureOffenseHTML {
         }.joined()
     }
 
-    /// "Melee ◆ +1 longsword +12 (versatile p), Damage 1d8+4 slashing".
+    /// "Melee ◆ +1 longsword +12 (versatile p), Damage 1d8+4 slashing", each trait linked to its page when the
+    /// catalog has one.
     var strikes: String {
         creature.strikes.map { strike in
-            let traits = strike.traits.map { $0.replacingOccurrences(of: "-", with: " ") }
-                + [strike.areaNote].filter { !$0.isEmpty }
+            let traits = strike.traits.map(trait) + [strike.areaNote].filter { !$0.isEmpty }.map(PageText.escape)
             let traitText = traits.isEmpty ? "" : " (\(traits.joined(separator: ", ")))"
             let damage = ([StatBlockText.format(strike.damage)] + strike.effects).filter { !$0.isEmpty }
                 .joined(separator: " plus ")
             return "<p class=\"strike\"><strong>\(strike.isRanged ? "Ranged" : "Melee")</strong> "
                 + "\(PageText.glyph(.one)) "
-                + PageText.escape("\(strike.name.lowercased()) \(PageText.modifier(strike.attackBonus))\(traitText)")
+                + PageText.escape("\(strike.name.lowercased()) \(PageText.modifier(strike.attackBonus))") + traitText
                 + (damage.isEmpty ? "" : ", <strong>Damage</strong> \(PageText.escape(damage))") + "</p>"
         }.joined()
     }
@@ -58,6 +60,14 @@ struct CreatureOffenseHTML {
     }
 
     // MARK: Helpers
+
+    /// A Strike's trait, lowercase as Paizo prints it, linked when the catalog has its page.
+    private func trait(_ trait: String) -> String {
+        let slug = trait.lowercased().replacingOccurrences(of: " ", with: "-")
+        let text = PageText.escape(trait.replacingOccurrences(of: "-", with: " "))
+        guard traitLabel(slug) != nil else { return text }
+        return "<a href=\"trait:\(PageText.escape(slug))\">\(text)</a>"
+    }
 
     private func paragraphs(_ text: RulesText) -> String {
         text.paragraphs.map { paragraph in

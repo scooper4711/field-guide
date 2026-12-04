@@ -186,7 +186,7 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
   `CreaturePageHTML` (with `CreatureOffenseHTML` for abilities, Strikes and spells) writes one from its `Creature`
   at run time, in the import's order and classes (`CreatureBlock`, `HazardBlock`): header with its art
   (`fieldguide:///images/creature/custom.<id>`), trait tags linked where the catalog has the trait, then the stat
-  block. Rules text's glossary links stay plain words, since they name bestiary glossary entries the pages don't
+  block, whose Strike traits link the same way. Rules text's glossary links stay plain words, since they name bestiary glossary entries the pages don't
   link to. In screenshot builds a custom creature's page art is `StoreScreenshotArt`. An entry with Details gets an [Overview | Details] picker instead (`EntryTab`, opened on
   Details by `entry:<id>#details` links). `RootView` is the Mac's `battleCardFullScreenHost()`. The web
   fonts in `Generated` are registered at launch for the cards.

@@ -47,7 +47,7 @@ struct CreaturePageHTML {
     // MARK: Stat block
 
     private var statBlock: String {
-        let offense = CreatureOffenseHTML(creature: creature)
+        let offense = CreatureOffenseHTML(creature: creature, traitLabel: traitLabel)
         guard let hazard = creature.hazard else {
             return [
                 top, offense.abilities(.interaction), "<hr>", defenses, offense.abilities(.defensive), "<hr>",
