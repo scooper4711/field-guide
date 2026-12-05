@@ -68,8 +68,12 @@ final class StoreScreenshots: XCTestCase {
     /// and the card shows nowhere else.
     private func traitWithPopover() throws -> XCUIApplication {
         let app = try launch(Self.wyvern, category: "bestiary")
+        // The button shows after a tap on the page, here on its Perception line, which isn't a link.
+        let perception = app.webViews.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Perception"))
+        XCTAssertTrue(perception.firstMatch.waitForExistence(timeout: 60), app.debugDescription)
+        perception.firstMatch.tap()
         let battleCard = app.buttons["Battle Card"]
-        XCTAssertTrue(battleCard.waitForExistence(timeout: 60), app.debugDescription)
+        XCTAssertTrue(battleCard.waitForExistence(timeout: 15), app.debugDescription)
         battleCard.tap()
         // The card's own link: the page's, behind the card, stays in the tree on some phones.
         let onCard = NSPredicate(format: "label ==[c] %@ AND identifier BEGINSWITH %@", "Grabbed", "tabletop-glossary:")

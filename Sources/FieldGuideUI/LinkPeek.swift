@@ -52,7 +52,7 @@ struct LinkPeek {
 }
 
 /// Keeps the web view's message handlers from holding the coordinator.
-private final class WeakHandler: NSObject, WKScriptMessageHandler {
+final class WeakHandler: NSObject, WKScriptMessageHandler {
     weak var target: (any WKScriptMessageHandler)?
 
     init(_ target: any WKScriptMessageHandler) { self.target = target }
