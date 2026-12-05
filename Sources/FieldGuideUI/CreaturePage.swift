@@ -83,19 +83,19 @@ struct CreaturePageBar: ViewModifier {
     }
 
     private var cardButton: some View {
-        Button("Battle Card", systemImage: "arrow.up.left.and.arrow.down.right") { showsCard = true }
+        Button("Battle Card", systemImage: "arrow.up.left.and.arrow.down.right") {
+            // The card covers the button, which then may not see the pointer leave.
+            pointerOnButton = false
+            showsCard = true
+        }
             .labelStyle(.iconOnly)
             .font(.title2)
             .buttonStyle(.borderless)
             .padding(10)
             .background(.ultraThinMaterial, in: Circle())
             .help("Show the battle card full screen")
-            // Leaving the button may not reach the page as leaving its corner: the page reports again
-            // when the pointer comes back.
-            .onHover { inside in
-                pointerOnButton = inside
-                if !inside { pointerInCorner = false }
-            }
+            // Over the button, the page may not see the pointer: the button keeps itself shown.
+            .onHover { pointerOnButton = $0 }
             .padding()
             .opacity(showsButton ? 1 : 0)
             .allowsHitTesting(showsButton)

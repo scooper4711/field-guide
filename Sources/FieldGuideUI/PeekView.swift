@@ -43,6 +43,8 @@ struct PeekView: View {
                     case .ignored: break
                     }
                 })
+                // The popover's page is not the creature page under it, whose button its pointer would show.
+                .environment(\.pagePointer, .none)
                 // The iPad fits the popover into the room beside the link; the page then scrolls in what is left.
                 .frame(minHeight: 60, idealHeight: fittedHeight,
                        maxHeight: showsOneColumn ? .infinity : fittedHeight)

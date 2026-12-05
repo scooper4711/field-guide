@@ -10,6 +10,9 @@ struct PagePointer {
     /// How far the lower right corner reaches from the page's right and bottom edges, in points.
     static let cornerSize = 120
 
+    /// Ignores the pointer: for a page with nothing drawn over it.
+    static let none = PagePointer(tapped: {}, hoversCorner: { _ in })
+
     let tapped: @MainActor () -> Void
     let hoversCorner: @MainActor (Bool) -> Void
 
@@ -24,7 +27,9 @@ struct PagePointer {
           if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10 || e.timeStamp - start.t > 500) return;
           webkit.messageHandlers.\(tapHandler).postMessage(true);
         }, true);
+        // A new document starts out of the corner, whatever the last one said.
         let inCorner = false;
+        webkit.messageHandlers.\(cornerHandler).postMessage(false);
         const corner = value => {
           if (value === inCorner) return;
           inCorner = value;
@@ -58,5 +63,5 @@ struct PagePointer {
 
 extension EnvironmentValues {
     /// Set by controls drawn over a page (`CreaturePageBar`); a page with none ignores its pointer.
-    @Entry var pagePointer = PagePointer(tapped: {}, hoversCorner: { _ in })
+    @Entry var pagePointer = PagePointer.none
 }
