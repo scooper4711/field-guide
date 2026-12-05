@@ -101,7 +101,8 @@ struct EntryDetailView: View {
     var body: some View {
         stack
             .environment(\.battleCardRequests, cardRequests)
-            // Published here, above the stack: a page under a pushed one didn't publish it again when it came back.
+            // Published here, above the stack, for the page on top; a page under a pushed one stays alive. (On the Mac,
+            // after Back, the window has no focus and the menu item stays off until something takes it.)
             .focusedSceneValue(\.showBattleCard, topIsCreature ? PageAction { cardRequests.count += 1 } : nil)
     }
 
