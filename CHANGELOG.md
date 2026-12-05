@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the pointer is over it, or with Shift-Command-B. Strike traits link to their pages, and a
   creature's items to their entries (except a custom creature's)
 - Switching between Pathfinder and Starfinder clears the filters and keeps your search
+- Search Everything's matches are painted like a category's list
 - Organized Play shows the Pathfinder Society or Starfinder Society emblem instead of three people
 - Filters open in a popover sized to what they hold. Type part of a trait or source to find it; short lists are
   buttons or a menu. Traits and traditions can match all the chosen ones or any of them

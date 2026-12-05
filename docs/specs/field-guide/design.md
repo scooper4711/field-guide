@@ -258,7 +258,8 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
   `Catalog.summaries(in:)`, and ranks names in memory: names starting with the text, then names with each word
   at a word's start, then the rest. Text searches run on `TextSearcher`, an actor with its own connection, using
   `Catalog.rankedSearch` (bm25, the name weighted ten to one; the match materialized first so it runs once);
-  a newer search cancels one still running. The sidebar shows `GlobalSearchResults` while its search has text. On
+  a newer search cancels one still running. The sidebar shows `GlobalSearchResults` while its search has text,
+  painted like a category's list (`skinScreen`, and each match an `entryRow`). On
   the Mac it is one list whose rows become `GlobalSearchRows`: macOS keeps the search field in the sidebar's list,
   so another list would replace the field being typed in and lose the focus;
   the entry column's toolbar button shows the sidebar with the search focused. From the entry alone (iPad

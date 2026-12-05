@@ -10,7 +10,10 @@ struct GlobalSearchResults: View {
     let showedAll: () -> Void
 
     var body: some View {
+        // Painted like a category's list.
         List { GlobalSearchRows(selection: $selection, opened: opened, showedAll: showedAll) }
+            .listStyle(.plain)
+            .skinScreen()
             .noMatchesOverlay(isSearching: true)
     }
 }
@@ -36,6 +39,7 @@ struct GlobalSearchRows: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .entryRow(selection == entry.id ? .selected : .waiting)
                 }
                 if group.total > group.entries.count {
                     Button("Show All \(group.total.formatted())") { showAll(group.category) }
