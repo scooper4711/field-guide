@@ -28,33 +28,37 @@ enum CreatureView: String, CaseIterable, Identifiable {
     }
 }
 
-/// A creature's or complex hazard's page, written like an item's, with a button floating over its lower right corner
-/// that opens its battle card full screen, and below it the note on art whose PDF is missing, when there is one.
+/// A creature's or complex hazard's page, written like an item's, with a button over its lower right corner that opens
+/// its battle card full screen, and below it the note on art whose PDF is missing, when there is one. The button shows,
+/// as Photos' controls do, after a tap on the page (another tap hides it) or while the pointer is over that corner;
+/// always with VoiceOver or Switch Control.
 struct CreaturePageBar: ViewModifier {
     let creature: Creature
     let key: String
     @Environment(ArtModel.self) private var pdfArt
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    @Environment(\.accessibilitySwitchControlEnabled) private var switchControl
     @AppStorage(AppStyle.key) private var style = AppStyle.standard
     /// Room after a creature page's last line, so it scrolls clear of the floating button.
     static let pageEnd = "<div class=\"button-room\"></div>"
 
     /// The page's own: a flag kept elsewhere would reopen the card when the page comes back.
     @State private var showsCard = false
+    @State private var tapShowsButton = false
+    @State private var pointerInCorner = false
+    @State private var pointerOnButton = false
+
+    private var showsButton: Bool {
+        tapShowsButton || pointerInCorner || pointerOnButton || voiceOver || switchControl
+    }
 
     func body(content: Content) -> some View {
         content
+            .environment(\.pagePointer, PagePointer(tapped: { tapShowsButton.toggle() },
+                                                    hoversCorner: { pointerInCorner = $0 }))
             // Over the page, which leaves room after its last line (`CreaturePageBar.pageEnd`) so the end scrolls
             // clear of the button (Stephen's choice over a bar below the page, which took a line from every page).
-            .overlay(alignment: .bottomTrailing) {
-                Button("Battle Card", systemImage: "arrow.up.left.and.arrow.down.right") { showsCard = true }
-                    .labelStyle(.iconOnly)
-                    .font(.title2)
-                    .buttonStyle(.borderless)
-                    .padding(10)
-                    .background(.ultraThinMaterial, in: Circle())
-                    .help("Show the battle card full screen")
-                    .padding()
-            }
+            .overlay(alignment: .bottomTrailing) { cardButton }
             // Below the page, inside its painted screen, so the note takes the screen's colors; only when art is
             // missing.
             .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -77,10 +81,30 @@ struct CreaturePageBar: ViewModifier {
                 .cardEnvironment(pdfArt, style: style)
             }
     }
+
+    private var cardButton: some View {
+        Button("Battle Card", systemImage: "arrow.up.left.and.arrow.down.right") { showsCard = true }
+            .labelStyle(.iconOnly)
+            .font(.title2)
+            .buttonStyle(.borderless)
+            .padding(10)
+            .background(.ultraThinMaterial, in: Circle())
+            .help("Show the battle card full screen")
+            // Leaving the button may not reach the page as leaving its corner: the page reports again
+            // when the pointer comes back.
+            .onHover { inside in
+                pointerOnButton = inside
+                if !inside { pointerInCorner = false }
+            }
+            .padding()
+            .opacity(showsButton ? 1 : 0)
+            .allowsHitTesting(showsButton)
+            .animation(.easeInOut(duration: 0.2), value: showsButton)
+    }
 }
 
 extension View {
-    /// The page of `creature`, with its bar below it (`CreaturePageBar`).
+    /// The page of `creature`, with its battle card button (`CreaturePageBar`).
     func creaturePage(_ creature: Creature, key: String) -> some View {
         modifier(CreaturePageBar(creature: creature, key: key))
     }

@@ -43,7 +43,8 @@ After that it opens normally. To build the iPad and iPhone app yourself, use `ma
   casting time, item type, feat category, creature size and more).
 - Links in an entry open the linked entry, and traits open their description; Back returns.
 - A creature's or hazard's page shows its stat block like an item's, with its lore a tab away when there is
-  some; the button at the lower right shows its battle card full screen, which turns over to the creature's art.
+  some; a tap on the page (or the pointer at its lower right) shows the button that opens its battle card full
+  screen, which turns over to the creature's art.
 - Custom creatures you made in [Turnkeeper](https://github.com/scooper4711/turnkeeper) are in the Bestiary too,
   with pages of their own, and art you gave a creature in Turnkeeper or Pawn Shop shows on its card. The art
   library is the one those apps share, so a PDF any of them read shows its art here.

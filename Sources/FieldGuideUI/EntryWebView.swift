@@ -25,6 +25,7 @@ struct EntryWebView {
         let configuration = WKWebViewConfiguration()
         LinkPeek.install(in: configuration.userContentController, coordinator: context.coordinator,
                          peeks: onPeek != nil, measures: onHeight != nil)
+        PagePointer.install(in: configuration.userContentController, handler: WeakHandler(context.coordinator))
         configuration.setURLSchemeHandler(ResourceSchemeHandler(data: data, pdfArt: pdfArt),
                                           forURLScheme: "fieldguide")
         let webView = WKWebView(frame: .zero, configuration: configuration)
@@ -42,6 +43,7 @@ struct EntryWebView {
         context.coordinator.onLink = onLink
         context.coordinator.onPeek = onPeek
         context.coordinator.onHeight = onHeight
+        context.coordinator.pointer = context.environment.pagePointer
         // A new style alone loads the page again, in its colors.
         let body = (style.map { "<style>\($0)</style>" } ?? "") + html
         guard context.coordinator.loadedHTML != body else { return }
@@ -55,9 +57,11 @@ struct EntryWebView {
         var onLink: (URL) -> Void
         var onPeek: ((URL, CGRect) -> Void)?
         var onHeight: ((CGFloat) -> Void)?
+        var pointer = EnvironmentValues().pagePointer
         var loadedHTML: String?
 
         func userContentController(_: WKUserContentController, didReceive message: WKScriptMessage) {
+            if pointer.receive(message) { return }
             if message.name == LinkPeek.peekHandler, let peek = LinkPeek(message: message.body) {
                 onPeek?(peek.url, peek.rect)
             } else if message.name == LinkPeek.heightHandler, let height = message.body as? Double {
