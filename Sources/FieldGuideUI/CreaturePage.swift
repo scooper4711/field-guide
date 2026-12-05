@@ -78,7 +78,11 @@ struct CreaturePageBar: ViewModifier {
             .overlay(alignment: .bottomTrailing) {
                 if showsButton { cardButton.transition(.opacity) } else { voiceControlTarget }
             }
-            .onChange(of: cardRequests?.count) { if isOnTop { showsCard = true } }
+            .onChange(of: cardRequests?.isPending) {
+                guard isOnTop, let cardRequests, cardRequests.isPending else { return }
+                cardRequests.isPending = false
+                showsCard = true
+            }
             .animation(.easeInOut(duration: 0.2), value: showsButton)
             // Below the page, inside its painted screen, so the note takes the screen's colors; only when art is
             // missing.
@@ -143,10 +147,11 @@ extension View {
     }
 }
 
-/// Counts View > Show Battle Card's requests: each opens the battle card of the creature page on screen.
+/// View > Show Battle Card's request, which the creature page on screen takes: a page updated late, after it was
+/// covered, finds none left to answer.
 @MainActor @Observable
 final class BattleCardRequests {
-    var count = 0
+    var isPending = false
 }
 
 extension EnvironmentValues {

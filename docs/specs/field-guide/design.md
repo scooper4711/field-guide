@@ -181,8 +181,9 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
   is hidden, a clear 44-point element in its place carries its label and opens the card). View > Show Battle Card
   (Shift-Command-B) is published by `EntryDetailView`, above its navigation stack, while the top page is a
   creature's, since a page under a pushed one stays alive. After Back on the Mac the window has no focus, and the
-  item stays disabled until something has it (a click on the page). It counts a request in
-  `BattleCardRequests`, which only the page on top (`isPageOnTop`) answers. The page's
+  item stays disabled until something has it (a click on the page). It sets a pending request in
+  `BattleCardRequests`, which only the page on top (`isPageOnTop`) takes, so a covered page updated late finds
+  nothing to answer. The page's
   script (`PagePointer`) reports a tap off a link that didn't scroll, and a mouse in the corner's 120 points, to
   the `pagePointer` the modifier sets in the environment. Only when art is missing, the missing-art note shows
   below the page inside the painted screen. The button opens Tabletop Kit's `battleCardFullScreen`: the `BattleCard`, and `CardBack` around an
