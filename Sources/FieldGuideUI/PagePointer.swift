@@ -16,16 +16,29 @@ struct PagePointer {
     let tapped: @MainActor () -> Void
     let hoversCorner: @MainActor (Bool) -> Void
 
-    /// A pointer down and up within 10 points and half a second, off a link, is a tap; a scroll cancels it.
+    /// A tap is a touch or pen down and up within 10 points and half a second, off a link; a scroll cancels it. A
+    /// mouse's is its click, off a link and not ending a text selection: on the Mac a click on the page didn't come
+    /// through as a pointer up (2026-12-05), while the link popovers' click listener gets every click.
     private static let script = """
+        const tap = () => webkit.messageHandlers.\(tapHandler).postMessage(true);
         let down = null;
-        addEventListener("pointerdown", e => { down = {x: e.clientX, y: e.clientY, t: e.timeStamp}; }, true);
+        let lastTouchTap = -1000;
+        addEventListener("pointerdown", e => {
+          down = e.pointerType === "mouse" ? null : {x: e.clientX, y: e.clientY, t: e.timeStamp};
+        }, true);
         addEventListener("pointercancel", () => { down = null; }, true);
         addEventListener("pointerup", e => {
           const start = down; down = null;
-          if (!start || e.button !== 0 || e.target.closest("a")) return;
+          if (!start || e.target.closest("a")) return;
           if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10 || e.timeStamp - start.t > 500) return;
-          webkit.messageHandlers.\(tapHandler).postMessage(true);
+          lastTouchTap = e.timeStamp;
+          tap();
+        }, true);
+        addEventListener("click", e => {
+          // A touch's click follows its pointer up, which counted already.
+          if (e.timeStamp - lastTouchTap < 1000 || e.button !== 0 || e.target.closest("a")) return;
+          if (!getSelection().isCollapsed) return;
+          tap();
         }, true);
         // A new document starts out of the corner, whatever the last one said.
         let inCorner = false;
