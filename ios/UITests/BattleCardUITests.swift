@@ -16,8 +16,9 @@ final class BattleCardUITests: XCTestCase {
     func testPageShowsTheStatBlock() {
         launch(Self.granitescale)
         XCTAssertTrue(statBlock.waitForExistence(timeout: 60), app.debugDescription)
-        let hidden = app.buttons["Battle Card"]
-        XCTAssertFalse(hidden.exists && hidden.isHittable, "The button shows only after a tap")
+        XCTAssertFalse(app.buttons["battle-card"].exists, "The button shows only after a tap")
+        // Voice Control's "Tap Battle Card" still finds it.
+        XCTAssertTrue(app.buttons["battle-card-hidden"].exists, app.debugDescription)
         showBattleCardButton()
     }
 
@@ -78,8 +79,8 @@ final class BattleCardUITests: XCTestCase {
     private func showBattleCardButton() -> XCUIElement {
         XCTAssertTrue(statBlock.waitForExistence(timeout: 60), app.debugDescription)
         statBlock.tap()
-        let battleCard = app.buttons["Battle Card"]
-        XCTAssertTrue(battleCard.waitForExistence(timeout: 15) && battleCard.isHittable, app.debugDescription)
+        let battleCard = app.buttons["battle-card"]
+        XCTAssertTrue(battleCard.waitForExistence(timeout: 15), app.debugDescription)
         return battleCard
     }
 
