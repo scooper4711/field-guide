@@ -26,9 +26,7 @@ final class RevealedRowUITests: XCTestCase {
         let link = app.webViews.links["Death Warden Dwarf"].firstMatch
         XCTAssertTrue(link.waitForExistence(timeout: 15), app.debugDescription)
         link.tap()
-        let open = app.buttons["Open"].firstMatch
-        XCTAssertTrue(open.waitForExistence(timeout: 10), app.debugDescription)
-        open.tap()
+        app.buttons["Open"].firstMatch.tapWhenSettled()
         let count = app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "[0-9,.]+ of [0-9,.]+")).firstMatch
         XCTAssertTrue(count.waitForExistence(timeout: 10), app.debugDescription)
         let row = app.cells.containing(NSPredicate(format: "label == %@", "Death Warden Dwarf")).firstMatch
