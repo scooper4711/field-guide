@@ -144,7 +144,7 @@ struct RootView: View {
         .onChange(of: navigator.selection) { columns.selectionChanged(to: navigator.selection) }
         .environment(\.openEntry, OpenEntryAction(open: open))
         // Only while there is a page to go back to, so the menu sees Back become available.
-        .focusedSceneValue(\.goBack, navigator.canGoBack ? BackAction { navigator.goBack(in: store) } : nil)
+        .focusedSceneValue(\.goBack, navigator.canGoBack ? PageAction { navigator.goBack(in: store) } : nil)
         .focusedSceneValue(\.isSearchingEverything, Binding(get: { isSearchingEverything }, set: { isOn in
             if isOn { searchEverything() } else { isSearchingEverything = false }
         }))

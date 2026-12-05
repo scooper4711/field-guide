@@ -200,8 +200,9 @@ device as art is. Lore the Paizo Blog published stays in the import.
   shows only its stats. A simple hazard has no battle card and shows only its page. On an imported page, its
   items, spells and Strike traits link to their entries and trait pages, as the battle card's did.
 - R8.2 A button at the page's lower right, shown after a tap on the page (another tap hides it) or while the
-  pointer is over that corner, and always to VoiceOver and Switch Control, shows the battle card (Tabletop Kit's interactive card, in the Rexard
-  style, as in Turnkeeper) full screen. There, a tap on an empty part shows its icons: one turns the card over to
+  pointer is over that corner, and always to VoiceOver, Switch Control and the Mac's keyboard navigation, shows the
+  battle card (Tabletop Kit's interactive card, in the Rexard style, as in Turnkeeper) full screen. Voice Control's
+  "Tap Battle Card" reaches it while hidden, and View > Show Battle Card (Shift-Command-B) does from the keyboard. There, a tap on an empty part shows its icons: one turns the card over to
   its back, the creature's art in a backdrop chosen by its traits, with its name; its close icon, a pinch in or
   Escape closes it.
 - R8.3 Linked words and trait or condition tags on the card open their glossary entries in popovers, two

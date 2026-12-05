@@ -176,7 +176,10 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
   creature's, `creaturePage` (`CreaturePageBar`) shows the stat block in the web view, like an item's page, with a
   button floating over its lower right corner (the page ends in `CreaturePageBar.pageEnd`, 48 points of room, so
   its last line scrolls clear). The button shows after a tap on the page, which another tap undoes, or while a
-  pointer is over the corner, as Photos' controls do, and always with VoiceOver or Switch Control: the page's
+  pointer is over the corner, as Photos' controls do, and always with VoiceOver, Switch Control or the Mac's
+  `isFullKeyboardAccessEnabled` (Voice Control and iOS's Full Keyboard Access can't be detected: while the button
+  is hidden, a clear 44-point element in its place carries its label and opens the card, and the page publishes
+  `showBattleCard` for View > Show Battle Card, Shift-Command-B). The page's
   script (`PagePointer`) reports a tap off a link that didn't scroll, and a mouse in the corner's 120 points, to
   the `pagePointer` the modifier sets in the environment. Only when art is missing, the missing-art note shows
   below the page inside the painted screen. The button opens Tabletop Kit's `battleCardFullScreen`: the `BattleCard`, and `CardBack` around an

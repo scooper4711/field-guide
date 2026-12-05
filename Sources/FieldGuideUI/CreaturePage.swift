@@ -31,7 +31,9 @@ enum CreatureView: String, CaseIterable, Identifiable {
 /// A creature's or complex hazard's page, written like an item's, with a button over its lower right corner that opens
 /// its battle card full screen, and below it the note on art whose PDF is missing, when there is one. The button shows,
 /// as Photos' controls do, after a tap on the page (another tap hides it) or while the pointer is over that corner;
-/// always with VoiceOver or Switch Control.
+/// always with VoiceOver, Switch Control or the Mac's keyboard navigation. Hidden, it leaves an accessibility element
+/// in its place for Voice Control (which apps can't detect), and View > Show Battle Card (Shift-Command-B) opens the
+/// card from the keyboard.
 struct CreaturePageBar: ViewModifier {
     let creature: Creature
     let key: String
@@ -49,7 +51,17 @@ struct CreaturePageBar: ViewModifier {
     @State private var pointerOnButton = false
 
     private var showsButton: Bool {
-        tapShowsButton || pointerInCorner || pointerOnButton || voiceOver || switchControl
+        tapShowsButton || pointerInCorner || pointerOnButton || voiceOver || switchControl || Self.keyboardNavigation
+    }
+
+    /// The Mac's "Keyboard navigation" setting, which moves focus to every control; iOS doesn't report Full Keyboard
+    /// Access, whose users have the menu command's shortcut.
+    private static var keyboardNavigation: Bool {
+        #if os(macOS)
+        NSApplication.shared.isFullKeyboardAccessEnabled
+        #else
+        false
+        #endif
     }
 
     func body(content: Content) -> some View {
@@ -61,8 +73,9 @@ struct CreaturePageBar: ViewModifier {
             // Made anew each time it shows: a button kept at zero opacity kept an accessibility frame from before the
             // status bar below the page came or went, which a UI test then tapped beside it.
             .overlay(alignment: .bottomTrailing) {
-                if showsButton { cardButton.transition(.opacity) }
+                if showsButton { cardButton.transition(.opacity) } else { voiceControlTarget }
             }
+            .focusedSceneValue(\.showBattleCard, PageAction { showsCard = true })
             .animation(.easeInOut(duration: 0.2), value: showsButton)
             // Below the page, inside its painted screen, so the note takes the screen's colors; only when art is
             // missing.
@@ -87,6 +100,20 @@ struct CreaturePageBar: ViewModifier {
             }
     }
 
+    /// Where the button shows, for Voice Control's "Tap Battle Card": an element that opens the card, which a touch
+    /// passes through to the page (showing the button).
+    private var voiceControlTarget: some View {
+        Color.clear
+            .frame(width: 44, height: 44)
+            .padding()
+            .allowsHitTesting(false)
+            .accessibilityElement()
+            .accessibilityLabel("Battle Card")
+            .accessibilityAddTraits(.isButton)
+            .accessibilityIdentifier("battle-card-hidden")
+            .accessibilityAction { showsCard = true }
+    }
+
     private var cardButton: some View {
         Button("Battle Card", systemImage: "arrow.up.left.and.arrow.down.right") {
             // The card covers the button, which then may not see the pointer leave.
@@ -99,6 +126,7 @@ struct CreaturePageBar: ViewModifier {
             .padding(10)
             .background(.ultraThinMaterial, in: Circle())
             .help("Show the battle card full screen")
+            .accessibilityIdentifier("battle-card")
             // Over the button, the page may not see the pointer: the button keeps itself shown.
             .onHover { pointerOnButton = $0 }
             .padding()

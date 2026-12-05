@@ -4,7 +4,9 @@ import SwiftUI
 extension FocusedValues {
     /// The open entry's navigation path while a followed link can be gone back from.
     /// Back a page, or to the entry left last; nil when there is nowhere to go back to.
-    @Entry var goBack: BackAction?
+    @Entry var goBack: PageAction?
+    /// Opens the creature page's battle card full screen; nil on other pages.
+    @Entry var showBattleCard: PageAction?
     /// Whether Search Everything is focused; setting it shows the sidebar with the search ready to type in.
     @Entry var isSearchingEverything: Binding<Bool>?
     /// Whether Sourcebooks shows.
@@ -19,6 +21,7 @@ struct FieldGuideCommands: Commands {
 
     let store: CatalogStore
     @FocusedValue(\.goBack) private var goBack
+    @FocusedValue(\.showBattleCard) private var showBattleCard
     @FocusedValue(\.isSearchingEverything) private var isSearchingEverything
     @FocusedValue(\.isShowingSourcebooks) private var isShowingSourcebooks
 
@@ -31,6 +34,9 @@ struct FieldGuideCommands: Commands {
         // The style for every window, in the View menu.
         CommandGroup(after: .toolbar) {
             StylePicker(data: store.data)
+            Button("Show Battle Card") { showBattleCard?() }
+                .keyboardShortcut("b", modifiers: [.command, .shift])
+                .disabled(showBattleCard == nil)
         }
         CommandGroup(after: .help) {
             Link("Field Guide Privacy Policy", destination: Self.privacyPolicy)
@@ -54,8 +60,9 @@ struct FieldGuideCommands: Commands {
     }
 }
 
-/// Goes back, like a browser's Back (`EntryNavigator.goBack`).
-struct BackAction {
+/// Something the page does from a menu command: go back, like a browser's Back (`EntryNavigator.goBack`), or show
+/// its battle card.
+struct PageAction {
     let action: @MainActor () -> Void
 
     @MainActor func callAsFunction() { action() }
