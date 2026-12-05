@@ -58,7 +58,12 @@ struct CreaturePageBar: ViewModifier {
                                                     hoversCorner: { pointerInCorner = $0 }))
             // Over the page, which leaves room after its last line (`CreaturePageBar.pageEnd`) so the end scrolls
             // clear of the button (Stephen's choice over a bar below the page, which took a line from every page).
-            .overlay(alignment: .bottomTrailing) { cardButton }
+            // Made anew each time it shows: a button kept at zero opacity kept an accessibility frame from before the
+            // status bar below the page came or went, which a UI test then tapped beside it.
+            .overlay(alignment: .bottomTrailing) {
+                if showsButton { cardButton.transition(.opacity) }
+            }
+            .animation(.easeInOut(duration: 0.2), value: showsButton)
             // Below the page, inside its painted screen, so the note takes the screen's colors; only when art is
             // missing.
             .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -97,9 +102,6 @@ struct CreaturePageBar: ViewModifier {
             // Over the button, the page may not see the pointer: the button keeps itself shown.
             .onHover { pointerOnButton = $0 }
             .padding()
-            .opacity(showsButton ? 1 : 0)
-            .allowsHitTesting(showsButton)
-            .animation(.easeInOut(duration: 0.2), value: showsButton)
     }
 }
 
