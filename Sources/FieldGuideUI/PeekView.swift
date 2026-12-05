@@ -30,6 +30,8 @@ struct PeekView: View {
                 Spacer()
                 Button("Open") { open(link) }
                     .keyboardShortcut(.defaultAction)
+                    // Says when the page has laid out and the popover has taken its height, for UI tests.
+                    .accessibilityIdentifier(laidOutHeight == nil ? "peek-open-loading" : "peek-open")
             }
             .padding(8)
             Divider()
