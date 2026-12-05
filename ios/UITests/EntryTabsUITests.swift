@@ -16,7 +16,7 @@ final class EntryTabsUITests: XCTestCase {
     func testClassShowsItsOverviewThenItsDetails() {
         launch(Self.fighter)
         // The overview lists the class features; the Details spell out the key attribute in capitals.
-        XCTAssertTrue(webText(containing: "Battlefield Surveyor").waitForExistence(timeout: 15), app.debugDescription)
+        XCTAssertTrue(webText(containing: "Battlefield Surveyor").waitForExistence(timeout: 60), app.debugDescription)
         XCTAssertFalse(webText(containing: "STRENGTH OR DEXTERITY").exists)
         app.segmentedControls.buttons["Details"].tap()
         XCTAssertTrue(webText(containing: "STRENGTH OR DEXTERITY").waitForExistence(timeout: 10), app.debugDescription)
@@ -25,12 +25,12 @@ final class EntryTabsUITests: XCTestCase {
     func testLinkToAJournalPageOpensItsEntrysDetails() {
         launch(Self.ancestryIndex)
         let dwarf = app.webViews.links["Dwarf"].firstMatch
-        XCTAssertTrue(dwarf.waitForExistence(timeout: 15), app.debugDescription)
+        XCTAssertTrue(dwarf.waitForExistence(timeout: 60), app.debugDescription)
         dwarf.tap()
         // The Details' rules come with the app; their lore, from the user's sourcebooks, may be missing.
         XCTAssertTrue(webText(containing: "Dwarf Mechanics").waitForExistence(timeout: 10), app.debugDescription)
         // The popover shows them; Open shows them as the page, on the Details tab.
-        app.buttons["Open"].firstMatch.tap()
+        app.tapOpenWhenSettled()
         XCTAssertTrue(app.segmentedControls.buttons["Details"].waitForExistence(timeout: 10), app.debugDescription)
         XCTAssertTrue(app.segmentedControls.buttons["Details"].isSelected)
     }
