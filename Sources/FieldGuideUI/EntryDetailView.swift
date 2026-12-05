@@ -83,6 +83,8 @@ struct OpenEntryAction {
 
 extension EnvironmentValues {
     @Entry var openEntry = OpenEntryAction { _ in false }
+    /// Whether the page is the top of its navigation stack, the one on screen: the stack keeps the pages under it.
+    @Entry var isPageOnTop = true
 }
 
 /// The chosen entry, with links followed on a navigation stack so Back returns. `root` opens it at a tab or a
@@ -93,13 +95,31 @@ struct EntryDetailView: View {
     @Binding var path: [PageLink]
     /// Back to the entry left last, for the entry's own page; nil when none was.
     var back: (() -> Void)?
+    @Environment(ArtModel.self) private var pdfArt
+    @State private var cardRequests = BattleCardRequests()
 
     var body: some View {
+        stack
+            .environment(\.battleCardRequests, cardRequests)
+            // Published here, above the stack: a page under a pushed one didn't publish it again when it came back.
+            .focusedSceneValue(\.showBattleCard, topIsCreature ? PageAction { cardRequests.count += 1 } : nil)
+    }
+
+    /// Whether the page on screen, the top of the stack, is a creature's, which has a battle card.
+    private var topIsCreature: Bool {
+        guard let id = (path.last ?? root ?? .entry(rootID)).entryID,
+              let key = CreatureView.creatureKey(ofEntry: id) else { return false }
+        return pdfArt.creature(key) != nil
+    }
+
+    private var stack: some View {
         NavigationStack(path: $path) {
             PageView(link: root ?? .entry(rootID)) { path.append($0) }
+                .environment(\.isPageOnTop, path.isEmpty)
                 .toolbar { backButton }
                 .navigationDestination(for: PageLink.self) { link in
                     PageView(link: link) { path.append($0) }
+                        .environment(\.isPageOnTop, path.last == link)
                 }
         }
     }

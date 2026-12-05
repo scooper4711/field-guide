@@ -49,6 +49,9 @@ struct CreaturePageBar: ViewModifier {
     @State private var tapShowsButton = false
     @State private var pointerInCorner = false
     @State private var pointerOnButton = false
+    /// The pages under the top of the stack stay alive, and would otherwise answer Show Battle Card too.
+    @Environment(\.isPageOnTop) private var isOnTop
+    @Environment(\.battleCardRequests) private var cardRequests
 
     private var showsButton: Bool {
         tapShowsButton || pointerInCorner || pointerOnButton || voiceOver || switchControl || Self.keyboardNavigation
@@ -75,7 +78,7 @@ struct CreaturePageBar: ViewModifier {
             .overlay(alignment: .bottomTrailing) {
                 if showsButton { cardButton.transition(.opacity) } else { voiceControlTarget }
             }
-            .focusedSceneValue(\.showBattleCard, PageAction { showsCard = true })
+            .onChange(of: cardRequests?.count) { if isOnTop { showsCard = true } }
             .animation(.easeInOut(duration: 0.2), value: showsButton)
             // Below the page, inside its painted screen, so the note takes the screen's colors; only when art is
             // missing.
@@ -138,6 +141,17 @@ extension View {
     func creaturePage(_ creature: Creature, key: String) -> some View {
         modifier(CreaturePageBar(creature: creature, key: key))
     }
+}
+
+/// Counts View > Show Battle Card's requests: each opens the battle card of the creature page on screen.
+@MainActor @Observable
+final class BattleCardRequests {
+    var count = 0
+}
+
+extension EnvironmentValues {
+    /// The requests that the creature page on screen answers; set by `EntryDetailView`, above its stack.
+    @Entry var battleCardRequests: BattleCardRequests?
 }
 
 /// Card backs draw the art this large on its long side; the art store scales to the size asked for.

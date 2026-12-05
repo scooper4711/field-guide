@@ -5,7 +5,7 @@ extension FocusedValues {
     /// The open entry's navigation path while a followed link can be gone back from.
     /// Back a page, or to the entry left last; nil when there is nowhere to go back to.
     @Entry var goBack: PageAction?
-    /// Opens the creature page's battle card full screen; nil on other pages.
+    /// Opens the battle card of the creature page on screen (`BattleCardRequests`); nil on other pages.
     @Entry var showBattleCard: PageAction?
     /// Whether Search Everything is focused; setting it shows the sidebar with the search ready to type in.
     @Entry var isSearchingEverything: Binding<Bool>?
