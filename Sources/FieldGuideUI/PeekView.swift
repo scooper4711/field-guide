@@ -49,7 +49,7 @@ struct PeekView: View {
                 .frame(minHeight: 60, idealHeight: fittedHeight,
                        maxHeight: showsOneColumn ? .infinity : fittedHeight)
                 // A web view's first page can take a few seconds; until it has drawn, the popover would look empty.
-                .overlay { if laidOutHeight == nil { ProgressView() } }
+                .overlay { if laidOutHeight == nil { ProgressView().accessibilityIdentifier("peek-loading") } }
             } else {
                 ContentUnavailableView("Not in the Field Guide", systemImage: "questionmark.square.dashed")
                     .frame(height: 160)
