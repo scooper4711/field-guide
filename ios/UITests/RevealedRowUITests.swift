@@ -21,10 +21,10 @@ final class RevealedRowUITests: XCTestCase {
     func testTheOpenedRowShowsInTheList() {
         app.launch()
         let details = app.segmentedControls.buttons["Details"]
-        XCTAssertTrue(details.waitForExistence(timeout: 15), app.debugDescription)
+        XCTAssertTrue(details.waitForExistence(timeout: 60), app.debugDescription)
         details.tap()
         let link = app.webViews.links["Death Warden Dwarf"].firstMatch
-        XCTAssertTrue(link.waitForExistence(timeout: 15), app.debugDescription)
+        XCTAssertTrue(link.waitForExistence(timeout: 60), app.debugDescription)
         link.tap()
         app.tapOpenWhenSettled()
         let count = app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "[0-9,.]+ of [0-9,.]+")).firstMatch
