@@ -17,8 +17,8 @@ struct PagePointer {
     let hoversCorner: @MainActor (Bool) -> Void
 
     /// A tap is a touch or pen down and up within 10 points and half a second, off a link; a scroll cancels it. A
-    /// mouse's is its click, off a link and not ending a text selection: on the Mac a click on the page didn't come
-    /// through as a pointer up (2026-12-05), while the link popovers' click listener gets every click.
+    /// mouse's is its click, off a link and not ending a text selection, the event the link popovers' listener relies
+    /// on too (checked on the Mac 2026-12-05).
     private static let script = """
         const tap = () => webkit.messageHandlers.\(tapHandler).postMessage(true);
         let down = null;
