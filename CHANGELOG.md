@@ -22,7 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Creatures and hazards, custom ones too, show their stat block like an item's page, with [Stats | Lore]; the
   battle card opens full screen from a button at the lower right, which shows after a tap on the page or while
-  the pointer is over it. Strike traits link to their pages, and a
+  the pointer is over it, or with Shift-Command-B. Strike traits link to their pages, and a
   creature's items to their entries (except a custom creature's)
 - Switching between Pathfinder and Starfinder clears the filters and keeps your search
 - Search Everything's matches are painted like a category's list
