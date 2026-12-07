@@ -38,6 +38,9 @@ After that it opens normally. To build the iPad and iPhone app yourself, use `ma
 - Pick Pathfinder or Starfinder at the top of the sidebar, then a category: Actions, Bestiary, Campaign
   Features, Equipment, Feats, Hazards, Spells, Conditions, Ancestries, Heritages, Backgrounds, Classes or
   Deities.
+- Field Guide is painted by default: parchment for Pathfinder and a starship console for Starfinder, from Rexard's
+  art. Style picks Painted or Flat, the plain system look: the View menu on the Mac, the sidebar's Style menu on the
+  iPad and iPhone.
 - Search names as you type; the sort menu also searches the entries' text, and sorts by level.
 - Filters narrow by level, rarity, traits, source and each category's own (spell rank, tradition and
   casting time, item type, feat category, creature size and more).
@@ -60,8 +63,8 @@ After that it opens normally. To build the iPad and iPhone app yourself, use `ma
   were deleted from Scrollkeeper are listed as missing, and creatures that lose their art say which PDF it
   needs. With iCloud on, the art syncs to your other devices as pictures, downloaded when first shown, so a PDF
   read on the Mac shows its art on the iPad; Sourcebooks shows how much room the downloaded pictures take.
-- On the Mac, the Go menu has Search Everything (⌘F), Back (⌘[) and Pathfinder and Starfinder (⌘1, ⌘2), and
-  File has Sourcebooks… (⇧⌘A).
+- On the Mac, the Go menu has Search Everything (⌘F), Back (⌘[) and Pathfinder and Starfinder (⌘1, ⌘2), View
+  has Show Battle Card (⇧⌘B) on a creature's page, and File has Sourcebooks… (⇧⌘A).
 - Import from Scrollkeeper reads Scrollkeeper's downloads without asking where they are, on the Mac and, with
   Scrollkeeper 2.0, on the iPad. Earlier versions of Scrollkeeper for the iPad kept them in On My iPad ▸
   Scrollkeeper, which is still offered when the shared folder isn't there. PDFs imported from there show as
@@ -106,7 +109,7 @@ changed, but without the Foundry app it can't match new icons. The steps on thei
 The `Artwork/` folder is a private Git submodule ([toolkit-artwork](https://github.com/scooper4711/toolkit-artwork)).
 Clone with `git clone --recursive`, or run `git submodule update --init` after cloning. Its contents are
 licensed and not redistributable. Without access to it, the build still works and falls back to built-in
-artwork. The action icons are Paizo's Pathfinder-Icons font, used unaltered under the
+artwork; without the painted look's pieces it is Flat, and Style isn't offered. The action icons are Paizo's Pathfinder-Icons font, used unaltered under the
 [Paizo Compatibility License](https://paizo.com/licenses/compatibility).
 
 ## Tableside Toolkit
