@@ -133,11 +133,24 @@ struct PageColors: Equatable {
     }
 
     var stylesheet: String {
-        func css(_ color: HexColor) -> String { String(format: "#%06X", color.value) }
+        let edges = isDark ? "" : Self.lightDiagramEdges.sorted { $0.key < $1.key }
+            .map { "--\($0.key):\(Self.css($0.value))!important;" }.joined()
         return """
-        :root{--text:\(css(text))!important;--muted:\(css(muted))!important;--link:\(css(link))!important;\
-        --rule:\(css(muted))!important;--panel:transparent!important;\
-        color-scheme:\(isDark ? "dark" : "light")!important}
+        :root{--text:\(Self.css(text))!important;--muted:\(Self.css(muted))!important;\
+        --link:\(Self.css(link))!important;--rule:\(Self.css(muted))!important;--panel:transparent!important;\
+        \(edges)color-scheme:\(isDark ? "dark" : "light")!important}
         """
     }
+
+    /// Darker tones of `entry.css`'s diagram lines and bars for a light painted panel, which is darker than Flat's
+    /// white: each keeps its hue and reaches 3:1 on Parchment's panel. The areas' light fills stay, since the
+    /// outline in a stronger tone bounds each area.
+    static let lightDiagramEdges: [String: HexColor] = [
+        "outline-2": 0x805800, "outline-4": 0x676200, "outline-5": 0x1C658F, "area-origin": 0xB52838,
+        "detection-hide": 0x00649D, "detection-found": 0x9C4600,
+        "degree-critical-success": 0x006D4E, "degree-success": 0x00649D, "degree-failure": 0x815700,
+        "degree-critical-failure": 0x9F4400
+    ]
+
+    private static func css(_ color: HexColor) -> String { String(format: "#%06X", color.value) }
 }

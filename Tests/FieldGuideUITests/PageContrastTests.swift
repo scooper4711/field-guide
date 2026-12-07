@@ -18,6 +18,26 @@ struct PageContrastTests {
         }
     }
 
+    @Test("A light painted page's diagram lines and bars stand out from its panel",
+          arguments: [SkinSlot.panel, .popover])
+    func lightDiagramEdges(slot: SkinSlot) throws {
+        let face = try #require(SkinTable.parchment.faces[slot])
+        let lightColors = try Self.lightColors()
+        for variable in Self.diagramEdges {
+            let color = PageColors.lightDiagramEdges[variable] ?? lightColors[variable]
+            let edge = try #require(color, "entry.css has no --\(variable)")
+            #expect(Contrast.ratio(edge, face.ground) >= 3, "\(slot) --\(variable)")
+        }
+    }
+
+    @Test("Only a light painted page gets the darker diagram colors")
+    func diagramEdgesOnlyWhenLight() {
+        let light = PageColors(text: 0x342010, muted: 0x4F3820, link: 0x7A2410, isDark: false)
+        let dark = PageColors(text: 0xFFF4DC, muted: 0xDCC8AA, link: 0xFFD27A, isDark: true)
+        #expect(light.stylesheet.contains("--outline-4:#676200!important;"))
+        #expect(!dark.stylesheet.contains("--outline-4"))
+    }
+
     @Test("White text reads on every trait, rarity and size chip", arguments: Self.chips)
     func chipText(variable: String) throws {
         let chip = try #require(try Self.lightColors()[variable], "entry.css has no --\(variable)")
@@ -32,6 +52,12 @@ struct PageContrastTests {
     }
 
     static let chips = ["trait", "uncommon", "rare", "unique", "size"]
+
+    /// The diagrams' lines, bars and markers, which need 3:1 (WCAG 1.4.11); the areas' fills are bounded by outlines.
+    static let diagramEdges = [
+        "outline-1", "outline-2", "outline-3", "outline-4", "outline-5", "area-origin", "detection-hide",
+        "detection-found", "degree-critical-success", "degree-success", "degree-failure", "degree-critical-failure"
+    ]
 
     /// The six-digit colors of `entry.css`'s light `:root` block, by variable name without its dashes.
     private static func lightColors() throws -> [String: HexColor] {
