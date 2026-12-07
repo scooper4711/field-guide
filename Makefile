@@ -4,7 +4,7 @@ build:
 	swift build
 
 test:
-	swift test
+	scripts/run-tests.sh
 
 lint:
 	swiftlint --strict --quiet

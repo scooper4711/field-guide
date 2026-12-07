@@ -9,7 +9,7 @@ THRESHOLD="${COVERAGE_THRESHOLD:-80}"
 MODE="${1:-}"
 cd "$(dirname "$0")/.."
 
-swift test --enable-code-coverage --quiet
+scripts/run-tests.sh --enable-code-coverage --quiet
 
 BIN_PATH="$(swift build --show-bin-path)"
 PROFILE="$BIN_PATH/codecov/default.profdata"

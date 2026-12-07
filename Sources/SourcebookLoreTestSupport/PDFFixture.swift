@@ -92,18 +92,55 @@ public struct PDFFixture: Sendable {
         if isTagged { CGPDFContextEndTag(context) }
     }
 
+    /// The font for characters the run's own font lacks, such as the plain action symbols ◆ and ⤾.
+    static let symbols = "AppleSymbols"
+
+    /// Draws the piece's glyphs one run after another, putting characters the run's font lacks in `symbols`.
+    /// CoreText's line layout would pick that fallback itself, by asking `fontd`: a call without a timeout that
+    /// hangs the tests when the Mac is busy.
     private func draw(_ piece: Piece, in context: CGContext, icons: CGFont?) {
-        let text = NSMutableAttributedString()
-        let fontKey = NSAttributedString.Key(kCTFontAttributeName as String)
+        var origin = piece.origin
         for run in piece.runs {
             let font = if let icons, run.font == ActionIcon.fontName {
                 CTFontCreateWithGraphicsFont(icons, run.size, nil, nil)
             } else {
                 CTFontCreateWithName(run.font as CFString, run.size, nil)
             }
-            text.append(NSAttributedString(string: run.text, attributes: [fontKey: font]))
+            let symbols = CTFontCreateWithName(Self.symbols as CFString, run.size, nil)
+            for (characters, isCovered) in segments(of: run.text, in: font) {
+                origin.x += draw(characters, in: isCovered ? font : symbols, at: origin, context: context)
+            }
         }
-        context.textPosition = piece.origin
-        CTLineDraw(CTLineCreateWithAttributedString(text), context)
+    }
+
+    /// The text cut where it moves between characters `font` has and characters it lacks.
+    private func segments(of text: String, in font: CTFont) -> [(characters: [UniChar], isCovered: Bool)] {
+        var segments: [(characters: [UniChar], isCovered: Bool)] = []
+        for scalar in text.unicodeScalars {
+            let characters = Array(String(scalar).utf16)
+            var glyphs = [CGGlyph](repeating: 0, count: characters.count)
+            let isCovered = CTFontGetGlyphsForCharacters(font, characters, &glyphs, characters.count)
+            if let last = segments.last, last.isCovered == isCovered {
+                segments[segments.count - 1].characters += characters
+            } else {
+                segments.append((characters, isCovered))
+            }
+        }
+        return segments
+    }
+
+    /// Draws the characters' glyphs from `origin` and returns their width.
+    private func draw(_ characters: [UniChar], in font: CTFont, at origin: CGPoint, context: CGContext) -> CGFloat {
+        var glyphs = [CGGlyph](repeating: 0, count: characters.count)
+        CTFontGetGlyphsForCharacters(font, characters, &glyphs, characters.count)
+        var advances = [CGSize](repeating: .zero, count: glyphs.count)
+        let width = CTFontGetAdvancesForGlyphs(font, .horizontal, glyphs, &advances, glyphs.count)
+        var left = origin.x
+        let positions = advances.map { advance in
+            defer { left += advance.width }
+            return CGPoint(x: left, y: origin.y)
+        }
+        CTFontDrawGlyphs(font, glyphs, positions, glyphs.count, context)
+        return CGFloat(width)
     }
 }
