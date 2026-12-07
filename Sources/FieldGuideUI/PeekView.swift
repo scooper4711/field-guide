@@ -47,9 +47,7 @@ struct PeekView: View {
                 })
                 // The popover's page is not the creature page under it, whose button its pointer would show.
                 .environment(\.pagePointer, .none)
-                // The iPad fits the popover into the room beside the link; the page then scrolls in what is left.
-                .frame(minHeight: 60, idealHeight: fittedHeight,
-                       maxHeight: showsOneColumn ? .infinity : fittedHeight)
+                .modifier(PeekHeight(height: fittedHeight, fillsSheet: showsOneColumn))
                 // A web view's first page can take a few seconds; until it has drawn, the popover would look empty.
                 .overlay { if laidOutHeight == nil { ProgressView() } }
             } else {
@@ -88,5 +86,21 @@ struct PeekView: View {
         case let .entry(id, _, _): store.page(id)
         case let .trait(slug, system): store.trait(slug, in: system)
         }
+    }
+}
+
+/// The page's height in the popover. A Mac popover takes its content's size once, when it opens, and grows with it
+/// only when the height is exact, as the filters' does (#157). The iPad fits the popover into the room beside the
+/// link, and the page then scrolls in what is left; an iPhone's sheet the page fills.
+private struct PeekHeight: ViewModifier {
+    let height: CGFloat
+    let fillsSheet: Bool
+
+    func body(content: Content) -> some View {
+        #if os(macOS)
+        content.frame(height: height)
+        #else
+        content.frame(minHeight: 60, idealHeight: height, maxHeight: fillsSheet ? .infinity : height)
+        #endif
     }
 }
