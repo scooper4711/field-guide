@@ -1,8 +1,9 @@
 #!/bin/sh
 # Runs `swift test` with the given arguments, stops a run that takes longer than TEST_TIME_LIMIT seconds (default
-# 600), and runs it once more after such a stop. A run takes 1 to 2 minutes, and about 5 on the busy Mac mini. A test process can wait forever on fontd, which makes calls without
-# a timeout and stalls when the Mac is busy; a second run usually gets through. The tests are built first, so the
-# limit counts only their run. Exits with the last run's status, or 124 when both runs were stopped.
+# 600), and runs it once more after such a stop. A run takes 1 to 2 minutes, and about 5 on the busy Mac mini. A test
+# process can wait forever on fontd, which makes calls without a timeout and stalls when the Mac is busy; a second run
+# usually gets through. The tests are built first, so the limit counts only their run. Exits with the last run's
+# status, or 124 when both runs were stopped.
 set -u
 
 LIMIT="${TEST_TIME_LIMIT:-600}"
