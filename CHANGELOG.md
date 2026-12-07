@@ -40,6 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On an iPhone or iPad, Field Guide is no longer closed by iOS while it saves your library as you switch away
 - Class, ancestry and archetype details show every feature's and feat's text, instead of empty headings
 - On a new install, an iPad in portrait shows the categories instead of hiding them
+- A size tag's white text is easier to read on its green
 - On the Mac, a link's popover grows to show the linked page instead of only its heading
 - On the Mac, Search Everything keeps the keyboard as you type, instead of losing it after the first letter
 - On an iPhone, the page a link opens fits the screen instead of being cut off at both sides

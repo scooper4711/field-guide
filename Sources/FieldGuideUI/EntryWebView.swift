@@ -7,6 +7,9 @@ import WebKit
 /// heading on the page, which scrolls to it. The page opens scrolled to the heading `anchor` names, if any.
 @MainActor
 struct EntryWebView {
+    /// The app's stylesheet for every page, `entry.css`.
+    nonisolated static let stylesheet = Bundle.module.url(forResource: "entry", withExtension: "css")
+
     let html: String
     let data: DataLocation
     let pdfArt: ArtModel
@@ -203,7 +206,7 @@ final class ResourceSchemeHandler: NSObject, WKURLSchemeHandler {
 
     func file(for url: URL) -> URL? {
         let path = url.path.removingPercentEncoding ?? url.path
-        if path == "/style/entry.css" { return Bundle.module.url(forResource: "entry", withExtension: "css") }
+        if path == "/style/entry.css" { return EntryWebView.stylesheet }
         for (prefix, folder) in [("/images/", data.images), ("/fonts/", data.fonts)] where path.hasPrefix(prefix) {
             let relative = String(path.dropFirst(prefix.count))
             guard !relative.contains("..") else { return nil }
