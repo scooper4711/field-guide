@@ -20,7 +20,8 @@ public final class SQLiteDatabase {
         let path = readOnly ? "file:\(url.path)?immutable=1" : url.path
         guard sqlite3_open_v2(path, &handle, flags, nil) == SQLITE_OK else {
             let message = handle.map { String(cString: sqlite3_errmsg($0)) } ?? "no handle"
-            sqlite3_close(handle)
+            // No close here: the object is whole, so `deinit` runs after the throw and closes the handle. Closing it
+            // here too freed it twice, which crashed tests opening databases at the same time.
             throw DatabaseError(operation: "Opening \(url.lastPathComponent)", message: message)
         }
     }

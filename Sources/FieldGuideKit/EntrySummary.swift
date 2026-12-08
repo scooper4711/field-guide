@@ -42,7 +42,7 @@ public struct EntrySummary: Identifiable, Hashable, Sendable {
     }
 
     private static func byName(_ first: EntrySummary, _ second: EntrySummary) -> Bool {
-        first.name.localizedStandardCompare(second.name) == .orderedAscending
+        SortName.precedes(first.name, second.name)
     }
 }
 

@@ -60,12 +60,12 @@ public struct EntryQuery: Equatable, Sendable {
         facet.holdsSeveral && (requiresAll[facet] ?? facet.requiresAllAtFirst)
     }
 
-    /// Lowest level first, entries without a level last, then by name.
+    /// Lowest level first, entries without a level last, then by name (`SortName`).
     private static func byLevel(_ first: EntrySummary, _ second: EntrySummary) -> Bool {
         let firstLevel = first.level ?? .max
         let secondLevel = second.level ?? .max
         if firstLevel != secondLevel { return firstLevel < secondLevel }
-        return first.name.localizedStandardCompare(second.name) == .orderedAscending
+        return SortName.precedes(first.name, second.name)
     }
 
     /// Lowercased, without accents, so "Elan" finds "Élan".
