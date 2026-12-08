@@ -1,22 +1,26 @@
 import Foundation
 
-/// How names sort in lists: as if their opening quotes weren't there, so `"Lucky" Lanks` sorts under L rather than
-/// above every other creature. The names themselves don't change.
+/// How names sort in lists: as if they had no quotation marks, so `"Lucky" Lanks` sorts among the L's rather than
+/// above every other creature, and `'Zombie' Flesh Golem` among the Zombie Fs. An apostrophe inside a word goes too
+/// ("287's Ghost" sorts as "287s Ghost"), as in Field Guide for Android. The names themselves don't change.
 public enum SortName {
-    /// The quotes a name may open with: straight and curly, double and single.
-    static let openingQuotes = "\"'“”‘’"
+    /// Quotation marks: straight and curly, double and single.
+    static let quotes = "\"'“”‘’"
 
-    /// `column` without its opening quotes, for an SQL `ORDER BY`.
+    /// `column` without its quotation marks, for an SQL `ORDER BY`.
     static func sql(_ column: String) -> String {
-        "ltrim(\(column), '\(openingQuotes.replacingOccurrences(of: "'", with: "''"))')"
+        quotes.reduce(column) { expression, quote in
+            let literal = quote == "'" ? "''" : String(quote)
+            return "replace(\(expression), '\(literal)', '')"
+        }
     }
 
     /// `name` as it sorts.
-    public static func of(_ name: String) -> Substring {
-        name.drop { openingQuotes.contains($0) }
+    public static func of(_ name: String) -> String {
+        name.filter { !quotes.contains($0) }
     }
 
-    /// Whether `first` sorts before `second`, by their names without opening quotes, as the Finder sorts.
+    /// Whether `first` sorts before `second`, by their names without quotation marks, as the Finder sorts.
     public static func precedes(_ first: String, _ second: String) -> Bool {
         of(first).localizedStandardCompare(of(second)) == .orderedAscending
     }

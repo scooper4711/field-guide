@@ -2,20 +2,28 @@ import Foundation
 import Testing
 @testable import FieldGuideKit
 
-@Suite struct SortNameTests {
+/// A class, so the catalogs its tests write go away with it.
+@Suite final class SortNameTests {
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent("SortNameTests-\(UUID())")
+
+    deinit {
+        try? FileManager.default.removeItem(at: folder)
+    }
+
     /// Bestiary names as Foundry writes them, quoted ones among them, in the order they must sort.
     static let names = ["Aapoph Granitescale", "“Curly” Cultist", "\"Enlightened\" Div Worshipper", "Goblin",
-                        "\"Lucky\" Lanks", "Lurker", "'Zombie' Flesh Golem (3-4)", "‘Zombie’ Hulk"]
+                        "\"Lucky\" Lanks", "Lurker", "Zombie Dragon", "'Zombie' Flesh Golem (3-4)",
+                        "Zombie Giant Bat", "‘Zombie’ Hulk"]
 
     func entry(_ name: String, level: Int? = nil, rowID: Int = 0) -> EntrySummary {
         EntrySummary(id: "id\(rowID).\(name)", system: .pathfinder, category: .bestiary, name: name, level: level,
                      subtitle: "", image: "", facets: [:])
     }
 
-    @Test func opensWithoutQuotesKeepingTheRest() {
-        #expect(SortName.of("\"Lucky\" Lanks") == "Lucky\" Lanks")
-        #expect(SortName.of("'‘“”’Zombie'") == "Zombie'")
-        #expect(SortName.of("287's Ghost") == "287's Ghost")
+    @Test func dropsEveryQuotationMark() {
+        #expect(SortName.of("\"Lucky\" Lanks") == "Lucky Lanks")
+        #expect(SortName.of("'‘“”’Zombie'") == "Zombie")
+        #expect(SortName.of("287's Ghost") == "287s Ghost")
         #expect(SortName.of("\"\"").isEmpty)
     }
 
@@ -26,18 +34,18 @@ import Testing
     }
 
     @Test func theCatalogListsQuotedNamesAmongTheOthers() throws {
-        let catalog = try Self.catalog(Self.names.reversed().map { ($0, "") })
+        let catalog = try catalog(Self.names.reversed().map { ($0, "") })
         #expect(try catalog.summaries(of: .bestiary, in: .pathfinder).map(\.name) == Self.names)
     }
 
     @Test func aGuidesSortKeyStillPlacesIt() throws {
-        let catalog = try Self.catalog([("Goblin", "Goblin"), ("Index", " 0 Index"), ("\"Lucky\" Lanks", "")])
+        let catalog = try catalog([("Goblin", "Goblin"), ("Index", " 0 Index"), ("\"Lucky\" Lanks", "")])
         #expect(try catalog.summaries(of: .bestiary, in: .pathfinder).map(\.name)
             == ["Index", "Goblin", "\"Lucky\" Lanks"])
     }
 
     @Test func equallyRankedMatchesTieByNameWithoutQuotes() throws {
-        let catalog = try Self.catalog([("\"Lucky\" Lanks", ""), ("Goblin", "")], text: "same words")
+        let catalog = try catalog([("\"Lucky\" Lanks", ""), ("Goblin", "")], text: "same words")
         let ids = try catalog.rankedSearch("same", in: .pathfinder)
         #expect(ids == ["bestiary.Goblin", "bestiary.\"Lucky\" Lanks"])
     }
@@ -57,8 +65,9 @@ import Testing
 
     /// A catalog of bestiary entries given by name and sort key ("" sorts by name, as the import writes it), each with
     /// `text` to search.
-    static func catalog(_ entries: [(name: String, sortKey: String)], text: String = "") throws -> Catalog {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID()).sqlite")
+    func catalog(_ entries: [(name: String, sortKey: String)], text: String = "") throws -> Catalog {
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let url = folder.appendingPathComponent("\(UUID()).sqlite")
         let database = try SQLiteDatabase(url: url, readOnly: false)
         try database.execute("""
             CREATE TABLE entries (id TEXT PRIMARY KEY, system TEXT, category TEXT, name TEXT, level INTEGER,
