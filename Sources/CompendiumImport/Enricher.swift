@@ -89,7 +89,7 @@ public final class Enricher {
             if !match.argument.contains("-effects.") { unresolvedLinks[match.argument, default: 0] += 1 }
             return HTML.escape(label)
         }
-        return HTML.link(match.label ?? links.name(of: target) ?? name, to: "entry:\(target)")
+        return HTML.link(links.label(match.label, of: target) ?? name, to: "entry:\(target)")
     }
 
     /// The action a skill-action macro runs: `….action-macros.Macro.Demoralize: Intimidation` → the Demoralize

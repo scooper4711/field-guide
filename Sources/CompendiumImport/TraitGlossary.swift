@@ -8,6 +8,8 @@ public struct TraitGlossary: Sendable {
     /// Slug → localization key, from `traits.ts`.
     private let descriptionKeys: [String: String]
     private let localizers: [GameSystem: Localizer]
+    /// Labels of traits Foundry doesn't have, by `<system>.<slug>`: the ones `ParenthesisTraits` makes.
+    private var addedLabels: [String: String] = [:]
 
     public init(descriptionKeys: [String: String] = [:], localizers: [GameSystem: Localizer] = [:]) {
         self.descriptionKeys = descriptionKeys
@@ -26,11 +28,20 @@ public struct TraitGlossary: Sendable {
 
     /// "Deadly d10" for `deadly-d10`: the localized label, else the words capitalized.
     public func label(of slug: String, in system: GameSystem) -> String {
-        localizers[system]?.text(for: "PF2E.Trait" + Self.pascalCase(slug)) ?? Words.title(slug)
+        localizers[system]?.text(for: "PF2E.Trait" + Self.pascalCase(slug))
+            ?? addedLabels["\(system.rawValue).\(slug)"] ?? Words.title(slug)
+    }
+
+    /// Adds a trait of the importer's own, unless Foundry has one of that slug. An added trait has a description
+    /// only if one is written for exactly its slug: "Secret Society" doesn't take the description of `secret`.
+    mutating func add(_ label: String, slug: String, in system: GameSystem) {
+        guard localizers[system]?.text(for: "PF2E.Trait" + Self.pascalCase(slug)) == nil else { return }
+        addedLabels["\(system.rawValue).\(slug)"] = label
     }
 
     /// The description HTML of a trait, or of the trait without its trailing values; nil when it has none.
     public func description(of slug: String, in system: GameSystem) -> String? {
+        if addedLabels["\(system.rawValue).\(slug)"] != nil { return description(ofExactly: slug, in: system) }
         let words = slug.split(separator: "-").map(String.init)
         for count in (1...max(words.count, 1)).reversed() {
             if let text = description(ofExactly: words.prefix(count).joined(separator: "-"), in: system) {

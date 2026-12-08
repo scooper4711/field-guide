@@ -8,6 +8,8 @@ final class PageContext {
     let links: LinkIndex
     let glossary: TraitGlossary
     let images: ImageCollector
+    /// The entries an action's traits from its parenthesis link to, by action and slug (`ParenthesisTraits`).
+    var traitEntries: [String: [String: String]] = [:]
 
     init(enricher: Enricher, links: LinkIndex, glossary: TraitGlossary, images: ImageCollector) {
         self.enricher = enricher

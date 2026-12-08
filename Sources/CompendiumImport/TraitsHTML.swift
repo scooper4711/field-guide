@@ -6,11 +6,17 @@ struct TraitsHTML {
     let glossary: TraitGlossary
     let system: GameSystem
 
-    func html(rarity: String, size: String = "", traits: [String]) -> String {
+    /// `entries` are the entries some of the traits link to instead of their description, by slug: an action's
+    /// traits from its parenthesis (`ParenthesisTraits`).
+    func html(rarity: String, size: String = "", traits: [String], entries: [String: String] = [:]) -> String {
         var tags: [String] = []
         if !rarity.isEmpty, rarity != "common" { tags.append(tag(slug: rarity, className: "trait rarity-\(rarity)")) }
         if let size = Formatting.sizes[size] { tags.append("<span class=\"trait size\">\(size)</span>") }
-        tags += traits.map { tag(slug: $0, className: "trait") }
+        tags += traits.map { slug in
+            guard let entry = entries[slug] else { return tag(slug: slug, className: "trait") }
+            let label = HTML.escape(glossary.label(of: slug, in: system))
+            return "<a class=\"trait\" href=\"entry:\(HTML.escape(entry))\">\(label)</a>"
+        }
         return tags.isEmpty ? "" : "<div class=\"traits\">\(tags.joined(separator: " "))</div>"
     }
 

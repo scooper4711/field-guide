@@ -20,6 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   heading they point at
 
 ### Changed
+- Actions named for a creature or option, such as (Horned Dragon) Apex Dominance, are named Apex Dominance
+  (Horned Dragon) and listed under A. Horned Dragon becomes a trait to filter by, which links to its creature where
+  there is one, and (Mythic) becomes the Mythic trait
 - Creatures and hazards, custom ones too, show their stat block like an item's page, with [Stats | Lore]; the
   battle card opens full screen from a button at the lower right, which shows after a tap on the page or while
   the pointer is over it, or with Shift-Command-B. Strike traits link to their pages, and a
