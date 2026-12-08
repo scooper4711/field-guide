@@ -31,8 +31,13 @@ let package = Package(
         .target(name: "LoreSync", dependencies: ["SourcebookLore"]),
         .target(name: "LorespireImport"),
         .executableTarget(name: "FieldGuideLorespire", dependencies: ["LorespireImport"]),
+        .target(name: "FieldGuideSkins", dependencies: [
+            .product(name: "PaintedSkins", package: "tabletop-kit")
+        ]),
+        .executableTarget(name: "FieldGuideSkinsExport", dependencies: ["FieldGuideSkins"]),
         .target(name: "FieldGuideUI", dependencies: [
-            "FieldGuideKit", "SourcebookLore", "LoreSync", .product(name: "BattleCards", package: "tabletop-kit"),
+            "FieldGuideKit", "FieldGuideSkins", "SourcebookLore", "LoreSync",
+            .product(name: "BattleCards", package: "tabletop-kit"),
             .product(name: "Bestiary", package: "tabletop-kit"), .product(name: "CreatureArt", package: "tabletop-kit"),
             .product(name: "AppNotices", package: "tabletop-kit"),
             .product(name: "PaintedSkins", package: "tabletop-kit"),
@@ -51,6 +56,9 @@ let package = Package(
         .testTarget(name: "LoreSyncTests", dependencies: ["LoreSync", "SourcebookLore"]),
         .testTarget(name: "CompendiumImportTests", dependencies: ["CompendiumImport", "LorespireImport"]),
         .testTarget(name: "LorespireImportTests", dependencies: ["LorespireImport"]),
+        .testTarget(name: "FieldGuideSkinsTests", dependencies: [
+            "FieldGuideSkins", .product(name: "PaintedSkins", package: "tabletop-kit")
+        ]),
         .testTarget(name: "FieldGuideUITests", dependencies: [
             "FieldGuideUI", "FieldGuideKit", "SourcebookLore", "SourcebookLoreTestSupport",
             .product(name: "Bestiary", package: "tabletop-kit"), .product(name: "CreatureArt", package: "tabletop-kit"),

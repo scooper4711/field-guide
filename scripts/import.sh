@@ -54,6 +54,8 @@ swift run -c release CardArtImport "$REXARD_PACKS" Generated/CardArt
 echo "Copying the painted skins' art from $REXARD_PACKS..."
 rm -rf Generated/SkinArt
 swift run -c release SkinArtImport --with levels "$REXARD_PACKS" Generated/SkinArt
+# The skins as data, for Field Guide on Android: written after the art, into its folder.
+swift run -c release FieldGuideSkinsExport Generated/SkinArt/skins.json
 # The pf2e update workflow compares this to decide whether a new pf2e release changes anything Field Guide shows.
 scripts/fingerprint.sh > import.sha256
 echo "See Generated/import-report.md for what could not be converted."
