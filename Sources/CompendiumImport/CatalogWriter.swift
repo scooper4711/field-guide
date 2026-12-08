@@ -3,6 +3,10 @@ import Foundation
 
 /// Writes `catalog.sqlite`: the entries, a full-text index over them and the trait descriptions.
 enum CatalogWriter {
+    /// The catalog's layout, stored as SQLite's `user_version`. Field Guide for Android checks it before it reads a
+    /// bundle: raise it with any change to the tables, columns or search index below, and tell Lena.
+    static let schemaVersion = 1
+
     static let schema = """
         CREATE TABLE entries (
             id TEXT PRIMARY KEY, system TEXT NOT NULL, category TEXT NOT NULL, name TEXT NOT NULL,
@@ -28,6 +32,7 @@ enum CatalogWriter {
         try? FileManager.default.removeItem(at: url)
         let database = try SQLiteDatabase(url: url, readOnly: false)
         try database.execute(schema)
+        try database.execute("PRAGMA user_version = \(schemaVersion)")
         try database.execute("BEGIN")
         for (index, row) in rows.enumerated() { try insert(row, rowID: index + 1, into: database) }
         for trait in traits {
