@@ -1,6 +1,7 @@
 import ArtPieces
 import BattleCards
 import FieldGuideKit
+import FieldGuideSkins
 import PaintedSkins
 import SwiftUI
 
@@ -16,19 +17,9 @@ enum AppStyle {
     }
 }
 
-extension SkinSlot {
-    /// An entry's name over its page.
-    static let heading = SkinSlot(rawValue: "fieldGuideHeading")
-}
-
-/// Field Guide's skins: the kit's tables with its levels, and a name plate in Starship.
+/// Field Guide's skins (`FieldGuideSkinTables`) and their art.
 enum AppSkins {
-    static let catalog = SkinCatalog(tables: [.parchment.adding(.levels), .starship.adding(.levels).adding(starship)])
-
-    private static let starship: [SkinSlot: SkinFace] = [
-        .heading: SkinFace([SkinLayer(.piece("starship-row-selected"), caps: .all(0.3))], ground: 0x3C9DAC,
-                           ink: .only(0x041A24))
-    ]
+    static let catalog = FieldGuideSkinTables.catalog
 
     /// The skins' art in a data folder, read once.
     @MainActor static func art(in data: DataLocation) -> SkinArt {
