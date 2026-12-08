@@ -59,7 +59,7 @@ public struct CompendiumImporter {
         images.symbols = options.religiousSymbols
         let context = PageContext(enricher: enricher, links: links, glossary: glossary, images: images)
         context.traitEntries = parentheses.entryLinks(
-            among: ParenthesisTraits.candidates(documents: documents, pages: details.entries))
+            among: ParenthesisTraits.candidates(documents: documents, pages: details.entries), glossary: glossary)
         let builder = PageBuilder(context: context)
         try FileManager.default.createDirectory(at: options.output, withIntermediateDirectories: true)
         let rows = details.attaching(to: documents.map(builder.row(for:)), context: context)

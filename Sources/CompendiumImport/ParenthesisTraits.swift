@@ -91,13 +91,17 @@ struct ParenthesisTraits {
             + pages.map { LinkCandidate(id: $0.uuid, system: $0.system, category: $0.category, name: $0.name) }
     }
 
-    /// The entry each renamed document's moved traits link to, by document UUID and then trait slug.
-    func entryLinks(among candidates: [LinkCandidate]) -> [String: [String: String]] {
+    /// The entry each renamed document's moved traits link to, by document UUID and then trait slug. A trait that
+    /// has a description in `glossary` opens that instead, unless Stephen's table chose its entry (Stephen: "zombie et
+    /// al should open their trait page when a trait page exists").
+    func entryLinks(among candidates: [LinkCandidate],
+                    glossary: TraitGlossary = TraitGlossary()) -> [String: [String: String]] {
         let byName = Dictionary(grouping: candidates) { "\($0.system.rawValue).\($0.name.lowercased())" }
         let systems = Dictionary(documents.map { ($0.uuid, $0.system) }, uniquingKeysWith: { first, _ in first })
         return movedTraits.reduce(into: [:]) { links, moved in
             guard let system = systems[moved.key] else { return }
-            for label in moved.value {
+            for label in moved.value where Self.linkedEntries[label] != nil
+                || glossary.description(of: Self.slug(of: label), in: system) == nil {
                 guard let target = Self.target(of: label, in: system, byName: byName) else { continue }
                 links[moved.key, default: [:]][Self.slug(of: label)] = target
             }
