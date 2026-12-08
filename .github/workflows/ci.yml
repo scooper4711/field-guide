@@ -86,6 +86,12 @@ jobs:
           REXARD_PACKS=Artwork/rexard COMMUNITY_USE=Artwork/community-use scripts/import.sh
           rm -rf "$(dirname "$DIR")" && mkdir -p "$(dirname "$DIR")" && cp -Rc Generated "$DIR"
 
+      # Packs Field Guide for Android's bundle from this import, as appstore.yml does after an upload, so a change
+      # that breaks it shows here and not on upload day (where it can't fail the run). Nothing is published.
+      - name: Check the Android bundle
+        if: ${{ !github.event.pull_request.head.repo.fork }}
+        run: scripts/make-android-bundle.sh "${RUNNER_TEMP:?}/bundle" && rm -rf "${RUNNER_TEMP:?}/bundle"
+
       # Builds the iPad app and runs its UI tests, in a Simulator the CI Mac keeps booted (see the script).
       - name: Run the iPad UI tests
         if: ${{ !github.event.pull_request.head.repo.fork }}
