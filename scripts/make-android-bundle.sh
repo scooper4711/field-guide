@@ -45,4 +45,11 @@ COPYFILE_DISABLE=1 tar -czf "$output/field-guide-bundle.tar.gz" --exclude .DS_St
     -C "$staging" manifest.json \
     -C "$PWD" Generated/catalog.sqlite Generated/Images Generated/Fonts Generated/Licenses Generated/SkinArt \
     Sources/FieldGuideUI/Resources/entry.css
+
+# The parts Field Guide for Android's fetch-bundle.sh checks for.
+listing="$(tar -tzf "$output/field-guide-bundle.tar.gz")"
+for part in manifest.json Generated/catalog.sqlite Generated/Images/ Generated/Fonts/ Generated/Licenses/ \
+    Generated/SkinArt/skins.json Sources/FieldGuideUI/Resources/entry.css; do
+    grep -qxF "$part" <<< "$listing" || { echo "Making the Android bundle failed: it lacks $part" >&2; exit 1; }
+done
 echo "bundle-$version-$build"

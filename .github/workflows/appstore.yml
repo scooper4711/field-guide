@@ -138,6 +138,7 @@ jobs:
       # runs only after an upload, and doesn't fail the run: the builds are already with Apple, and the train tags
       # them only when the run succeeds. A missed bundle can be published again from the uploaded commit.
       - name: Publish the Android bundle
+        id: bundle
         if: inputs.upload
         continue-on-error: true
         env:
@@ -147,8 +148,15 @@ jobs:
           tag="$(scripts/make-android-bundle.sh "${RUNNER_TEMP:?}/bundle")"
           archive="${RUNNER_TEMP:?}/bundle/field-guide-bundle.tar.gz"
           sha="$(shasum -a 256 "$archive" | cut -d' ' -f1)"
-          if gh release view "$tag" --repo "$BUNDLE_REPO" > /dev/null 2>&1; then
+          # A rerun packs an archive with another checksum: leave a published one, and its pinned checksum, alone.
+          assets="$(gh release view "$tag" --repo "$BUNDLE_REPO" --json assets --jq '.assets[].name' 2>/dev/null || true)"
+          if grep -qxF field-guide-bundle.tar.gz <<< "$assets"; then
             echo "::warning::$tag is already published in $BUNDLE_REPO; leaving it as it is."
+            echo "- Android bundle: $tag was already published; left as it is" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          elif gh release view "$tag" --repo "$BUNDLE_REPO" > /dev/null 2>&1; then
+            # A release without its archive: an earlier run stopped while sending it.
+            gh release upload "$tag" "$archive" --repo "$BUNDLE_REPO"
           else
             manifest="$(tar -xzOf "$archive" manifest.json)"
             {
@@ -162,6 +170,12 @@ jobs:
               --notes-file "${RUNNER_TEMP:?}/bundle/notes.md"
           fi
           echo "- Android bundle: $tag, SHA-256 $sha" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Say that the Android bundle wasn't published
+        if: inputs.upload && steps.bundle.outcome == 'failure'
+        run: |
+          echo "::warning::The Android bundle wasn't published; see the step above. The builds were uploaded."
+          echo "- Android bundle: NOT published (see the step's log)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Record the build
         env:
