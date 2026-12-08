@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- A new app icon: a closed book with a ribbon, on the same red
+- Actions named for a creature or option, such as (Horned Dragon) Apex Dominance, are named Apex Dominance
+  (Horned Dragon) and listed under A. Horned Dragon becomes a trait to filter by, which links to its creature where
+  there is one, and (Mythic) becomes the Mythic trait
+
+### Fixed
+- Names with quotes, such as "Lucky" Lanks, sort as if the quotes weren't there, instead of above every other entry
+- On Parchment, the rules diagrams' outlines, arrows and result bars are darker, so they stand out from the page
+- A size tag's white text is easier to read on its green
+- On the Mac, a link's popover grows to show the linked page instead of only its heading
+
+## [2.1.0] - 2026-12-08
+
 ### Added
 - Painted style: parchment for Pathfinder and a starship console for Starfinder, with Flat as a choice (View menu on
   the Mac, the sidebar's Style menu on the iPad and iPhone)
@@ -20,10 +34,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   heading they point at
 
 ### Changed
-- A new app icon: a closed book with a ribbon, on the same red
-- Actions named for a creature or option, such as (Horned Dragon) Apex Dominance, are named Apex Dominance
-  (Horned Dragon) and listed under A. Horned Dragon becomes a trait to filter by, which links to its creature where
-  there is one, and (Mythic) becomes the Mythic trait
 - Creatures and hazards, custom ones too, show their stat block like an item's page, with [Stats | Lore]; the
   battle card opens full screen from a button at the lower right, which shows after a tap on the page or while
   the pointer is over it, or with Shift-Command-B. Strike traits link to their pages, and a
@@ -41,16 +51,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Back returns to where you were, as in a browser
 
 ### Fixed
-- Names with quotes, such as "Lucky" Lanks, sort as if the quotes weren't there, instead of above every other entry
-- On Parchment, the rules diagrams' outlines, arrows and result bars are darker, so they stand out from the page
 - On an iPhone or iPad, Field Guide is no longer closed by iOS while it saves your library as you switch away
 - Class, ancestry and archetype details show every feature's and feat's text, instead of empty headings
 - On a new install, an iPad in portrait shows the categories instead of hiding them
-- A size tag's white text is easier to read on its green
-- On the Mac, a link's popover grows to show the linked page instead of only its heading
 - On the Mac, Search Everything keeps the keyboard as you type, instead of losing it after the first letter
 - On an iPhone, the page a link opens fits the screen instead of being cut off at both sides
 - The list shows the whole row of the entry you open from a link or a search, instead of leaving it out of sight
+
+[2.1.0]: https://github.com/scooper4711/field-guide/releases/tag/v2.1.0
 
 ## [2.0.1] - 2026-11-21
 
