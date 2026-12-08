@@ -25,9 +25,10 @@ import Testing
         #expect(SortName.of("'‘“”’Zombie'") == "Zombie")
         #expect(SortName.of("287's Ghost") == "287s Ghost")
         #expect(SortName.of("\"\"").isEmpty)
+        #expect(SortName.of("Élan — a dash") == "Élan — a dash", "E2 80 94 is a dash, not a quote")
     }
 
-    @Test func comparesAsTheFinderDoesWithoutOpeningQuotes() {
+    @Test func comparesAsTheFinderDoesWithoutQuotes() {
         #expect(SortName.precedes("Goblin", "\"Lucky\" Lanks"))
         #expect(!SortName.precedes("\"Lucky\" Lanks", "Goblin"))
         #expect(SortName.precedes("Item 2", "Item 10"))
