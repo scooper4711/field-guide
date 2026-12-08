@@ -134,6 +134,35 @@ jobs:
           ruby .store-tools/scripts/testflight-internal.rb "$BUNDLE_ID" "$(scripts/version.sh build)" \
             "${RUNNER_TEMP:?}/what-to-test.txt" IOS,MAC_OS
 
+      # Field Guide for Android's data, from this run's import, into the private field-guide-bundle repository. It
+      # runs only after an upload, and doesn't fail the run: the builds are already with Apple, and the train tags
+      # them only when the run succeeds. A missed bundle can be published again from the uploaded commit.
+      - name: Publish the Android bundle
+        if: inputs.upload
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.FIELD_GUIDE_BUNDLE_TOKEN }}
+          BUNDLE_REPO: scooper4711/field-guide-bundle
+        run: |
+          tag="$(scripts/make-android-bundle.sh "${RUNNER_TEMP:?}/bundle")"
+          archive="${RUNNER_TEMP:?}/bundle/field-guide-bundle.tar.gz"
+          sha="$(shasum -a 256 "$archive" | cut -d' ' -f1)"
+          if gh release view "$tag" --repo "$BUNDLE_REPO" > /dev/null 2>&1; then
+            echo "::warning::$tag is already published in $BUNDLE_REPO; leaving it as it is."
+          else
+            manifest="$(tar -xzOf "$archive" manifest.json)"
+            {
+              echo "Field Guide $GITHUB_SHA"
+              echo
+              echo "SHA-256: $sha"
+              echo
+              echo "$manifest"
+            } > "${RUNNER_TEMP:?}/bundle/notes.md"
+            gh release create "$tag" "$archive" --repo "$BUNDLE_REPO" --title "$tag" \
+              --notes-file "${RUNNER_TEMP:?}/bundle/notes.md"
+          fi
+          echo "- Android bundle: $tag, SHA-256 $sha" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Record the build
         env:
           UPLOADED: ${{ inputs.upload }}
