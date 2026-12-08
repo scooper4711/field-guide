@@ -42,7 +42,7 @@ struct PageBuilder {
         let html = [
             header(document, image: image, subtitle: facets.subtitle),
             traitsHTML.html(rarity: traitsJSON["rarity"].string, size: traitsJSON[path: "size.value"].string,
-                            traits: slugs),
+                            traits: slugs, entries: context.traitEntries[document.uuid] ?? [:]),
             body(document),
             footer(document)
         ].joined()

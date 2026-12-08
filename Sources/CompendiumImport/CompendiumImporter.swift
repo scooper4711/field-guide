@@ -43,21 +43,23 @@ public struct CompendiumImporter {
     public func run() throws -> ImportReport {
         let repository = options.paths.repository
         let scanner = PackScanner(repository: repository)
-        let documents = try documents(scanner: scanner)
+        let parentheses = ParenthesisTraits(documents: try documents(scanner: scanner))
+        let documents = parentheses.documents
         let localizer = try Localizer(languageDirectory: repository.appendingPathComponent("static/lang"))
-        let glossary = TraitGlossary(repository: repository, localizer: localizer)
+        let glossary = parentheses.registered(in: TraitGlossary(repository: repository, localizer: localizer))
         let journals = GameSystem.allCases.map { GMScreen.read(repository: repository, system: $0) }
         let journalPages = journals.flatMap(\.pages)
         let unplacedJournals = journals.reduce(into: [String: Int]()) { $0.merge($1.unplaced) { first, _ in first } }
         let details = JournalDetails(pages: journalPages, documents: documents)
-        var links = LinkIndex(documents: documents)
-        journalPages.forEach { links.add($0, target: details.linkTarget(of: $0)) }
+        let links = Self.links(documents: documents, pages: journalPages, details: details, parentheses: parentheses)
         let enricher = Enricher(localizer: localizer, links: links,
                                 embeds: EmbedIndex(documents: documents, glossary: glossary))
         let images = ImageCollector(icons: IconMap(documents: documents, sources: try iconSources()),
                                     packs: options.rexardPacks, output: options.output.appendingPathComponent("Images"))
         images.symbols = options.religiousSymbols
         let context = PageContext(enricher: enricher, links: links, glossary: glossary, images: images)
+        context.traitEntries = parentheses.entryLinks(
+            among: ParenthesisTraits.candidates(documents: documents, pages: details.entries))
         let builder = PageBuilder(context: context)
         try FileManager.default.createDirectory(at: options.output, withIntermediateDirectories: true)
         let rows = details.attaching(to: documents.map(builder.row(for:)), context: context)
@@ -69,6 +71,16 @@ public struct CompendiumImporter {
         let report = ImportReport(rows: rows, enricher: enricher, images: images, unplacedJournals: unplacedJournals)
         try report.write(to: options.output.appendingPathComponent("import-report.md"))
         return report
+    }
+
+    /// Every entry by the ways Foundry links to it: the documents, also by their names before `parentheses` renamed
+    /// them, and the journal pages.
+    private static func links(documents: [SourceDocument], pages: [JournalPage], details: JournalDetails,
+                              parentheses: ParenthesisTraits) -> LinkIndex {
+        var links = LinkIndex(documents: documents)
+        pages.forEach { links.add($0, target: details.linkTarget(of: $0)) }
+        parentheses.register(in: &links)
+        return links
     }
 
     /// The Organized Play guides' entries, with their images and licenses written; none without a download.

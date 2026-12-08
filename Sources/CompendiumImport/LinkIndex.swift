@@ -7,6 +7,8 @@ public struct LinkIndex: Sendable {
     /// `<system>.<pack link name>.<id or lowercased name>` → entry ID.
     private var targets: [String: String] = [:]
     private var names: [String: String] = [:]
+    /// Foundry's names of entries the importer renamed, by entry ID.
+    private var formerNames: [String: String] = [:]
 
     public init(documents: [SourceDocument] = []) {
         for document in documents { add(document) }
@@ -31,6 +33,21 @@ public struct LinkIndex: Sendable {
     }
 
     public func name(of entryID: String) -> String? { names[entryID] }
+
+    /// Lets links that name a renamed entry by Foundry's name still find it, and shows its new name where a link's
+    /// label was that name (`label(_:of:)`).
+    mutating func add(formerName: String, of document: SourceDocument) {
+        let nameKey = "\(document.system.rawValue).\(document.pack.linkName).\(formerName.lowercased())"
+        if targets[nameKey] == nil { targets[nameKey] = document.uuid }
+        formerNames[document.uuid] = formerName
+    }
+
+    /// What a link to `entryID` reads: its own label, unless that is the name the importer replaced; else the
+    /// entry's name.
+    func label(_ label: String?, of entryID: String) -> String? {
+        guard let label, label != formerNames[entryID] else { return names[entryID] }
+        return label
+    }
 
     /// Registers a journal page, linked as
     /// `Compendium.<system>.journals.JournalEntry.<journal>.JournalEntryPage.<page>`; its links lead to
