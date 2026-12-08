@@ -85,6 +85,21 @@ import Testing
         #expect(links[ids[3]] == ["halfling": "ancestries.Halfling"])
     }
 
+    @Test func aTraitWithItsOwnPageKeepsItUnlessTheTableChoseAnEntry() {
+        let parentheses = ParenthesisTraits(documents: [
+            Self.action("a1", "(Zombie) Grab"), Self.action("a2", "(Bulwark) Stand Firm")
+        ])
+        let candidates = [Self.candidate("Zombie", .archetypes), Self.candidate("Stone Bulwark", .bestiary)]
+        let localizer = Localizer(roots: [.object(["PF2E": .object([
+            "TraitDescriptionZombie": .string("Undead."), "TraitDescriptionBulwark": .string("Armor.")
+        ])])])
+        let links = parentheses.entryLinks(among: candidates,
+                                           glossary: TraitGlossary(localizers: [.pathfinder: localizer]))
+        let ids = parentheses.documents.map(\.uuid)
+        #expect(links[ids[0]] == nil, "Zombie opens its trait page")
+        #expect(links[ids[1]] == ["bulwark": "bestiary.Stone Bulwark"], "Stephen chose Stone Bulwark")
+    }
+
     @Test func stephensTableChoosesTheEntryOrNone() {
         let parentheses = ParenthesisTraits(documents: [
             Self.action("a1", "(Horned Dragon) Apex Dominance"), Self.action("a2", "(Bulwark) Stand Firm"),
