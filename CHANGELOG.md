@@ -37,6 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Back returns to where you were, as in a browser
 
 ### Fixed
+- Names with quotes, such as "Lucky" Lanks, sort as if the quotes weren't there, instead of above every other entry
 - On Parchment, the rules diagrams' outlines, arrows and result bars are darker, so they stand out from the page
 - On an iPhone or iPad, Field Guide is no longer closed by iOS while it saves your library as you switch away
 - Class, ancestry and archetype details show every feature's and feat's text, instead of empty headings

@@ -20,6 +20,9 @@ public struct GlobalSearch: Sendable {
         let entry: EntrySummary
         /// The name folded for matching, as `EntryQuery` folds it.
         let name: String
+        /// The folded name without quotation marks (`SortName`), for ranking: `'Zombie' Flesh Golem` starts with
+        /// "zombie".
+        let ranked: String
     }
 
     private let entries: [Named]
@@ -27,7 +30,10 @@ public struct GlobalSearch: Sendable {
 
     /// `entries` are every entry of the system, in the order ties are broken: by name.
     public init(entries: [EntrySummary]) {
-        self.entries = entries.map { Named(entry: $0, name: EntryQuery.folded($0.name)) }
+        self.entries = entries.map { entry in
+            let name = EntryQuery.folded(entry.name)
+            return Named(entry: entry, name: name, ranked: SortName.of(name))
+        }
         entriesByID = Dictionary(entries.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     }
 
@@ -38,10 +44,12 @@ public struct GlobalSearch: Sendable {
         let words = query.split(separator: " ").map(String.init)
         guard !words.isEmpty else { return [] }
         let matching = entries.filter { named in words.allSatisfy(named.name.contains) }
+        let rankQuery = SortName.of(query)
+        let rankWords = words.map(SortName.of)
         let ranked = matching.enumerated()
             .sorted { first, second in
-                let firstRank = Self.rank(first.element.name, query: query, words: words)
-                let secondRank = Self.rank(second.element.name, query: query, words: words)
+                let firstRank = Self.rank(first.element.ranked, query: rankQuery, words: rankWords)
+                let secondRank = Self.rank(second.element.ranked, query: rankQuery, words: rankWords)
                 return firstRank == secondRank ? first.offset < second.offset : firstRank < secondRank
             }
             .map(\.element.entry)

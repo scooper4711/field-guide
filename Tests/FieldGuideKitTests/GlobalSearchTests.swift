@@ -25,6 +25,13 @@ import Testing
         #expect(groups.first { $0.category == .equipment }?.entries.map(\.name) == ["Ring of Fire"])
     }
 
+    @Test func aQuotedNameStartsWithItsFirstWord() {
+        let search = GlobalSearch(entries: [entry("Zombie Brute", .bestiary), entry("Plague Zombie", .bestiary),
+                                            entry("'Zombie' Flesh Golem", .bestiary)])
+        #expect(search.byName("zombie").flatMap(\.entries).map(\.name)
+            == ["Zombie Brute", "'Zombie' Flesh Golem", "Plague Zombie"])
+    }
+
     @Test func everyWordMustMatchIgnoringCaseAndAccents() {
         #expect(search.byName("ELAN vit").flatMap(\.entries).map(\.name) == ["Élan Vital"])
         #expect(search.byName("fire ball").flatMap(\.entries).map(\.name) == ["Fireball"])
