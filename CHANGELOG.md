@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   heading they point at
 
 ### Changed
+- A new app icon: a closed book with a ribbon, on the same red
 - Actions named for a creature or option, such as (Horned Dragon) Apex Dominance, are named Apex Dominance
   (Horned Dragon) and listed under A. Horned Dragon becomes a trait to filter by, which links to its creature where
   there is one, and (Mythic) becomes the Mythic trait
