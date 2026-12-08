@@ -31,7 +31,7 @@ public final class Catalog {
         var result: [EntrySummary] = []
         let sql = """
             SELECT id, system, category, name, level, subtitle, image, facets FROM entries
-            WHERE \(condition) ORDER BY sort_name COLLATE NOCASE, name COLLATE NOCASE
+            WHERE \(condition) ORDER BY \(SortName.sql("sort_name")) COLLATE NOCASE, name COLLATE NOCASE
             """
         try database.query(sql, values) { row in
             guard let category = EntryCategory(rawValue: row.text(2)) else { return }
@@ -99,7 +99,7 @@ public final class Catalog {
                 SELECT rowid, bm25(search, 10.0, 1.0) AS score FROM search WHERE search MATCH ?
             )
             SELECT entries.id FROM matches JOIN entries ON entries.rowid = matches.rowid
-            WHERE entries.system = ? ORDER BY matches.score, entries.name COLLATE NOCASE
+            WHERE entries.system = ? ORDER BY matches.score, \(SortName.sql("entries.name")) COLLATE NOCASE
             """
         try database.query(sql, [.text(match), .text(system.rawValue)]) { ids.append($0.text(0)) }
         return ids
