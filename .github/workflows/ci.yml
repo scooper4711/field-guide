@@ -105,6 +105,22 @@ jobs:
           path: ios/build/UITests.xcresult
           retention-days: 7
 
+  test-macos-26:
+    name: Unit tests on macOS 26
+    # The store builds and CI's Macs use Xcode 27 on macOS 27, but the app supports older systems and many people
+    # run macOS 26: this keeps the tests running there (tabletop-kit#140). They make their own fixtures and need
+    # neither Generated/ nor secrets.
+    runs-on: macos-26
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The script stops a run that hangs on fontd and tries once more, as in the job above.
+      - name: Test
+        run: scripts/run-tests.sh --parallel
+
   sonar:
     name: SonarCloud Analysis
     runs-on: ubuntu-latest
