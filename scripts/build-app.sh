@@ -53,6 +53,9 @@ fi
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BINARY" "$APP/Contents/MacOS/$EXECUTABLE"
+# Xcode 27's `swift build` writes the deployment target where the SDK's version belongs, and macOS then gives the app
+# its old look: write the SDK's version in before signing (tabletop-kit#109).
+.build/checkouts/tabletop-kit/scripts/stamp-sdk.sh "$APP/Contents/MacOS/$EXECUTABLE"
 # The SwiftPM resource bundles (the entry page's stylesheet and scripts) sit next to the executable.
 for bundle in "$(dirname "$BINARY")"/*.bundle; do
     [ -d "$bundle" ] && ditto "$bundle" "$APP/Contents/Resources/$(basename "$bundle")"
