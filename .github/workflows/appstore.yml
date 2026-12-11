@@ -82,7 +82,8 @@ jobs:
           if ! headers="$(gh api --include "repos/$BUNDLE_REPO" 2>&1)"; then
             # gh's own reason holds the HTTP status (no secret): a 401 is the token, a 5xx is GitHub.
             reason="$(grep -o 'gh: .*' <<< "$headers" | tail -n 1)"
-            echo "::error::FIELD_GUIDE_BUNDLE_TOKEN can't read $BUNDLE_REPO (${reason:-$(tail -n 1 <<< "$headers")}). $renew"
+            reason="${reason:-$(tail -n 1 <<< "$headers")}"
+            echo "::error::FIELD_GUIDE_BUNDLE_TOKEN can't read $BUNDLE_REPO ($reason). $renew"
             exit 1
           fi
           # A personal access token's expiry comes back in this header; warn a month ahead.
