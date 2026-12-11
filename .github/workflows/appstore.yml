@@ -80,7 +80,9 @@ jobs:
         run: |
           renew="Renew FIELD_GUIDE_BUNDLE_TOKEN (environment app-store) with Contents write on $BUNDLE_REPO."
           if ! headers="$(gh api --include "repos/$BUNDLE_REPO" 2>&1)"; then
-            echo "::error::FIELD_GUIDE_BUNDLE_TOKEN can't read $BUNDLE_REPO (expired, revoked or missing). $renew"
+            # gh's own reason holds the HTTP status (no secret): a 401 is the token, a 5xx is GitHub.
+            reason="$(grep -o 'gh: .*' <<< "$headers" | tail -n 1)"
+            echo "::error::FIELD_GUIDE_BUNDLE_TOKEN can't read $BUNDLE_REPO (${reason:-$(tail -n 1 <<< "$headers")}). $renew"
             exit 1
           fi
           # A personal access token's expiry comes back in this header; warn a month ahead.
@@ -162,10 +164,26 @@ jobs:
           ruby .store-tools/scripts/testflight-internal.rb "$BUNDLE_ID" "$(scripts/version.sh build)" \
             "${RUNNER_TEMP:?}/what-to-test.txt" IOS,MAC_OS
 
+      - name: Record the build
+        env:
+          UPLOADED: ${{ inputs.upload }}
+          INTERNAL_TESTERS: ${{ inputs.internal_testers }}
+        run: |
+          {
+            echo "- Commit: $GITHUB_SHA"
+            echo "- Xcode: $(xcodebuild -version | head -n 1)"
+            echo "- Version: $(scripts/version.sh marketing), build $(scripts/version.sh build)"
+            echo "- Package SHA-256: $(shasum -a 256 "$PKG" | cut -d' ' -f1)"
+            echo "- iPad app SHA-256: $(shasum -a 256 "$IPA" | cut -d' ' -f1)"
+            echo "- Uploaded: $UPLOADED"
+            echo "- Internal testers: $INTERNAL_TESTERS"
+          } >> "$GITHUB_STEP_SUMMARY"
+
       # Field Guide for Android's data, from this run's import, into the private field-guide-bundle repository. It
       # runs only after an upload, and a failure turns the run red (#203: no silent failures). The builds are then
       # with Apple but untagged: publish the bundle by hand from the uploaded commit (scripts/make-android-bundle.sh,
-      # then gh release create), and run `scripts/train field-guide upload` again, which only tags a build Apple has.
+      # then gh release create), and, before anything else merges, run `scripts/train field-guide upload` again: it
+      # only tags a build Apple already has.
       - name: Publish the Android bundle
         if: inputs.upload
         env:
@@ -197,21 +215,6 @@ jobs:
               --notes-file "${RUNNER_TEMP:?}/bundle/notes.md"
           fi
           echo "- Android bundle: $tag, SHA-256 $sha" >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Record the build
-        env:
-          UPLOADED: ${{ inputs.upload }}
-          INTERNAL_TESTERS: ${{ inputs.internal_testers }}
-        run: |
-          {
-            echo "- Commit: $GITHUB_SHA"
-            echo "- Xcode: $(xcodebuild -version | head -n 1)"
-            echo "- Version: $(scripts/version.sh marketing), build $(scripts/version.sh build)"
-            echo "- Package SHA-256: $(shasum -a 256 "$PKG" | cut -d' ' -f1)"
-            echo "- iPad app SHA-256: $(shasum -a 256 "$IPA" | cut -d' ' -f1)"
-            echo "- Uploaded: $UPLOADED"
-            echo "- Internal testers: $INTERNAL_TESTERS"
-          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Remove the signing material
         if: always()
