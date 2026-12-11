@@ -71,6 +71,28 @@ jobs:
           fi
           .store-tools/scripts/check-store-release.sh source
 
+      - name: Check the Android bundle token
+        if: inputs.upload
+        # Before anything goes to Apple: an expired or revoked token stops the upload here, not after it (#203).
+        env:
+          GH_TOKEN: ${{ secrets.FIELD_GUIDE_BUNDLE_TOKEN }}
+          BUNDLE_REPO: scooper4711/field-guide-bundle
+        run: |
+          renew="Renew FIELD_GUIDE_BUNDLE_TOKEN (environment app-store) with Contents write on $BUNDLE_REPO."
+          if ! headers="$(gh api --include "repos/$BUNDLE_REPO" 2>&1)"; then
+            # gh's own reason holds the HTTP status (no secret): a 401 is the token, a 5xx is GitHub.
+            reason="$(grep -o 'gh: .*' <<< "$headers" | tail -n 1)"
+            reason="${reason:-$(tail -n 1 <<< "$headers")}"
+            echo "::error::FIELD_GUIDE_BUNDLE_TOKEN can't read $BUNDLE_REPO ($reason). $renew"
+            exit 1
+          fi
+          # A personal access token's expiry comes back in this header; warn a month ahead.
+          expires="$(sed -n 's/^github-authentication-token-expiration: //Ip' <<< "$headers" | tr -d '\r')"
+          # "2027-12-08 00:00:00 UTC": its date part compares as text.
+          if [[ -n "$expires" && "${expires:0:10}" < "$(date -u -v+30d +%F)" ]]; then
+            echo "::warning::FIELD_GUIDE_BUNDLE_TOKEN expires $expires. $renew"
+          fi
+
       - name: Fetch artwork
         env:
           ARTWORK_SSH_KEY: ${{ secrets.ARTWORK_SSH_KEY }}
@@ -143,13 +165,28 @@ jobs:
           ruby .store-tools/scripts/testflight-internal.rb "$BUNDLE_ID" "$(scripts/version.sh build)" \
             "${RUNNER_TEMP:?}/what-to-test.txt" IOS,MAC_OS
 
+      - name: Record the build
+        env:
+          UPLOADED: ${{ inputs.upload }}
+          INTERNAL_TESTERS: ${{ inputs.internal_testers }}
+        run: |
+          {
+            echo "- Commit: $GITHUB_SHA"
+            echo "- Xcode: $(xcodebuild -version | head -n 1)"
+            echo "- Version: $(scripts/version.sh marketing), build $(scripts/version.sh build)"
+            echo "- Package SHA-256: $(shasum -a 256 "$PKG" | cut -d' ' -f1)"
+            echo "- iPad app SHA-256: $(shasum -a 256 "$IPA" | cut -d' ' -f1)"
+            echo "- Uploaded: $UPLOADED"
+            echo "- Internal testers: $INTERNAL_TESTERS"
+          } >> "$GITHUB_STEP_SUMMARY"
+
       # Field Guide for Android's data, from this run's import, into the private field-guide-bundle repository. It
-      # runs only after an upload, and doesn't fail the run: the builds are already with Apple, and the train tags
-      # them only when the run succeeds. A missed bundle can be published again from the uploaded commit.
+      # runs only after an upload, and a failure turns the run red (#203: no silent failures). The builds are then
+      # with Apple but untagged: publish the bundle by hand from the uploaded commit (scripts/make-android-bundle.sh,
+      # then gh release create), and, before anything else merges, run `scripts/train field-guide upload` again: it
+      # only tags a build Apple already has.
       - name: Publish the Android bundle
-        id: bundle
         if: inputs.upload
-        continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.FIELD_GUIDE_BUNDLE_TOKEN }}
           BUNDLE_REPO: scooper4711/field-guide-bundle
@@ -179,27 +216,6 @@ jobs:
               --notes-file "${RUNNER_TEMP:?}/bundle/notes.md"
           fi
           echo "- Android bundle: $tag, SHA-256 $sha" >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Say that the Android bundle wasn't published
-        if: inputs.upload && steps.bundle.outcome == 'failure'
-        run: |
-          echo "::warning::The Android bundle wasn't published; see the step above. The builds were uploaded."
-          echo "- Android bundle: NOT published (see the step's log)" >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Record the build
-        env:
-          UPLOADED: ${{ inputs.upload }}
-          INTERNAL_TESTERS: ${{ inputs.internal_testers }}
-        run: |
-          {
-            echo "- Commit: $GITHUB_SHA"
-            echo "- Xcode: $(xcodebuild -version | head -n 1)"
-            echo "- Version: $(scripts/version.sh marketing), build $(scripts/version.sh build)"
-            echo "- Package SHA-256: $(shasum -a 256 "$PKG" | cut -d' ' -f1)"
-            echo "- iPad app SHA-256: $(shasum -a 256 "$IPA" | cut -d' ' -f1)"
-            echo "- Uploaded: $UPLOADED"
-            echo "- Internal testers: $INTERNAL_TESTERS"
-          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Remove the signing material
         if: always()
