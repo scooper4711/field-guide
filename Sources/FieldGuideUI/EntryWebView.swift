@@ -183,7 +183,7 @@ final class ResourceSchemeHandler: NSObject, WKURLSchemeHandler {
             return
         }
         let icon = item.fallback.isEmpty || item.fallback.contains("..") ? nil
-            : data.images.appendingPathComponent(item.fallback)
+            : data.images.appendingPathComponent(item.fallback, isDirectory: false)
         answer(task, url: url, body: icon.flatMap { try? Data(contentsOf: $0) },
                mimeType: icon.map(Self.mimeType(of:)) ?? "")
     }
@@ -210,7 +210,7 @@ final class ResourceSchemeHandler: NSObject, WKURLSchemeHandler {
         for (prefix, folder) in [("/images/", data.images), ("/fonts/", data.fonts)] where path.hasPrefix(prefix) {
             let relative = String(path.dropFirst(prefix.count))
             guard !relative.contains("..") else { return nil }
-            return folder.appendingPathComponent(relative)
+            return folder.appendingPathComponent(relative, isDirectory: false)
         }
         return nil
     }

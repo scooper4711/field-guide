@@ -277,7 +277,7 @@ public final class ArtModel {
 
 extension DataLocation {
     /// The creatures the import wrote for the battle cards.
-    public var creatures: URL { folder.appendingPathComponent("Creatures") }
+    public var creatures: URL { folder.appendingPathComponent("Creatures", isDirectory: true) }
     /// The cards' UI art.
-    public var cardArt: URL { folder.appendingPathComponent("CardArt") }
+    public var cardArt: URL { folder.appendingPathComponent("CardArt", isDirectory: true) }
 }

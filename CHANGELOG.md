@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On Parchment, the rules diagrams' outlines, arrows and result bars are darker, so they stand out from the page
 - A size tag's white text is easier to read on its green
 - On the Mac, a link's popover grows to show the linked page instead of only its heading
+- On iPhone and iPad, iOS no longer ends Field Guide while it starts in the background: a long list, such as
+  feats, could take over the 10 seconds iOS allows
 
 ## [2.1.0] - 2026-12-08
 

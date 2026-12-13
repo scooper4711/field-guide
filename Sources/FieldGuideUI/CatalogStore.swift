@@ -210,9 +210,18 @@ public final class CatalogStore {
 /// `make run`) in the current folder's `Generated`.
 public struct DataLocation: Sendable {
     public let folder: URL
+    // Worked out once, with directory hints: `appendingPathComponent(_:)` asks the file system whether a path is a
+    // folder, and the entry list asks for `images` once per row, thousands of times while iOS launches the app in
+    // the background with its disk access throttled (#205).
+    public let catalog: URL
+    public let images: URL
+    public let fonts: URL
 
     public init(folder: URL) {
         self.folder = folder
+        catalog = folder.appendingPathComponent("catalog.sqlite", isDirectory: false)
+        images = folder.appendingPathComponent("Images", isDirectory: true)
+        fonts = folder.appendingPathComponent("Fonts", isDirectory: true)
     }
 
     public static var standard: DataLocation {
@@ -226,7 +235,4 @@ public struct DataLocation: Sendable {
             .appendingPathComponent("Generated"))
     }
 
-    public var catalog: URL { folder.appendingPathComponent("catalog.sqlite") }
-    public var images: URL { folder.appendingPathComponent("Images") }
-    public var fonts: URL { folder.appendingPathComponent("Fonts") }
 }

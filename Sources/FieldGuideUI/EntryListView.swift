@@ -182,7 +182,8 @@ struct StoredThumbnail: View {
     let placeholder: String
 
     var body: some View {
-        if let image = ImageCache.shared.image(at: images.appendingPathComponent(path), isEmpty: path.isEmpty) {
+        let file = images.appendingPathComponent(path, isDirectory: false) // no file-system check per row (#205)
+        if let image = ImageCache.shared.image(at: file, isEmpty: path.isEmpty) {
             image.resizable().scaledToFit()
         } else {
             Image(systemName: placeholder)
