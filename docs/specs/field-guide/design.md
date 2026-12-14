@@ -303,13 +303,14 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
   simplified SVG rendering of the Starfinder Second Edition emblem (`starfinder-society-2e.svg`). About and the README
   name them Paizo's trademarks.
 - About: Tabletop Kit's `AppNotices`, with `AboutInfo.fieldGuide` (`About.swift`): `AboutCommands` on the Mac and
-  an `AboutSheet` from the sidebar's toolbar on the iPad.
+  an `AboutSheet` from the sidebar's ⋯ menu on the iPad and iPhone.
 
 ### Painted skins (R10)
-- `Skins/AppSkin.swift`: `AppStyle` (the `style` default, Painted when unset), `AppSkins.catalog` (the kit's tables
-  with the `levels` group, and a Starship name plate in the app's `heading` slot) and `appSkin()`, which sets `\.skin`
-  at `RootView` from the system shown. It sits outside the sheets, so they inherit it, and inside the battle cards'
-  full-screen host, so a full-screen card doesn't. `StylePicker` shows only when a skin's art is complete.
+- `Skins/AppSkin.swift`: `AppSkins.style` (the kit's `SkinStyleSetting.app`: the `style` default, Painted when
+  unset), `AppSkins.catalog` (the kit's tables with the `levels` group, and a Starship name plate in the app's
+  `heading` slot) and `appSkin()`, which sets `\.skin` at `RootView` from the system shown. It sits outside the sheets, so they inherit it, and inside the battle cards'
+  full-screen host, so a full-screen card doesn't. The kit's `SkinStylePicker` (in the ⋯ menu) and
+  `SkinStyleCommands` (the Mac's View menu) show only when a skin's art is complete.
 - `Skins/PaintedScreens.swift`: `skinScreen()` (the skin's background behind a list or page), `entryRow(_:)` (the
   kit's `skinListRow` with the banner look), `paintedPage(_:level:)` (panel, `EntryHeading`, `SkinLevel`) and
   `PageColors`, the panel's or popover's ink as CSS variables placed before the page's HTML, so they override
