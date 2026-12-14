@@ -5,21 +5,18 @@ import FieldGuideSkins
 import PaintedSkins
 import SwiftUI
 
-/// The style preference, kept per device. Unset means Painted, which shows Flat until the skins' art is imported.
-enum AppStyle {
-    static let key = "style"
-    static let standard = SkinStyle.painted
+/// Field Guide's skins (`FieldGuideSkinTables`), their art, and the Style setting.
+enum AppSkins {
+    static let catalog = FieldGuideSkinTables.catalog
+    /// The style, kept per device for the whole app. Unset means Painted, which shows Flat until the skins' art is
+    /// imported.
+    static let style = SkinStyleSetting.app
 
     /// The battle cards' UI art in a style. Chosen Flat, the cards use no Rexard art either; without the skins' art
     /// they keep theirs.
     static func cardArt(_ style: SkinStyle, pieces: CardArtPieces) -> CardArtPieces {
         style == .flat ? CardArtPieces(folder: nil) : pieces
     }
-}
-
-/// Field Guide's skins (`FieldGuideSkinTables`) and their art.
-enum AppSkins {
-    static let catalog = FieldGuideSkinTables.catalog
 
     /// The skins' art in a data folder, read once.
     @MainActor static func art(in data: DataLocation) -> SkinArt {
@@ -34,7 +31,7 @@ enum AppSkins {
 
     /// Whether Style is offered: when a painted skin's art is all there.
     @MainActor static func offersStyle(in data: DataLocation) -> Bool {
-        !catalog.completeSkins(in: art(in: data)).isEmpty
+        catalog.offersStyle(in: art(in: data))
     }
 
     /// The game whose skin a system wears.
@@ -56,25 +53,10 @@ extension View {
 
 private struct AppSkinModifier: ViewModifier {
     @Environment(CatalogStore.self) private var store
-    @AppStorage(AppStyle.key) private var style = AppStyle.standard
+    @AppStorage(AppSkins.style) private var style
 
     func body(content: Content) -> some View {
         content.environment(\.skin, AppSkins.catalog.skin(style, for: AppSkins.game(of: store.system),
                                                           art: AppSkins.art(in: store.data)))
-    }
-}
-
-/// Painted or Flat, offered only when a painted skin's art is all there.
-struct StylePicker: View {
-    let data: DataLocation
-    @AppStorage(AppStyle.key) private var style = AppStyle.standard
-
-    var body: some View {
-        if AppSkins.offersStyle(in: data) {
-            Picker("Style", selection: $style) {
-                ForEach(SkinStyle.allCases) { Text($0.title).tag($0) }
-            }
-            .pickerStyle(.menu)
-        }
     }
 }
