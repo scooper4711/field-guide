@@ -45,7 +45,7 @@ enum AppSkins {
 
 extension DataLocation {
     /// The painted skins' art.
-    public var skinArt: URL { folder.appendingPathComponent("SkinArt") }
+    public var skinArt: URL { folder.appendingPathComponent("SkinArt", isDirectory: true) }
 }
 
 extension View {
