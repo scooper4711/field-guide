@@ -1,4 +1,5 @@
 import FieldGuideKit
+import PaintedSkins
 import SwiftUI
 
 extension FocusedValues {
@@ -32,8 +33,8 @@ struct FieldGuideCommands: Commands {
                 .disabled(isShowingSourcebooks == nil)
         }
         // The style for every window, in the View menu.
+        SkinStyleCommands(AppSkins.style, isOffered: AppSkins.offersStyle(in: store.data))
         CommandGroup(after: .toolbar) {
-            StylePicker(data: store.data)
             Button("Show Battle Card") { showBattleCard?() }
                 .keyboardShortcut("b", modifiers: [.command, .shift])
                 .disabled(showBattleCard == nil)

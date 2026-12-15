@@ -40,7 +40,7 @@ struct CreaturePageBar: ViewModifier {
     @Environment(ArtModel.self) private var pdfArt
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.accessibilitySwitchControlEnabled) private var switchControl
-    @AppStorage(AppStyle.key) private var style = AppStyle.standard
+    @AppStorage(AppSkins.style) private var style
     /// Room after a creature page's last line, so it scrolls clear of the floating button.
     static let pageEnd = "<div class=\"button-room\"></div>"
 
@@ -166,7 +166,7 @@ extension View {
     /// What a battle card draws with: the style's art, the glossary for its linked words, and the creature art from
     /// the user's PDFs (or the store screenshots' art).
     func cardEnvironment(_ pdfArt: ArtModel, style: SkinStyle) -> some View {
-        environment(\.cardArt, AppStyle.cardArt(style, pieces: pdfArt.cardArt))
+        environment(\.cardArt, AppSkins.cardArt(style, pieces: pdfArt.cardArt))
             .environment(\.glossary, GlossaryContext(bestiary: pdfArt.bestiary))
             .environment(\.artPictureLoader, ArtPictureLoader { [pdfArt] key in
                 if let art = StoreScreenshotArt.picture { return art }

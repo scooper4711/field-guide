@@ -243,8 +243,8 @@ device as art is. Lore the Paizo Blog published stays in the import.
 ## R10 Style
 - R10.1 Style is Painted or Flat, kept per device, Painted when never chosen. Painted wears Tabletop Kit's painted
   skins (tabletop-kit PaintedSkins): Parchment for Pathfinder and Starship for Starfinder, following the system
-  switch. Flat is the look from before the skins. Style is in the View menu on the Mac and in the sidebar's Style
-  menu on the iPad and the iPhone.
+  switch. Flat is the look from before the skins. Style is in the View menu on the Mac and in the sidebar's ⋯ menu
+  (with About) on the iPad and the iPhone.
 - R10.2 The skins' art comes from the user's Rexard packs at import, like the cards' art. Without every piece of a
   skin the app is Flat and Style isn't offered.
 - R10.3 A skin changes how a screen is painted, not what is on it or where (tabletop-kit R5a). Painted lists put

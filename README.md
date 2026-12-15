@@ -39,8 +39,8 @@ After that it opens normally. To build the iPad and iPhone app yourself, use `ma
   Features, Equipment, Feats, Hazards, Spells, Conditions, Ancestries, Heritages, Backgrounds, Classes or
   Deities.
 - Field Guide is painted by default: parchment for Pathfinder and a starship console for Starfinder, from Rexard's
-  art. Style picks Painted or Flat, the plain system look: the View menu on the Mac, the sidebar's Style menu on the
-  iPad and iPhone.
+  art. Style picks Painted or Flat, the plain system look: the View menu on the Mac, the sidebar's ⋯ menu on the iPad
+  and iPhone.
 - Search names as you type; the sort menu also searches the entries' text, and sorts by level.
 - Filters narrow by level, rarity, traits, source and each category's own (spell rank, tradition and
   casting time, item type, feat category, creature size and more).

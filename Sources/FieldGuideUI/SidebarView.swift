@@ -26,10 +26,10 @@ struct SidebarView: View {
             Button("Sourcebooks", systemImage: "books.vertical") { isShowingSourcebooks = true }
             // The Mac has About in the app menu.
             #if os(iOS)
-            Button("About", systemImage: "info.circle") { isShowingAbout = true }
-            // The Mac has Style in the View menu.
-            if AppSkins.offersStyle(in: store.data) {
-                Menu("Style", systemImage: "paintbrush") { StylePicker(data: store.data).pickerStyle(.inline) }
+            // The Mac has Style in the View menu; here it is in the ⋯ menu, with About.
+            Menu("More", systemImage: "ellipsis.circle") {
+                SkinStylePicker(AppSkins.style, isOffered: AppSkins.offersStyle(in: store.data))
+                Button("About", systemImage: "info.circle") { isShowingAbout = true }
             }
             #endif
         }

@@ -19,14 +19,15 @@ struct AppSkinTests {
 
     @Test("Unset, the style is Painted")
     func standard() {
-        #expect(AppStyle.standard == .painted)
+        #expect(AppSkins.style.key == "style")
+        #expect(AppSkins.style.standard == .painted)
     }
 
     @Test("Flat draws battle cards without the Rexard art; Painted keeps theirs")
     func cardArt() {
         let pieces = CardArtPieces(folder: URL(fileURLWithPath: "/cards"))
-        #expect(AppStyle.cardArt(.flat, pieces: pieces).folder == nil)
-        #expect(AppStyle.cardArt(.painted, pieces: pieces).folder == pieces.folder)
+        #expect(AppSkins.cardArt(.flat, pieces: pieces).folder == nil)
+        #expect(AppSkins.cardArt(.painted, pieces: pieces).folder == pieces.folder)
     }
 
     @Test("The art lives in the data folder's SkinArt")
