@@ -15,6 +15,45 @@ import Testing
         #expect(version == CatalogWriter.schemaVersion)
     }
 
+    @Test func sortsAccentedNamesAmongTheirLetters() throws {
+        // An accent first and one inside a word: both sorted after every Z before #150.
+        let names = ["Zyss Serpentfolk", "Ōmukade", "Harpy", "Ogre", "Hārakasura", "Orc", "Harbinger"]
+        let entries = try written(names.map { row($0) }).summaries(of: .bestiary, in: .pathfinder)
+        #expect(entries.map(\.name) == ["Hārakasura", "Harbinger", "Harpy", "Ogre", "Ōmukade", "Orc",
+                                        "Zyss Serpentfolk"])
+    }
+
+    /// A custom creature goes after the catalog's entries before it by name, so the catalog must agree on accents.
+    @Test func placesACustomCreatureAfterAnAccentedNameAmongItsLetters() throws {
+        let catalog = try written(["Zyss Serpentfolk", "Ōmukade", "Ogre", "Vampire"].map { row($0) })
+            .summaries(of: .bestiary, in: .pathfinder)
+        let valeros = EntrySummary(id: "custom.valeros", system: .pathfinder, category: .bestiary, name: "Valeros",
+                                   level: 1, subtitle: "", image: "", facets: [:])
+        let merged = EntrySummary.merging([valeros], into: catalog)
+        #expect(merged.map(\.name) == ["Ogre", "Ōmukade", "Valeros", "Vampire", "Zyss Serpentfolk"])
+    }
+
+    @Test func keepsASortKeyButWithoutItsAccents() {
+        var guide = row("Index")
+        guide.sortKey = " 0 Índex"
+        #expect(CatalogWriter.sortName(of: guide) == " 0 Index")
+        #expect(CatalogWriter.sortName(of: row("Ōmukade")) == "Omukade")
+    }
+
+    private func row(_ name: String) -> EntryRow {
+        EntryRow(id: name, system: .pathfinder, category: .bestiary, name: name, level: nil, subtitle: "", image: "",
+                 facets: [:], html: "", text: "", traitSlugs: [])
+    }
+
+    /// A catalog holding `rows`, in a folder removed when the test process ends.
+    private func written(_ rows: [EntryRow]) throws -> Catalog {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let url = folder.appendingPathComponent("catalog.sqlite")
+        try CatalogWriter.write(rows, traits: [], to: url)
+        return try Catalog(url: url)
+    }
+
     /// The layout version 1 names. A change to the schema fails here until the version is looked at.
     @Test func theSchemaIsTheOneItsVersionNames() {
         #expect(CatalogWriter.schemaVersion == 1)
