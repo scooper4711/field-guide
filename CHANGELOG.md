@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On iPhone and iPad, Style and About are in the ⋯ menu; on the Mac, Style is with the sidebar items in the View menu
 
 ### Fixed
+- Names with an accent, such as Ōmukade or Déjà Vu, are listed among their letters instead of after Z, and a custom
+  creature named after one no longer lands at the end of the Bestiary
 - Names with quotes, such as "Lucky" Lanks, sort as if the quotes weren't there, instead of above every other entry
 - On Parchment, the rules diagrams' outlines, arrows and result bars are darker, so they stand out from the page
 - A size tag's white text is easier to read on its green

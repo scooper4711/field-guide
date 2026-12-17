@@ -50,10 +50,16 @@ enum CatalogWriter {
             [.integer(rowID), .text(row.id), .text(row.system.rawValue), .text(row.category.rawValue), .text(row.name),
              row.level.map(SQLiteValue.integer) ?? .null, .text(row.subtitle), .text(row.image),
              .text(facetsJSON(row.facets)), .text(row.html), .text(row.details),
-             .text(row.sortKey.isEmpty ? row.name : row.sortKey)]
+             .text(sortName(of: row))]
         )
         try database.query("INSERT INTO search (rowid, name, text) VALUES (?, ?, ?)",
                            [.integer(rowID), .text(row.name), .text(row.text)])
+    }
+
+    /// What the list sorts `row` by: its sort key or name, without accents. SQLite's `NOCASE` folds only A to Z, so
+    /// "Ōmukade" kept its mark sorted after every Z, where the app's own comparison puts it among the O's (#150).
+    static func sortName(of row: EntryRow) -> String {
+        (row.sortKey.isEmpty ? row.name : row.sortKey).folding(options: .diacriticInsensitive, locale: nil)
     }
 
     static func facetsJSON(_ facets: [Facet: [String]]) -> String {
