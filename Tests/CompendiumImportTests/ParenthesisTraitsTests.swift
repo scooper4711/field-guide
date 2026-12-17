@@ -35,6 +35,14 @@ import Testing
                      traits: ["Affinity Ablaze", "Arms of Balance"]))
     }
 
+    /// A creature's own copy of an action, in its stat block, takes the name the Actions list gives it (#192).
+    @Test func aStatBlocksAbilityIsNamedAsItsAction() {
+        let ability = { (name: String) in JSONValue.object(["name": .string(name), "type": .string("action")]) }
+        #expect(CreatureAbilities.name(of: ability("(Lich) Drain Soul Cage")) == "Drain Soul Cage (Lich)")
+        #expect(CreatureAbilities.name(of: ability("(Mythic) Remove a Condition")) == "Remove a Condition")
+        #expect(CreatureAbilities.name(of: ability("Breath Weapon")) == "Breath Weapon")
+    }
+
     @Test func otherNamesStayAsTheyAre() {
         #expect(ParenthesisTraits.renaming("Healing Potion (Greater)") == nil)
         #expect(ParenthesisTraits.renaming("(Empty)") == nil)

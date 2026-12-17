@@ -25,8 +25,15 @@ struct CreatureAbilities {
         var values = creature
         values.values.merge(FormulaValues.level(system[path: "level.value"].int).values) { creature, _ in creature }
         let description = context.enrich(system[path: "description.value"].string, values: values)
-        return "<div class=\"ability\"><p class=\"ability-name\"><strong>\(HTML.escape(item["name"].string))</strong>"
+        return "<div class=\"ability\"><p class=\"ability-name\"><strong>\(HTML.escape(Self.name(of: item)))</strong>"
             + " \(glyph)\(traitText)</p>\(description)</div>"
+    }
+
+    /// The ability's name as the Actions list shows it: "(Lich) Drain Soul Cage" is "Drain Soul Cage (Lich)", and
+    /// "(Mythic) Remove a Condition" is "Remove a Condition" (`ParenthesisTraits`, #192).
+    static func name(of item: JSONValue) -> String {
+        let name = item["name"].string
+        return ParenthesisTraits.renaming(name)?.name ?? name
     }
 
     /// "Melee ◆ jaws +12 (reach 10 feet), Damage 2d8+6 piercing plus Grab".
