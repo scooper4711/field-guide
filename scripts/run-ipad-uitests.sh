@@ -11,6 +11,7 @@
 #
 # IPAD_SIMULATOR  name of the simulator to use (default: an iPad on the newest iOS installed)
 # ONLY            tests to run, space-separated, such as "GlobalSearchUITests"
+# CI_SIMULATOR    the CI Macs' simulator hook; /nonexistent runs on a copy of your own there too
 set -eu
 
 cd "$(dirname "$0")/.."
@@ -18,7 +19,7 @@ cd "$(dirname "$0")/.."
 SOURCE="$(scripts/ipad-simulator-id.sh)"
 [ -n "$SOURCE" ] || { echo "Running the UI tests failed: no iPad simulator is installed." >&2; exit 1; }
 
-CI_SIMULATOR=/usr/local/libexec/ci-slots/simulator.sh
+CI_SIMULATOR="${CI_SIMULATOR:-/usr/local/libexec/ci-slots/simulator.sh}"
 LOG="$(mktemp)"
 DEVICE=""
 [ -x "$CI_SIMULATOR" ] && DEVICE="$("$CI_SIMULATOR" checkout "$SOURCE")"
