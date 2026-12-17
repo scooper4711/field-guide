@@ -43,6 +43,19 @@ import Testing
         #expect(CreatureAbilities.name(of: ability("Breath Weapon")) == "Breath Weapon")
     }
 
+    /// What the name no longer says becomes a trait of the stat block's ability; what it still says doesn't (#192).
+    @Test func aStatBlocksAbilityKeepsMythicAsATrait() {
+        let ability = { (name: String, traits: [String]) in
+            JSONValue.object(["name": .string(name), "type": .string("action"),
+                              "system": .object(["traits": .object(["value": .array(traits.map(JSONValue.string))])])])
+        }
+        #expect(CreatureAbilities.traitLabels(of: ability("(Mythic) Remove a Condition", ["concentrate"]))
+            == ["concentrate", "mythic"])
+        #expect(CreatureAbilities.traitLabels(of: ability("(Mythic) Reroll", ["mythic"])) == ["mythic"])
+        #expect(CreatureAbilities.traitLabels(of: ability("(Lich) Drain Soul Cage", ["arcane"])) == ["arcane"])
+        #expect(CreatureAbilities.traitLabels(of: ability("Breath Weapon", [])).isEmpty)
+    }
+
     @Test func otherNamesStayAsTheyAre() {
         #expect(ParenthesisTraits.renaming("Healing Potion (Greater)") == nil)
         #expect(ParenthesisTraits.renaming("(Empty)") == nil)

@@ -20,7 +20,7 @@ struct CreatureAbilities {
         let system = item["system"]
         let glyph = Formatting.actionGlyph(type: system[path: "actionType.value"].string,
                                            count: system[path: "actions.value"].optionalInt)
-        let traits = system[path: "traits.value"].strings.map { HTML.escape(Words.label($0)) }
+        let traits = Self.traitLabels(of: item).map(HTML.escape)
         let traitText = traits.isEmpty ? "" : " (\(traits.joined(separator: ", ")))"
         var values = creature
         values.values.merge(FormulaValues.level(system[path: "level.value"].int).values) { creature, _ in creature }
@@ -34,6 +34,18 @@ struct CreatureAbilities {
     static func name(of item: JSONValue) -> String {
         let name = item["name"].string
         return ParenthesisTraits.renaming(name)?.name ?? name
+    }
+
+    /// The ability's traits, and those its parenthesis became that its name no longer says: "(Mythic) Remove a
+    /// Condition" gets mythic, while "Drain Soul Cage (Lich)" shows Lich in its name already (#192).
+    static func traitLabels(of item: JSONValue) -> [String] {
+        var labels = item[path: "system.traits.value"].strings.map(Words.label)
+        guard let renaming = ParenthesisTraits.renaming(item["name"].string) else { return labels }
+        for trait in renaming.traits where !renaming.name.contains(trait) {
+            let label = trait.lowercased()
+            if !labels.contains(label) { labels.append(label) }
+        }
+        return labels
     }
 
     /// "Melee ◆ jaws +12 (reach 10 feet), Damage 2d8+6 piercing plus Grab".
