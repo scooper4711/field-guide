@@ -65,4 +65,12 @@ struct LinkPeekTests {
         #expect(LinkPeek(message: ["href": "entry:a.b"]) == nil)
         #expect(LinkPeek(message: "entry:a.b") == nil)
     }
+
+    /// A link's popover opens toward the larger part of the page: below a link in its upper half, above one in its
+    /// lower half (#171).
+    @Test func aPopoverOpensTowardTheLargerPartOfThePage() {
+        let link = PageLink.trait("fire", .pathfinder)
+        #expect(Peek(link: link, rect: CGRect(x: 0, y: 100, width: 50, height: 20), pageHeight: 800).opensBelow)
+        #expect(!Peek(link: link, rect: CGRect(x: 0, y: 600, width: 50, height: 20), pageHeight: 800).opensBelow)
+    }
 }

@@ -154,6 +154,8 @@ struct PageView: View {
     @State private var entryTab: EntryTab
     /// The in-app link shown in a popover, and where it was tapped.
     @State private var peek: Peek?
+    /// The page's height, for the side a link's popover opens on.
+    @State private var pageHeight: CGFloat = 0
 
     init(link: PageLink, follow: @escaping (PageLink) -> Void) {
         self.link = link
@@ -240,7 +242,7 @@ struct PageView: View {
         EntryWebView(html: html, data: store.data, pdfArt: pdfArt, anchor: anchor, style: skin.pageStyle,
                      onPeek: { url, rect in
             guard case let .page(next) = Self.destination(for: url, system: system) else { return }
-            peek = Peek(link: next, rect: rect)
+            peek = Peek(link: next, rect: rect, pageHeight: pageHeight)
         }, onLink: { url in
             switch Self.destination(for: url, system: system) {
             case let .page(next): follow(next)
@@ -248,10 +250,12 @@ struct PageView: View {
             case .ignored: break
             }
         })
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { pageHeight = $0 }
         .popover(isPresented: Binding(get: { peek != nil }, set: { if !$0 { peek = nil } }),
-                 attachmentAnchor: .rect(.rect(peek?.rect ?? .zero)), arrowEdge: .bottom) {
+                 attachmentAnchor: .rect(.rect(peek?.rect ?? .zero)),
+                 arrowEdge: peek?.arrowEdge ?? .bottom) {
             if let peek {
-                PeekView(link: peek.link) { next in
+                PeekView(link: peek.link, opensBelow: peek.barOnTop) { next in
                     self.peek = nil
                     if !openEntry(next) { follow(next) }
                 }
