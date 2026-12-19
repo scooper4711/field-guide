@@ -16,6 +16,25 @@ struct Peek: Equatable {
         self.rect = rect
         opensBelow = rect.midY < pageHeight / 2
     }
+
+    /// The link's edge the popover's arrow is on: its top puts the popover below the link on the iPad. The Mac keeps
+    /// its popover below the link, with Open on top, until someone has seen which side the edge means there (#218).
+    var arrowEdge: Edge {
+        #if os(macOS)
+        .bottom
+        #else
+        opensBelow ? .top : .bottom
+        #endif
+    }
+
+    /// Whether Open's bar is at the popover's top: the edge beside the link.
+    var barOnTop: Bool {
+        #if os(macOS)
+        true
+        #else
+        opensBelow
+        #endif
+    }
 }
 
 /// A linked page in a popover, sized to its content up to a limit, with Open to show it in full. Its own in-app

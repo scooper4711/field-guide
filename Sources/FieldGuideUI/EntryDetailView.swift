@@ -253,9 +253,9 @@ struct PageView: View {
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { pageHeight = $0 }
         .popover(isPresented: Binding(get: { peek != nil }, set: { if !$0 { peek = nil } }),
                  attachmentAnchor: .rect(.rect(peek?.rect ?? .zero)),
-                 arrowEdge: peek?.opensBelow ?? false ? .top : .bottom) {
+                 arrowEdge: peek?.arrowEdge ?? .bottom) {
             if let peek {
-                PeekView(link: peek.link, opensBelow: peek.opensBelow) { next in
+                PeekView(link: peek.link, opensBelow: peek.barOnTop) { next in
                     self.peek = nil
                     if !openEntry(next) { follow(next) }
                 }

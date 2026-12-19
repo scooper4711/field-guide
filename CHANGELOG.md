@@ -15,8 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On iPhone and iPad, Style and About are in the ⋯ menu; on the Mac, Style is with the sidebar items in the View menu
 
 ### Fixed
-- A link's popover opens toward the larger part of the page, with Open beside the link, so Open no longer moves
-  away while the linked page loads
+- On iPhone and iPad, a link's popover opens toward the larger part of the page, with Open beside the link, so
+  Open no longer moves away while the linked page loads
 - A creature's own abilities follow the Actions list's names too: Drain Soul Cage (Lich), not (Lich) Drain Soul
   Cage, and Remove a Condition with the mythic trait instead of (Mythic) in its name
 - Names with an accent, such as Ōmukade or Déjà Vu, are listed among their letters instead of after Z, and a custom
