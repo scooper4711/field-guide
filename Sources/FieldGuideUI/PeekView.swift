@@ -6,6 +6,16 @@ import SwiftUI
 struct Peek: Equatable {
     let link: PageLink
     let rect: CGRect
+    /// Whether its popover opens below the link, toward the larger part of the page: a link in the upper half opens
+    /// it below, one in the lower half above. Its Open is on the edge beside the link, which stays put while the
+    /// popover grows to its page's height (#171).
+    let opensBelow: Bool
+
+    init(link: PageLink, rect: CGRect, pageHeight: CGFloat) {
+        self.link = link
+        self.rect = rect
+        opensBelow = rect.midY < pageHeight / 2
+    }
 }
 
 /// A linked page in a popover, sized to its content up to a limit, with Open to show it in full. Its own in-app
@@ -20,44 +30,65 @@ struct PeekView: View {
     @Environment(\.skin) private var skin
     @Environment(\.showsOneColumn) private var showsOneColumn
     let link: PageLink
+    /// Whether the popover opens below its link, so Open's bar is at its top; above, the bar is at its bottom.
+    var opensBelow = true
     let open: (PageLink) -> Void
     @State private var laidOutHeight: CGFloat?
 
     var body: some View {
         VStack(spacing: 0) {
-            // The page's own header names it, so the bar holds only the button.
-            HStack {
-                Spacer()
-                Button("Open") { open(link) }
-                    .keyboardShortcut(.defaultAction)
-                    // Says when the page has laid out and the popover has taken its height, for UI tests.
-                    .accessibilityIdentifier(laidOutHeight == nil ? "peek-open-loading" : "peek-open")
+            if barOnTop {
+                bar
+                Divider()
             }
-            .padding(8)
-            Divider()
-            if let page {
-                EntryWebView(html: html(of: page), data: store.data, pdfArt: pdfArt, anchor: anchor,
-                             style: skin.peekStyle,
-                             onHeight: { laidOutHeight = $0 }, onLink: { url in
-                    switch PageView.destination(for: url, system: page.system) {
-                    case let .page(next): open(next)
-                    case let .browser(web): openURL(web)
-                    case .ignored: break
-                    }
-                })
-                // The popover's page is not the creature page under it, whose button its pointer would show.
-                .environment(\.pagePointer, .none)
-                .modifier(PeekHeight(height: fittedHeight, fillsSheet: showsOneColumn))
-                // A web view's first page can take a few seconds; until it has drawn, the popover would look empty.
-                .overlay { if laidOutHeight == nil { ProgressView() } }
-            } else {
-                ContentUnavailableView("Not in the Field Guide", systemImage: "questionmark.square.dashed")
-                    .frame(height: 160)
+            content
+            if !barOnTop {
+                Divider()
+                bar
             }
         }
         // An iPhone shows the popover as a sheet, narrower than a popover, which the page fills.
         .frame(width: showsOneColumn ? nil : Self.width)
         .skinPopover { $0 }
+    }
+
+    /// An iPhone's sheet keeps Open at its top, where a sheet's controls are.
+    private var barOnTop: Bool {
+        opensBelow || showsOneColumn
+    }
+
+    /// The page's own header names it, so the bar holds only the button.
+    private var bar: some View {
+        HStack {
+            Spacer()
+            Button("Open") { open(link) }
+                .keyboardShortcut(.defaultAction)
+                // Says when the page has laid out and the popover has taken its height, for UI tests.
+                .accessibilityIdentifier(laidOutHeight == nil ? "peek-open-loading" : "peek-open")
+        }
+        .padding(8)
+    }
+
+    @ViewBuilder private var content: some View {
+        if let page {
+            EntryWebView(html: html(of: page), data: store.data, pdfArt: pdfArt, anchor: anchor,
+                         style: skin.peekStyle,
+                         onHeight: { laidOutHeight = $0 }, onLink: { url in
+                switch PageView.destination(for: url, system: page.system) {
+                case let .page(next): open(next)
+                case let .browser(web): openURL(web)
+                case .ignored: break
+                }
+            })
+            // The popover's page is not the creature page under it, whose button its pointer would show.
+            .environment(\.pagePointer, .none)
+            .modifier(PeekHeight(height: fittedHeight, fillsSheet: showsOneColumn))
+            // A web view's first page can take a few seconds; until it has drawn, the popover would look empty.
+            .overlay { if laidOutHeight == nil { ProgressView() } }
+        } else {
+            ContentUnavailableView("Not in the Field Guide", systemImage: "questionmark.square.dashed")
+                .frame(height: 160)
+        }
     }
 
     /// A page's height as the popover shows it: whole up to the limit, then scrolling.
