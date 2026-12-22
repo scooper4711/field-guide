@@ -1,14 +1,45 @@
 import FieldGuideKit
 import SwiftUI
 
-/// The level range and each facet's values, for narrowing the list, in a popover sized to what they hold.
+/// How the filters show: in a popover from their button (the Mac), in a sheet in the middle of the screen sized to
+/// them (the iPad, field-guide#152), or in a sheet they fill (an iPhone). Both sheets close with Done.
+enum FilterPresentation {
+    case popover, centeredSheet, fullSheet
+}
+
+/// Shows the filters from their button, as `FilterPresentation` says for the device.
+struct FiltersPresentation: ViewModifier {
+    @Binding var isPresented: Bool
+    let showsOneColumn: Bool
+    let store: CatalogStore
+
+    func body(content: Content) -> some View {
+        #if os(macOS)
+        content.popover(isPresented: $isPresented) { filters(.popover) }
+        #else
+        if showsOneColumn {
+            // An iPhone shows a popover as a sheet.
+            content.popover(isPresented: $isPresented) { filters(.fullSheet) }
+        } else {
+            content.sheet(isPresented: $isPresented) { filters(.centeredSheet).presentationSizing(.fitted) }
+        }
+        #endif
+    }
+
+    private func filters(_ presentation: FilterPresentation) -> some View {
+        FilterView(presentation: presentation)
+            .environment(store)
+            .skinPopover { $0 }
+    }
+}
+
+/// The level range and each facet's values, for narrowing the list, sized to what they hold.
 struct FilterView: View {
     static let width: CGFloat = 380
     static let maximumHeight: CGFloat = 640
     @Environment(CatalogStore.self) private var store
     @Environment(\.dismiss) private var dismiss
-    /// True where the filters fill a sheet, as on an iPhone, which then needs a way to close it.
-    let isSheet: Bool
+    let presentation: FilterPresentation
 
     @State private var contentHeight: CGFloat?
 
@@ -19,8 +50,12 @@ struct FilterView: View {
             content.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
         }
         .scrollBounceBehavior(.basedOnSize)
-        .frame(width: isSheet ? nil : Self.width)
-        .modifier(PopoverHeight(height: isSheet ? nil : fittedHeight))
+        .frame(width: fillsSheet ? nil : Self.width)
+        .modifier(PopoverHeight(height: fillsSheet ? nil : fittedHeight))
+    }
+
+    private var fillsSheet: Bool {
+        presentation == .fullSheet
     }
 
     private var fittedHeight: CGFloat {
@@ -44,7 +79,7 @@ struct FilterView: View {
                 .disabled(!store.query.isFiltered)
                 // The count bar has a Clear Filters too.
                 .accessibilityIdentifier("FilterView.clear")
-                if isSheet {
+                if presentation != .popover {
                     Button("Done") { dismiss() }
                         .bold()
                 }

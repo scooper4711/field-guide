@@ -103,12 +103,7 @@ struct EntryListView: View {
                 Label("Filters", systemImage: store.query.isFiltered
                       ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
             }
-            // A popover from the button; an iPhone shows it as a sheet.
-            .popover(isPresented: $showsFilters) {
-                FilterView(isSheet: showsOneColumn)
-                    .environment(store)
-                    .skinPopover { $0 }
-            }
+            .modifier(FiltersPresentation(isPresented: $showsFilters, showsOneColumn: showsOneColumn, store: store))
         }
     }
 
