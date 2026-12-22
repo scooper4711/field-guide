@@ -72,12 +72,13 @@ import SwiftUI
 @Suite("The filter popover", .serialized)
 @MainActor
 struct FilterViewTests {
-    @Test("Draws a facet of each size, with All or Any for traits", arguments: [false, true])
-    func draws(isSheet: Bool) async throws {
+    @Test("Draws a facet of each size, with All or Any for traits",
+          arguments: [FilterPresentation.popover, .centeredSheet, .fullSheet])
+    func draws(presentation: FilterPresentation) async throws {
         let store = try Self.store()
         store.toggle("Trait 3", of: .traits)
         store.toggle("Large", of: .size)
-        let view = FilterView(isSheet: isSheet).environment(store)
+        let view = FilterView(presentation: presentation).environment(store)
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 420, height: 700), styleMask: [.titled],
                               backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false

@@ -1,6 +1,7 @@
 import XCTest
 
-/// The filters open from the list's Filters button, on the iPad in a sheet in the middle of the screen: typing part of a trait suggests it, a suggestion
+/// The filters open from the list's Filters button, on the iPad in a sheet in the middle of the screen: typing part
+/// of a trait suggests it, a suggestion
 /// becomes a chip, and the list narrows to it; Clear Filters lists everything again.
 final class FilterPopoverUITests: XCTestCase {
     private var app: XCUIApplication!
@@ -44,7 +45,7 @@ final class FilterPopoverUITests: XCTestCase {
         let filters = app.buttons["Filters"].firstMatch
         XCTAssertTrue(filters.waitForExistence(timeout: 15), app.debugDescription)
         filters.tap()
-        let done = app.buttons["Done"].firstMatch
+        let done = app.buttons["FilterView.done"]
         XCTAssertTrue(done.waitForExistence(timeout: 10), app.debugDescription)
         let shot = XCTAttachment(screenshot: app.screenshot())
         shot.name = "filters-sheet"

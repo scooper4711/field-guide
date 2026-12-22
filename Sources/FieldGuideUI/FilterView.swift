@@ -82,6 +82,7 @@ struct FilterView: View {
                 if presentation != .popover {
                     Button("Done") { dismiss() }
                         .bold()
+                        .accessibilityIdentifier("FilterView.done")
                 }
             }
         }
