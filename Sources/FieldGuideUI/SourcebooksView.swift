@@ -25,9 +25,9 @@ struct SourcebooksView: View {
         NavigationStack {
             Form {
                 // While searching, only the sourcebooks: the matches would be out of sight below the rest.
-                if searchText.isEmpty { introduction }
+                if searchedName.isEmpty { introduction }
                 sourcebooksSection
-                if searchText.isEmpty { artSections }
+                if searchedName.isEmpty { artSections }
             }
             .formStyle(.grouped)
             .navigationTitle("Sourcebooks")
@@ -48,6 +48,9 @@ struct SourcebooksView: View {
         .frame(minWidth: 520, minHeight: 560)
         #endif
     }
+
+    /// What is typed, without the spaces around it: spaces alone search for nothing.
+    private var searchedName: String { searchText.trimmingCharacters(in: .whitespaces) }
 
     private static var searchPlacement: SearchFieldPlacement {
         #if os(iOS)
@@ -143,9 +146,9 @@ struct SourcebooksView: View {
         Section {
             let shown = filter.effective(owned: scrollkeeper.owned)
             let rows = shown.rows(sourcebooks.rows, owned: scrollkeeper.owned)
-                .filter { $0.isFound(by: searchText) }
+                .filter { $0.isFound(by: searchedName) }
             if rows.isEmpty {
-                Text(shown.emptyMessage(searching: searchText)).foregroundStyle(.secondary)
+                Text(shown.emptyMessage(searching: searchedName)).foregroundStyle(.secondary)
             }
             ForEach(rows) { row in
                 SourcebookRowView(row: row)

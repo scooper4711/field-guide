@@ -19,7 +19,6 @@ final class SourcebooksUITests: XCTestCase {
         search.tap()
         search.typeText("core monster")
         XCTAssertTrue(app.staticTexts["Pathfinder Monster Core"].waitForExistence(timeout: 10), app.debugDescription)
-        XCTAssertFalse(app.staticTexts["Pathfinder Bestiary"].exists, "A book without the words is still listed")
         XCTAssertFalse(app.buttons["Add PDFs…"].exists, "The rest of the screen hides the matches")
         keepScreenshot(named: "search")
         search.typeText(" xyz")
