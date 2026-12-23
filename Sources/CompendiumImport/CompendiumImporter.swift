@@ -88,6 +88,7 @@ public struct CompendiumImporter {
         guard let folder = options.lorespire else { return [] }
         var guides = OrganizedPlay(library: LorespireLibrary(folder: folder))
         let icons = options.lorespireIcons
+        if let packs = options.rexardPacks { try icons.check(in: packs) }
         guides.icon = { entry in icons.file(forPage: entry.page, part: entry.part).map(images.rexardIcon) ?? "" }
         return Self.showingCategoryIcons(try guides.importing(into: options.output), images: images)
     }

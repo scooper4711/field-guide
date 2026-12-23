@@ -19,6 +19,26 @@ public struct LorespireIcons: Codable, Sendable, Equatable {
         return try JSONDecoder().decode(LorespireIcons.self, from: Data(contentsOf: url))
     }
 
+    /// Throws when a picture named here isn't in `packs`. Its entries would silently show their category's icon, as in
+    /// the store builds until 2.2.0 (#238).
+    func check(in packs: URL) throws {
+        let missing = Set(parts.values).union(pages.values).filter { file in
+            !FileManager.default.fileExists(atPath: packs.appendingPathComponent(file).path)
+        }
+        guard missing.isEmpty else { throw MissingPictures(files: missing.sorted(), packs: packs) }
+    }
+
+    /// Pictures named in `lorespire-icons.json` that the packs lack.
+    struct MissingPictures: LocalizedError, Equatable {
+        let files: [String]
+        let packs: URL
+
+        var errorDescription: String? {
+            "Importing the Organized Play icons failed: \(packs.path) lacks \(files.count) of the pictures in "
+                + "lorespire-icons.json: \(files.joined(separator: ", "))"
+        }
+    }
+
     /// The picture for a wiki page in a part, or nil for none.
     func file(forPage page: String, part: String) -> String? {
         let name = page.components(separatedBy: "._.").last ?? page
