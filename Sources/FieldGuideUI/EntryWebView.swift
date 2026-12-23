@@ -85,6 +85,8 @@ struct EntryWebView {
             content = new
             guard loading == nil, let old, new.isSamePage(as: old) else { return load(new, in: webView) }
             Task {
+                // Another text or page may have been asked for since.
+                guard content == new, loading == nil else { return }
                 do {
                     try await PagePlace.replaceBody(of: webView, with: new.body)
                 } catch {

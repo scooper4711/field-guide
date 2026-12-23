@@ -58,6 +58,32 @@ struct PagePlaceTests {
         #expect(try await scrolled() == 0)
     }
 
+    @Test func theLastOfTwoTextsInARowStaysAndKeepsThePlace() async throws {
+        try await open(paragraphs(0..<60))
+        let top = try await scroll(to: "Line 30")
+        coordinator.show(PageContent(id: "page", body: "<p>First</p>" + paragraphs(0..<60)), in: webView)
+        try await update(to: "<p>Second</p><p>Second too</p>" + paragraphs(0..<60))
+        #expect(try await abs(self.top(of: "Line 30") - top) <= 1)
+        #expect(try await run("return find(text) === undefined", "First") as? Bool == true)
+    }
+
+    @Test func aPageAskedForRightAfterNewTextWins() async throws {
+        try await open(paragraphs(0..<60))
+        coordinator.show(PageContent(id: "page", body: "<p>Late</p>"), in: webView)
+        try await show(PageContent(id: "other", body: paragraphs(100..<160)), untilThereIs: "Line 159")
+        while webView.isLoading { try await Task.sleep(for: .milliseconds(20)) }
+        #expect(try await run("return find(text) === undefined", "Late") as? Bool == true)
+        #expect(try await run("return find(text) !== undefined", "Line 159") as? Bool == true)
+    }
+
+    @Test func aNewStyleShowsItsColorsAndKeepsThePlace() async throws {
+        try await open("<style>p { color: rgb(1, 2, 3) }</style>" + paragraphs(0..<60))
+        let top = try await scroll(to: "Line 30")
+        try await update(to: "<style>p { color: rgb(4, 5, 6) }</style>" + paragraphs(0..<60))
+        #expect(try await run("return getComputedStyle(find(text)).color", "Line 30") as? String == "rgb(4, 5, 6)")
+        #expect(try await abs(self.top(of: "Line 30") - top) <= 1)
+    }
+
     @Test func anotherPageOpensAtItsTop() async throws {
         try await open(paragraphs(0..<60))
         _ = try await scroll(to: "Line 30")

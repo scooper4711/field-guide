@@ -7,7 +7,8 @@ enum PagePlace {
     /// back to the height it was at; with none left, the page stays scrolled as far as it was. A page at its top
     /// stays there.
     /// Pictures can change the layout as they load, so the block is put back once more after them, unless the reader
-    /// scrolled meanwhile.
+    /// scrolled meanwhile or a newer text replaced it. Blocks with the same text are told apart by their order, so one
+    /// more of them above can hand the place to its neighbor; rare enough to accept.
     private static let script = """
         const texts = () => {
           const seen = new Map();
@@ -34,7 +35,7 @@ enum PagePlace {
         };
         const after = putBack();
         await Promise.all([...document.images].map(image => image.decode().catch(() => {})));
-        if (scrollY === after) putBack();
+        if (scrollY === after && (!place || elements.get(place.id).isConnected)) putBack();
         """
 
     /// Throws when the page can't run the script, as after its process ended.
