@@ -92,10 +92,10 @@ jobs:
         if: ${{ !github.event.pull_request.head.repo.fork }}
         run: scripts/make-android-bundle.sh "${RUNNER_TEMP:?}/bundle" && rm -rf "${RUNNER_TEMP:?}/bundle"
 
-      # Builds the iPad app and runs its UI tests, in a Simulator the CI Mac keeps booted (see the script).
+      # Builds the iPad app and runs its UI tests, in a Simulator the CI Mac keeps booted (see the kit script).
       - name: Run the iPad UI tests
         if: ${{ !github.event.pull_request.head.repo.fork }}
-        run: scripts/run-ipad-uitests.sh
+        run: make ipad-uitests
 
       - name: Keep the UI test results
         if: failure()
