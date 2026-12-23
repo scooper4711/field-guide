@@ -29,12 +29,13 @@ public final class SourcebookModel {
     @ObservationIgnored private var showings = 0
     /// How many readings of books are running.
     @ObservationIgnored private var readings = 0
-    @ObservationIgnored private var lore: [String: DeityLore] = [:]
-    @ObservationIgnored private var creatureLore: [String: CreatureLore] = [:]
-    @ObservationIgnored private var detailsLore: [String: DetailsLore] = [:]
+    // Observed, so a page that is open when its lore arrives or is read again shows it.
+    private var lore: [String: DeityLore] = [:]
+    private var creatureLore: [String: CreatureLore] = [:]
+    private var detailsLore: [String: DetailsLore] = [:]
     /// Each ancestry and class, with the book it is credited to, by entry ID, to name both when the book hasn't been
     /// read.
-    @ObservationIgnored private var detailsEntries: [String: EntryReference] = [:]
+    private var detailsEntries: [String: EntryReference] = [:]
     /// How many creatures, ancestries and classes Foundry credits to each book, for the Sourcebooks screen.
     @ObservationIgnored private var counts: [String: SourcebookRow.Counts] = [:]
 

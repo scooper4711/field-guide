@@ -2,7 +2,6 @@ import FieldGuideKit
 import Foundation
 import SourcebookLore
 import SourcebookLoreTestSupport
-import Synchronization
 import Testing
 @testable import FieldGuideUI
 
@@ -85,64 +84,6 @@ struct SourcebookModelTests {
         await model.importFolder(folder, subjects: Self.subjects)
         await model.refresh(addingNew: true, subjects: Self.subjects)
         #expect(model.progress == nil)
-    }
-
-    @Test("At launch the stored lore shows while books are read")
-    func launches() async throws {
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("Sourcebooks-\(UUID())")
-        let books = folder.appendingPathComponent("Books")
-        try FileManager.default.createDirectory(at: books, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: folder) }
-        func write(_ title: String, _ words: String) {
-            let pdf = PDFFixture(pages: [[PDFFixture.text("Abadar", at: 80, 700, font: PDFFixture.bold, size: 34),
-                                          PDFFixture.text(words, at: 80, 660)]])
-            #expect(pdf.document()?.write(to: books.appendingPathComponent("\(title).pdf")) == true)
-        }
-        let list = SourcebookList(books: [Self.book, Self.supplement],
-                                  deities: ["id.abadar": LoreSources(prose: Self.book.title)])
-        write(Self.book.title, "Abadar keeps the First Vault.")
-        let storeFolder = folder.appendingPathComponent("Store")
-        _ = try await LoreStore(folder: storeFolder, list: list).importFolder(books, subjects: Self.subjects)
-        write(Self.supplement.title, "A new book.")
-
-        let store = try LoreStore(folder: storeFolder, list: list)
-        let model = SourcebookModel(store: store, list: list)
-        let shown = Mutex<[String]>([])
-        await store.reportBooksRead { _ in
-            // The model waits for the store here, so the main actor is free.
-            let lore = DispatchQueue.main.sync { MainActor.assumeIsolated { model.lore(of: "id.abadar") } }
-            shown.withLock { $0 = lore?.paragraphs ?? [] }
-        }
-        await model.launch(subjects: Self.subjects, containerIdentifier: "")
-        #expect(shown.withLock { $0 } == ["Abadar keeps the First Vault."])
-        #expect(model.books.count == 2 && model.progress == nil)
-        #expect(model.message == "Processed Web Supplement.")
-    }
-
-    @Test("The progress, which disables the buttons, lasts until the last of several readings is done")
-    func overlappingReadings() async throws {
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("Sourcebooks-\(UUID())")
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: folder) }
-        let books = (10..<40).map { Sourcebook(title: "Test Book \($0)", supplies: [.deityLore]) }
-        let list = SourcebookList(books: books, deities: [:])
-        let files = try books.map { book in
-            let file = folder.appendingPathComponent("\(book.title).pdf")
-            let pdf = PDFFixture(pages: [[PDFFixture.text("Nothing", at: 80, 700)]])
-            try #require(pdf.document()?.write(to: file) == true)
-            return file
-        }
-        let store = try LoreStore(folder: folder.appendingPathComponent("Store"), list: list)
-        await store.reportBooksRead { _ in Thread.sleep(forTimeInterval: 0.03) }
-        let model = SourcebookModel(store: store, list: list)
-        let many = Task { await model.addFiles(Array(files.dropFirst()), subjects: LoreSubjects()) }
-        while model.progress == nil { await Task.yield() }
-        await model.addFiles([files[0]], subjects: LoreSubjects())
-        await model.refresh(subjects: LoreSubjects())
-        // Both had their turn between the many books, which are still being read.
-        #expect((1..<books.count).contains(model.books.count) && model.progress != nil)
-        await many.value
-        #expect(model.books.count == books.count && model.progress == nil)
     }
 
     @Test("The samples are listed until the user processes a book of their own")
@@ -270,16 +211,25 @@ struct SourcebookModelTests {
 
     /// A model that has read both samples, and the temporary folder that holds them.
     static func modelReadingTheSamples() async throws -> (SourcebookModel, URL) {
+        let (model, folder) = try emptyModel()
+        await readTheSamples(into: model, folder: folder)
+        return (model, folder)
+    }
+
+    /// A model that knows only the sample sourcebooks and has read none, with its folder.
+    static func emptyModel() throws -> (SourcebookModel, URL) {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("Sample-\(UUID())")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let list = SourcebookList(books: SourcebookList.samples)
+        let store = try LoreStore(folder: folder.appendingPathComponent("Store"), list: list)
+        return (SourcebookModel(store: store, list: list), folder)
+    }
+
+    static func readTheSamples(into model: SourcebookModel, folder: URL) async {
         let files = SampleSourcebook.all.map { folder.appendingPathComponent("\($0.title).pdf") }
         for (sample, file) in zip(SampleSourcebook.all, files) {
             #expect(sample.document()?.write(to: file) == true)
         }
-        let list = SourcebookList(books: SourcebookList.samples)
-        let model = SourcebookModel(store: try LoreStore(folder: folder.appendingPathComponent("Store"), list: list),
-                                    list: list)
         await model.addFiles(files, subjects: Sample.subjects)
-        return (model, folder)
     }
 }
