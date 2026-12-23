@@ -59,6 +59,25 @@ struct ReadingAgainTests {
         #expect(saved.withLock { $0 } == [Books.book.title])
     }
 
+    @Test("After the app closes midway, the next launch reads only the books that weren't done")
+    func closedMidway() async throws {
+        let folder = try Books.temporaryFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let books = ["A Test Book", "B Test Book"].map { Sourcebook(title: $0, supplies: [.deityLore]) }
+        let list = SourcebookList(books: books, deities: [:])
+        let files = try books.map { try Books.writeBook(named: "\($0.title).pdf", in: folder) }
+        let (first, second) = (folder.appendingPathComponent("First"), folder.appendingPathComponent("Second"))
+        let store = try LoreStore(folder: first, list: list)
+        await store.reportBooksRead { title in
+            // What is on disk when the first book is done is all a closed app would leave.
+            if title == books[0].title { try? FileManager.default.copyItem(at: first, to: second) }
+        }
+        #expect(try await store.addFiles(files, subjects: Books.subjects) == books.map(\.title))
+        let reopened = try LoreStore(folder: second, list: list)
+        #expect(await Array(reopened.books.keys) == [books[0].title])
+        #expect(try await reopened.addFiles(files, subjects: Books.subjects) == [books[1].title])
+    }
+
     @Test("A book that couldn't be saved is reported once it is")
     func savedLater() async throws {
         let library = try await Library()

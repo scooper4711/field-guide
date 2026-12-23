@@ -89,6 +89,21 @@ struct LoreSyncTests {
         #expect(await log.titles == ["Old here"])
     }
 
+    @Test("Before it fetches, a device doesn't put an older reading over a newer one, nor send an equal one again")
+    func readOnTwoDevices() async throws {
+        defer { try? FileManager.default.removeItem(at: folder) }
+        var older = LoreFixture.lore(title: "Older reader", paragraph: "Read here before.")
+        older.readerVersion -= 1
+        let same = LoreFixture.lore(title: "Read on both", paragraph: "Read here.")
+        let (sync, store) = try await sync(holding: [older, same])
+        let onServer = try [LoreFixture.lore(title: older.title, paragraph: "Read there."),
+                            LoreFixture.lore(title: same.title, paragraph: "Read there.")].map(serverRecord)
+        await sync.settle(onServer.map { ($0, Self.changed($0)) })
+        #expect(queue.records.isEmpty)
+        #expect(await store.books[older.title]?.deities["id.abadar"]?.paragraphs == ["Read there."])
+        #expect(await store.books[same.title]?.deities["id.abadar"]?.paragraphs == ["Read here."])
+    }
+
     @Test("A missing zone or record is saved again; other failures are left to the engine")
     func missing() async throws {
         defer { try? FileManager.default.removeItem(at: folder) }
