@@ -15,6 +15,8 @@ public final class SourcebookModel {
     public private(set) var books: [String: BookLore] = [:]
     /// What reading books is doing, while it runs.
     public private(set) var progress: String?
+    /// Whether new books, and those an older reader read, have been looked for since the app started.
+    private var hasLookedForBooks = false
     /// The result of the last import, shown until dismissed.
     public var message: String?
     /// Whether lore syncs with the user's other devices.
@@ -105,7 +107,10 @@ public final class SourcebookModel {
         await reading(isReadingAgain ? "Reading your sourcebooks again…" : "Looking for new sourcebooks…") {
             let result = await Self.attempt { try await store.addNewFiles(subjects: subjects) }
             report(result, quietWhenNone: true)
-            if showingAlways || (try? result.get().isEmpty) == false { await show(subjects) }
+            // Also after a failure: books may have been read before it.
+            if showingAlways || (try? result.get().isEmpty) != true { await show(subjects) }
+            // Last, since until the books are shown, those just read again look as if an older reader read them.
+            hasLookedForBooks = true
         }
     }
 
@@ -163,7 +168,8 @@ public final class SourcebookModel {
         }
         let hasOwnBook = books.keys.contains { !SourcebookList.isSample($0) }
         return list.books.filter { !hasOwnBook || !SourcebookList.isSample($0.title) }.map { book in
-            SourcebookRow(book: book, counts: counts[book.title] ?? .init(), read: books[book.title])
+            SourcebookRow(book: book, counts: counts[book.title] ?? .init(), read: books[book.title],
+                          wasLookedFor: hasLookedForBooks)
         }
     }
 
@@ -230,11 +236,18 @@ public struct SourcebookRow: Identifiable, Equatable {
     public let counts: Counts
     /// The book as read, or nil when Field Guide hasn't read it.
     public let read: BookLore?
+    /// Whether the book's PDF has been looked for since the app started.
+    public var wasLookedFor = false
 
     public var id: String { book.id }
     public var isRead: Bool { read != nil }
     /// Whether the book was read on another device: this one has its lore but not its PDF.
     public var isReadElsewhere: Bool { read != nil && read?.location == nil }
+    /// Whether an older reader read the book here and it couldn't be read again: its PDF was moved or deleted.
+    public var needsItsPDF: Bool {
+        guard let read, read.location != nil else { return false }
+        return wasLookedFor && read.readerVersion < BookReader.version
+    }
 
     /// What the book supplies, such as "Deity lore: 3 deities · Creature lore: 497 creatures".
     public var supplies: String {

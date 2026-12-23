@@ -27,6 +27,8 @@ for the PDFs still shows it (issue #26).
 - R3.3 An app whose reader is older than a record's doesn't read the book again over it.
 - R3.4 Deleting a PDF on a device keeps its lore there and everywhere else.
 - R3.5 After an update that reads books better, each book is read again once, where its PDF is still found.
+- R3.6 A book read here whose PDF can no longer be reached for that says so on the Sourcebooks screen, once the app has
+  looked for it, until the book is read by the current reader. A book from another device doesn't.
 
 ## R4 Showing it
 - R4.1 Lore that arrives from another device appears without restarting the app.
