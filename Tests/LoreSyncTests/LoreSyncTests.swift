@@ -2,7 +2,6 @@ import CloudKit
 import Foundation
 import PDFKit
 import SourcebookLore
-import Synchronization
 import Testing
 @testable import LoreSync
 
@@ -61,14 +60,14 @@ struct LoreSyncTests {
         let (sync, store) = try await sync(holding: [])
         let titles = ["Pathfinder Bestiary", "Pathfinder Lost Omens Gods & Magic"]
         let files = try titles.map(blankBook)
-        let events = Mutex<[String]>([])
+        let events = EventLog()
         await store.reportBooksRead { title in
-            events.withLock { $0.append("read \(title)") }
+            events.add("read \(title)")
             let hasStarted = DispatchSemaphore(value: 0)
             Task {
                 hasStarted.signal()
                 if await sync.record(for: LoreRecordCoder.recordID(of: title)) != nil {
-                    events.withLock { $0.append("ready \(title)") }
+                    events.add("ready \(title)")
                 }
             }
             // The store is busy here: the task above is waiting for it when this book is done.
@@ -76,8 +75,7 @@ struct LoreSyncTests {
             Thread.sleep(forTimeInterval: 0.2)
         }
         #expect(try await store.addFiles(files, subjects: LoreSubjects()) == titles)
-        let inOrder = ["read \(titles[0])", "ready \(titles[0])", "read \(titles[1])"]
-        #expect(events.withLock { Array($0.prefix(3)) } == inOrder)
+        #expect(events.all.prefix(3) == ["read \(titles[0])", "ready \(titles[0])", "read \(titles[1])"])
     }
 
     @Test("When syncing starts, books the server isn't known to hold as they are here are uploaded")

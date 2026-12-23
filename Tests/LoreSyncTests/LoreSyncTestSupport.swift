@@ -16,6 +16,14 @@ final class RecordingQueue: LoreChangeQueue {
     func saveRecords(_ recordIDs: [CKRecord.ID]) { queued.withLock { $0.records += recordIDs } }
 }
 
+/// Collects what happens, in order, from any task. A class, since Xcode 26 doesn't let two tasks share a local `Mutex`.
+final class EventLog: Sendable {
+    private let events = Mutex<[String]>([])
+
+    var all: [String] { events.withLock { $0 } }
+    func add(_ event: String) { events.withLock { $0.append(event) } }
+}
+
 /// Collects the titles syncing reports as changed.
 actor ChangeLog {
     private(set) var titles: [String] = []
