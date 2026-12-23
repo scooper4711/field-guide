@@ -45,6 +45,8 @@ Lorespire's pages have no Foundry icon to match against the Rexard packs, so `lo
 `ImageCollector.rexardIcon`, so without the packs the entries have none. The icon shows in the list row and the
 page header, as for other entries.
 
+The import stops and names the files when the packs lack a picture on the list, since its entries would silently show the category's icon (#238). The store builds' packs, in the `Artwork` submodule, get the list's pictures from that repo's `scripts/sync.py`: after a change to the list, run it there and move the submodule.
+
 ## List (`EntryGroup`, `EntryListView`)
 A category with a `sectionOrder` lists its entries under a header per section. Organized Play's (`.catalog`) come in
 the order the sections first come in the catalog's order (the sort key), so the parts read as in the guide. The GM

@@ -29,11 +29,10 @@ enum LorespireDownload {
 }
 
 @Suite struct OrganizedPlayTests {
-    func imported() throws -> Imported {
+    func imported(pages: [String: String] = [:]) throws -> Imported {
         try Imported { options in
             options.lorespire = try? LorespireDownload.write(in: options.workFolder.deletingLastPathComponent())
-            options.lorespireIcons = LorespireIcons(parts: ["Intro": "Weapons/sword.png"],
-                                                    pages: ["Boons": "Weapons/missing.png"])
+            options.lorespireIcons = LorespireIcons(parts: ["Intro": "Weapons/sword.png"], pages: pages)
         }
     }
 
@@ -46,8 +45,8 @@ enum LorespireDownload {
         #expect(pathfinder.map(\.name) == ["Intro", "Boons", "Officers"])
         #expect(pathfinder.map { $0.values(of: .section) } == [["Intro"], ["Intro"], ["Venture-Officer Handbook"]])
         #expect(pathfinder.map(\.subtitle) == ["Intro", "Intro", "Venture-Officer Handbook"])
-        // Intro's part has the sword; Boons names a picture the packs lack; the handbook has none.
-        #expect(pathfinder.map(\.image) == ["rexard/Weapons/sword.webp", "", ""])
+        // Intro's part has the sword; the handbook has no picture.
+        #expect(pathfinder.map(\.image) == ["rexard/Weapons/sword.webp", "rexard/Weapons/sword.webp", ""])
         let starfinder = try imported.catalog.summaries(of: .organizedPlay, in: .starfinder)
         #expect(starfinder.map(\.id) == ["lorespire.sf2e.sfs2guide._.Intro", "lorespire.sf2e.vohandbook._.Officers"])
     }
@@ -57,7 +56,8 @@ enum LorespireDownload {
         let imported = try imported()
         defer { imported.repository.remove() }
         let html = try imported.page("lorespire.pf2e.popguide._.Boons")
-        #expect(html.hasPrefix("<header class=\"entry-header\"><div><h1>Boons</h1><p class=\"subtitle\">Intro</p>"))
+        #expect(html.hasPrefix("<header class=\"entry-header\">"))
+        #expect(html.contains("<div><h1>Boons</h1><p class=\"subtitle\">Intro</p>"))
         #expect(try imported.page("lorespire.pf2e.pfs2guide._.Intro").contains(
             "<img class=\"art\" src=\"fieldguide:///images/rexard/Weapons/sword.webp\""))
         #expect(html.contains("<img src=\"fieldguide:///images/lorespire/7.png\" />"))
@@ -70,6 +70,15 @@ enum LorespireDownload {
         let licenses = try String(contentsOf: output.appendingPathComponent(
             "Licenses/Lorespire Licenses and Trademarks.md"), encoding: .utf8)
         #expect(licenses == "### Trademarks\n\nDemo.\n")
+    }
+
+    @Test("A picture the packs lack stops the import and is named")
+    func missingPicture() throws {
+        let error = #expect(throws: LorespireIcons.MissingPictures.self) {
+            try imported(pages: ["Boons": "Weapons/missing.png"])
+        }
+        #expect(error?.files == ["Weapons/missing.png"])
+        #expect(error?.localizedDescription.contains("lacks 1 of the pictures") == true)
     }
 
     @Test("Without a download, there are no Organized Play entries")
