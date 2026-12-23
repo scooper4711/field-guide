@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - While your sourcebooks are read, Sourcebooks names the book and says how many are left, and you can add more PDFs
 
 ### Fixed
+- A page you are reading keeps its place when its lore changes, because its book was read again or lore came from
+  another device. It went back to the top
 - On iPhone, the switch between a page's Overview and Lore, or Details, is no longer squeezed to its first letters by a
   long name
 - Field Guide no longer spends a long time after each launch finding out which book each creature is from, which kept

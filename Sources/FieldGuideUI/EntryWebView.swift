@@ -14,6 +14,9 @@ struct EntryWebView {
     let data: DataLocation
     let pdfArt: ArtModel
     var anchor = ""
+    /// Which page this is, such as an entry's Lore: new text for the same one keeps the reader's place. Nil loads
+    /// every new text from the top.
+    var pageID: String?
     /// The painted skin's stylesheet, after the app's; nil shows the page as the app's stylesheet has it.
     var style: String?
     /// When set, in-app links report where they were tapped, for a popover, instead of following.
@@ -47,12 +50,9 @@ struct EntryWebView {
         context.coordinator.onPeek = onPeek
         context.coordinator.onHeight = onHeight
         context.coordinator.pointer = context.environment.pagePointer
-        // A new style alone loads the page again, in its colors.
+        // A new style alone is a new body too, in its colors.
         let body = (style.map { "<style>\($0)</style>" } ?? "") + html
-        guard context.coordinator.loadedHTML != body else { return }
-        context.coordinator.loadedHTML = body
-        webView.loadHTMLString(PageTemplate.document(body: body, anchor: anchor),
-                               baseURL: URL(string: "fieldguide:///"))
+        context.coordinator.show(PageContent(id: pageID, body: body, anchor: anchor), in: webView)
     }
 
     @MainActor
@@ -61,7 +61,9 @@ struct EntryWebView {
         var onPeek: ((URL, CGRect) -> Void)?
         var onHeight: ((CGFloat) -> Void)?
         var pointer = EnvironmentValues().pagePointer
-        var loadedHTML: String?
+        private var content: PageContent?
+        /// The load on its way; nil once the page is there.
+        private var loading: WKNavigation?
 
         func userContentController(_: WKUserContentController, didReceive message: WKScriptMessage) {
             if pointer.receive(message) { return }
@@ -74,6 +76,33 @@ struct EntryWebView {
 
         init(onLink: @escaping (URL) -> Void) {
             self.onLink = onLink
+        }
+
+        /// Loads `new`, or puts its text into the page when that page is open already.
+        func show(_ new: PageContent, in webView: WKWebView) {
+            let old = content
+            guard old?.body != new.body else { return }
+            content = new
+            guard loading == nil, let old, new.isSamePage(as: old) else { return load(new, in: webView) }
+            Task {
+                // Another text or page may have been asked for since.
+                guard content == new, loading == nil else { return }
+                do {
+                    try await PagePlace.replaceBody(of: webView, with: new.body)
+                } catch {
+                    // Only while it is still the page to show: another may have been asked for meanwhile.
+                    if content == new, loading == nil { load(new, in: webView) }
+                }
+            }
+        }
+
+        private func load(_ content: PageContent, in webView: WKWebView) {
+            loading = webView.loadHTMLString(PageTemplate.document(body: content.body, anchor: content.anchor),
+                                             baseURL: URL(string: "fieldguide:///"))
+        }
+
+        func webView(_: WKWebView, didFinish navigation: WKNavigation!) {
+            if navigation === loading { loading = nil }
         }
 
         func webView(_: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
@@ -100,6 +129,18 @@ extension EntryWebView: NSViewRepresentable {
     func updateNSView(_ webView: WKWebView, context: Context) { update(webView, context: context) }
 }
 #endif
+
+/// What a web view shows: a page's text, and the heading it opens at.
+struct PageContent: Equatable {
+    let id: String?
+    let body: String
+    var anchor = ""
+
+    /// Whether this is new text for the page `other` shows, rather than another page.
+    func isSamePage(as other: PageContent) -> Bool {
+        id != nil && id == other.id && anchor == other.anchor
+    }
+}
 
 /// Wraps a page body in a document that loads the stylesheet.
 enum PageTemplate {
