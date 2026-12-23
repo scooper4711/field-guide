@@ -64,12 +64,15 @@ struct LoreSyncTests {
         let events = Mutex<[String]>([])
         await store.reportBooksRead { title in
             events.withLock { $0.append("read \(title)") }
+            let hasStarted = DispatchSemaphore(value: 0)
             Task {
+                hasStarted.signal()
                 if await sync.record(for: LoreRecordCoder.recordID(of: title)) != nil {
                     events.withLock { $0.append("ready \(title)") }
                 }
             }
             // The store is busy here: the task above is waiting for it when this book is done.
+            hasStarted.wait()
             Thread.sleep(forTimeInterval: 0.2)
         }
         #expect(try await store.addFiles(files, subjects: LoreSubjects()) == titles)
