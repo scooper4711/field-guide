@@ -22,6 +22,19 @@ struct LineFontsTests {
         #expect(lines.map(\.size) == [9, 9, 9])
     }
 
+    @Test("A bold label is told from the text after it on a page that is stored turned",
+          arguments: UninstalledFontPDF.Turn.allCases)
+    func turned(_ turn: UninstalledFontPDF.Turn) throws {
+        let document = try #require(UninstalledFontPDF(pages: [[
+            Fixture.stat("Edicts", "be kind to others", at: 80, 500)
+        ]], turn: turn).document())
+        let page = try #require(document.page(at: 0))
+        let line = try #require(page.selection(for: page.bounds(for: .mediaBox))?.selectionsByLine().first)
+        let fonts = LineFonts(page)
+        let runs = fonts.runs(of: try #require(line.attributedString), from: line)
+        #expect(runs.map(\.font) == ["Madeup-Bold", "Madeup-Regular"] && fonts.unmatched == 0)
+    }
+
     @Test("Text that can't be matched with the page keeps PDFKit's font, and is counted")
     func unmatched() throws {
         let document = try #require(UninstalledFontPDF(pages: [[
