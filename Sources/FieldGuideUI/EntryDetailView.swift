@@ -165,11 +165,12 @@ struct PageView: View {
     private func content(of page: EntryPage) -> some View {
         if let (key, creature) = creature(on: page) {
             let lore = creatureView == .lore ? creatureLore(of: page) : nil
-            webView((lore ?? statBlock(of: page, creature: creature)) + CreaturePageBar.pageEnd, system: page.system)
+            webView((lore ?? statBlock(of: page, creature: creature)) + CreaturePageBar.pageEnd, of: page,
+                    tab: lore == nil ? .overview : .lore)
                 .creaturePage(creature, key: key)
                 .paintedPage(page, level: level(of: page))
         } else {
-            webView(pageTabs(of: page).html(for: entryTab), system: page.system)
+            webView(pageTabs(of: page).html(for: entryTab), of: page, tab: entryTab)
                 .paintedPage(page, level: level(of: page))
         }
     }
@@ -195,8 +196,10 @@ struct PageView: View {
                  detailsLore: sourcebooks.detailsHTML(of: page.id))
     }
 
-    private func webView(_ html: String, system: GameSystem) -> some View {
-        EntryWebView(html: html, data: store.data, pdfArt: pdfArt, anchor: anchor, style: skin.pageStyle,
+    private func webView(_ html: String, of page: EntryPage, tab: EntryTab) -> some View {
+        let system = page.system
+        return EntryWebView(html: html, data: store.data, pdfArt: pdfArt, anchor: anchor,
+                            pageID: "\(page.id) \(tab)", style: skin.pageStyle,
                      onPeek: { url, rect in
             guard case let .page(next) = Self.destination(for: url, system: system) else { return }
             peek = Peek(link: next, rect: rect, pageHeight: pageHeight)
