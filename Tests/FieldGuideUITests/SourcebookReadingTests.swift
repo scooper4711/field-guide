@@ -73,12 +73,18 @@ struct SourcebookReadingTests {
         func asking() -> [String] { model.rows.filter(\.needsItsPDF).map(\.book.title) }
         await model.refresh(subjects: Sample.subjects)
         #expect(model.books.count == titles.count && asking().isEmpty)
-        await model.launch(subjects: Sample.subjects, containerIdentifier: "")
-        #expect(asking() == [titles[0]])
+        // Books that were just read again never ask, not even while the model waits for the store.
+        let end = Flag()
+        Task { await model.launch(subjects: Sample.subjects, containerIdentifier: ""); end.isSet = true }
+        var asked = Set<[String]>()
+        while !end.isSet { asked.insert(asking()); await Task.yield() }
+        #expect(asked.isSubset(of: [[], [titles[0]]]) && asking() == [titles[0]])
         try elsewhere.write(to: moved)
         await model.addFiles([moved], subjects: Sample.subjects)
         #expect(asking().isEmpty)
     }
+
+    private final class Flag { var isSet = false }
 
     /// Changes the stored books as if the reader before this one had read them.
     private func makeOutdated(_ file: URL) throws {

@@ -222,8 +222,7 @@ private struct SourcebookRowView: View {
                     Text("Processed on another device").font(.caption).foregroundStyle(.secondary)
                 }
                 if row.needsItsPDF {
-                    Label("Couldn't reach its PDF to read it again. Use Add PDFs… for better lore.",
-                          systemImage: "exclamationmark.triangle")
+                    Text("Couldn't reach its PDF to read it again. Use Add PDFs… for better lore.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }

@@ -106,9 +106,11 @@ public final class SourcebookModel {
         let isReadingAgain = books.values.contains { $0.location != nil && $0.readerVersion < BookReader.version }
         await reading(isReadingAgain ? "Reading your sourcebooks again…" : "Looking for new sourcebooks…") {
             let result = await Self.attempt { try await store.addNewFiles(subjects: subjects) }
-            hasLookedForBooks = true
             report(result, quietWhenNone: true)
-            if showingAlways || (try? result.get().isEmpty) == false { await show(subjects) }
+            // Also after a failure: books may have been read before it.
+            if showingAlways || (try? result.get().isEmpty) != true { await show(subjects) }
+            // Last, since until the books are shown, those just read again look as if an older reader read them.
+            hasLookedForBooks = true
         }
     }
 
