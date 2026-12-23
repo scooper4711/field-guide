@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Field Guide no longer spends a long time after each launch finding out which book each creature is from, which kept
   the buttons in Sourcebooks disabled
+- Seven deities and faiths in Starfinder Player Core and GM Core, such as Pharasma and the Green Faith, have their edicts
+  and other lines apart from their description
 - Lore from your sourcebooks reads the same on every device. On an iPad or iPhone, and on a Mac without a book's fonts,
   deities' stat lines ran into their description, creatures' lore could hold parts of stat blocks, and labels such as
   Popular Edicts weren't set apart. Your books are read again once, where Field Guide still finds the PDF
