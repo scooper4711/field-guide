@@ -27,52 +27,6 @@ enum LinkDestination: Equatable {
     static let browserSchemes: Set<String> = ["http", "https", "mailto"]
 }
 
-/// An entry's pages beside its overview: an ancestry's or class's Details from the rules journals, or a deity's
-/// Lore from the user's sourcebooks.
-enum EntryTab: CaseIterable, Identifiable {
-    case overview
-    case details
-    case lore
-
-    var id: Self { self }
-
-    var title: String {
-        switch self {
-        case .overview: "Overview"
-        case .details: "Details"
-        case .lore: "Lore"
-        }
-    }
-}
-
-/// The tabs an entry's page has, and what each shows. A deity's Lore is its write-up from the user's sourcebooks,
-/// or, for a deity the Paizo Blog published, Foundry's, moved off the overview.
-struct PageTabs {
-    let page: EntryPage
-    /// The deity's lore from the user's sourcebooks, as HTML; nil when it has none.
-    let bookLore: String?
-    /// The ancestry's or class's lore from the user's book, as HTML, for its Details; nil for other entries.
-    var detailsLore: String?
-
-    var tabs: [EntryTab] {
-        if !page.details.isEmpty { return [.overview, .details] }
-        return lore == nil ? [] : [.overview, .lore]
-    }
-
-    func html(for tab: EntryTab) -> String {
-        switch tab {
-        case .details where !page.details.isEmpty: DetailsPage.inserting(detailsLore ?? "", into: page.details)
-        case .lore: lore ?? page.html
-        default: lore == nil ? page.html : PageDescription.removingSection(from: page.html)
-        }
-    }
-
-    private var lore: String? {
-        guard page.id.contains(".deities.") else { return nil }
-        return bookLore ?? (page.lore.isEmpty ? nil : page.lore)
-    }
-}
-
 /// Opens an entry as if chosen in the sidebar: its category, its row and its page. False when it can't, as for a
 /// trait, so the caller follows the link on its own stack instead.
 struct OpenEntryAction {
@@ -181,7 +135,8 @@ struct PageView: View {
     }
 
     /// A creature's [Stats | Lore], an ancestry's or class's [Overview | Details], or a deity's [Overview |
-    /// Lore]; nothing for pages with only one.
+    /// Lore]; nothing for pages with only one. Its size is fixed: beside a long title on an iPhone, the bar would
+    /// squeeze it to its first letters. The title gives way instead, since the page repeats it.
     @ToolbarContentBuilder
     private func tabs(of page: EntryPage) -> some ToolbarContent {
         if creature(on: page) != nil, creatureLore(of: page) != nil {
@@ -190,6 +145,7 @@ struct PageView: View {
                     ForEach(CreatureView.allCases) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
+                .fixedSize()
             }
         } else if !pageTabs(of: page).tabs.isEmpty {
             ToolbarItem {
@@ -197,6 +153,7 @@ struct PageView: View {
                     ForEach(pageTabs(of: page).tabs) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
+                .fixedSize()
             }
         }
     }
