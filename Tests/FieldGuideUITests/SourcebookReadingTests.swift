@@ -71,7 +71,8 @@ struct SourcebookReadingTests {
             return file
         }
         let store = try LoreStore(folder: folder.appendingPathComponent("Store"), list: list)
-        await store.reportBooksRead { _ in Thread.sleep(forTimeInterval: 0.03) }
+        // Each book waits for the main actor, so the model gets its turns between the books on a busy Mac too.
+        await store.reportBooksRead { _ in DispatchQueue.main.sync {} }
         let model = SourcebookModel(store: store, list: list)
         let many = Task { await model.addFiles(Array(files.dropFirst()), subjects: LoreSubjects()) }
         while model.progress == nil { await Task.yield() }
