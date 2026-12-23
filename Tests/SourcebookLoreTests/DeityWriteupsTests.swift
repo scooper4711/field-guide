@@ -65,6 +65,45 @@ import SourcebookLoreTestSupport
                       StatLine(label: "Major Curse", text: "Everyone is aware of your lies.")]))
     }
 
+    /// Starfinder Player Core sets a deity's prose above its stat lines, up to 17 lines of it.
+    @Test func readsStatLinesBelowALongIntroduction() throws {
+        let prose = ["The saints of old are honored by many soldiers", "who carry small carved figures into battle and",
+                     "leave them behind on the graves of the friends", "they have lost along the way. Some of them are",
+                     "older than the oldest known starship charts and", "nobody remembers their names.",
+                     "Every saint has a feast day of their own that", "ends with a song."]
+        let lines = prose.enumerated().map { index, text in
+            Fixture.text(text, at: index == 6 ? 89 : 80, 680 - CGFloat(index) * 12)
+        }
+        let document = try #require(PDFFixture(pages: [[
+            Fixture.text("SAINTS", at: 80, 700, font: Fixture.bold, size: 14)
+        ] + lines + [
+            Fixture.stat("Edicts", "never give up, honor the fallen and those who", at: 80, 580),
+            Fixture.text("came before them", at: 89, 568),
+            Fixture.stat("Anathema", "leave a friend behind", at: 80, 556)
+        ]]).document())
+        let saints = try #require(DeityWriteups(names: ["Saints"]).writeups(in: document)["Saints"])
+        #expect(saints.statLines == [
+            StatLine(label: "Edicts", text: "never give up, honor the fallen and those who came before them"),
+            StatLine(label: "Anathema", text: "leave a friend behind")
+        ])
+        #expect(saints.paragraphs == [prose[..<6].joined(separator: " "), prose[6...].joined(separator: " ")])
+    }
+
+    /// Starfinder GM Core names the next deity in bold in its first sentence.
+    @Test func leavesANeighborsStatLinesAlone() throws {
+        let prose = (0..<6).map { index in
+            Fixture.text("Line \(index) of what is told about the saints", at: 80, 680 - CGFloat(index) * 12)
+        }
+        let document = try #require(PDFFixture(pages: [[
+            Fixture.text("SAINTS", at: 80, 700, font: Fixture.bold, size: 14)
+        ] + prose + [
+            Fixture.stat("Apna", "was a cook, not a soldier.", at: 80, 600),
+            Fixture.stat("Edicts", "feed the hungry", at: 80, 588)
+        ]]).document())
+        let saints = try #require(DeityWriteups(names: ["Saints"]).writeups(in: document)["Saints"])
+        #expect(saints.statLines.isEmpty && saints.paragraphs.joined().contains("Apna was a cook"))
+    }
+
     @Test func takesTheIntercessionsOfAnEntryWithoutAHeadingForThem() throws {
         let document = try #require(PDFFixture(pages: [[
             Fixture.text("Nivi", at: 80, 700, size: 16),

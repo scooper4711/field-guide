@@ -30,11 +30,11 @@ struct WriteupReader {
         let body = Self.bodyFont(of: lines)
         let headerEnd = Self.headerEnd(of: lines, body: body)
         let header = Array(lines[..<headerEnd])
-        // A sentence set between the title and the stat lines, as Starfinder Player Core has, opens the prose.
-        let descriptor = TextRepair.join(Self.descriptor(in: header, body: body).map(\.text))
-        let prose = ParagraphReader(lines: Array(lines[headerEnd...]), bodySize: body.size).paragraphs()
-        return DeityLore(statLines: statLines(of: header),
-                         paragraphs: (descriptor.isEmpty ? [] : [descriptor]) + prose,
+        // Prose set between the title and the stat lines, as Starfinder Player Core has, comes first.
+        let descriptor = ParagraphReader(lines: Self.descriptor(in: header, body: body), bodySize: body.size)
+        let prose = ParagraphReader(lines: Array(lines[headerEnd...]), bodySize: body.size)
+        return DeityLore(statLines: statLines(of: header, body: body),
+                         paragraphs: descriptor.paragraphs() + prose.paragraphs(),
                          intercession: IntercessionReader(lines: lines, bodySize: body.size).read())
     }
 
@@ -42,12 +42,15 @@ struct WriteupReader {
     /// followed by more stat lines.
     static func headerEnd(of lines: [TextLine], body: (family: String, size: CGFloat)) -> Int {
         var open: TextLine?
+        var hasStatLines = false
         for (index, line) in lines.enumerated() {
             if statLine(line) != nil {
                 open = line
+                hasStatLines = true
             } else if let stat = open, continues(line, statLine: stat) {
                 continue
-            } else if isProse(line, body: body), !precedesStatLines(index, in: lines) {
+            } else if isProse(line, body: body),
+                      !precedesStatLines(index, in: lines, body: body, isBeforeAll: !hasStatLines) {
                 return index
             } else {
                 open = nil
@@ -70,13 +73,19 @@ struct WriteupReader {
         }
     }
 
-    /// True when a stat line follows within the next few lines, as after Starfinder Player Core's descriptor.
-    private static func precedesStatLines(_ index: Int, in lines: [TextLine]) -> Bool {
-        lines[(index + 1)...].prefix(4).contains { statLine($0) != nil }
+    /// True when a stat line follows within the next few lines. Before all the stat lines, also when only prose comes
+    /// before a known one: Starfinder Player Core sets up to 17 lines above them. Anything else in between, such as
+    /// another deity's name, starts something new, whose stat lines aren't this deity's.
+    private static func precedesStatLines(_ index: Int, in lines: [TextLine], body: (family: String, size: CGFloat),
+                                          isBeforeAll: Bool) -> Bool {
+        let rest = lines[(index + 1)...]
+        if rest.prefix(4).contains(where: { statLine($0) != nil }) { return true }
+        guard isBeforeAll, let next = rest.first(where: { !isProse($0, body: body) }) else { return false }
+        return statLine(next)?.0.isEmpty == false
     }
 
-    /// The header's title (its first line, when that isn't a stat line) and stat lines.
-    private func statLines(of header: [TextLine]) -> [StatLine] {
+    /// The header's title (its first line, when that is neither a stat line nor prose) and stat lines.
+    private func statLines(of header: [TextLine], body: (family: String, size: CGFloat)) -> [StatLine] {
         var result: [StatLine] = []
         var current: OpenStatLine?
         func close() {
@@ -93,7 +102,8 @@ struct WriteupReader {
                 current?.parts.append(line.text)
             } else {
                 close()
-                if index == 0, !line.startsBold || line.text == line.text.uppercased() {
+                let isCapitals = line.text == line.text.uppercased()
+                if index == 0, isCapitals || !line.startsBold && !Self.isProse(line, body: body) {
                     result.append(StatLine(label: "Title", text: Self.title(line)))
                 }
             }
