@@ -86,4 +86,20 @@ struct LoreMergeTests {
         #expect(try await store.addFiles([file], subjects: LoreStoreTests.subjects).isEmpty)
         #expect(await store.books[Self.title]?.deities["id.abadar"]?.paragraphs == ["From a newer app."])
     }
+
+    /// Released apps up to 2.1.0 read with version 4, which lost text on devices without a book's fonts (#230).
+    @Test("A released app's poorer reading of the same PDF doesn't replace this one, on either side")
+    func releasedApps() {
+        let released = Self.record(reader: 4, read: 9)
+        #expect(Self.record().isPreferred(over: released) && !released.isPreferred(over: Self.record()))
+    }
+
+    @Test("A record holds only what released apps can read")
+    func releasedAppsReadIt() throws {
+        let record = try JSONSerialization.jsonObject(with: JSONEncoder().encode(Self.record())) as? [String: Any]
+        let deity = (record?["deities"] as? [String: [String: Any]])?["id.abadar"]
+        #expect(Set(try #require(record).keys) == ["title", "sourceDigest", "sourceDate", "readerVersion", "importedAt",
+                                                   "deities", "creatures", "details"])
+        #expect(Set(try #require(deity).keys) == ["statLines", "paragraphs"])
+    }
 }

@@ -30,8 +30,7 @@ public struct FieldGuideApp: App {
                     pdfArt.startFollowingSharedLibrary()
                     pdfArt.startCloudSync()
                     await pdfArt.refresh(addingNew: true)
-                    await sourcebooks.refresh(addingNew: true, subjects: store.loreSubjects())
-                    await sourcebooks.startSync()
+                    await sourcebooks.launch(subjects: store.loreSubjects())
                 }
                 .onChange(of: pdfArt.customCreatures) { _, custom in store.addedEntries = custom }
                 .onOpenURL(perform: open)

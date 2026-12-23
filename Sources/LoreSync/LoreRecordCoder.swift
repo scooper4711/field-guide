@@ -42,6 +42,19 @@ struct LoreRecordCoder: Sendable {
         return lore.shared
     }
 
+    /// Which reading of a book this is: of which PDF, by which reader.
+    static func reading(of lore: BookLore) -> String {
+        reading(digest: lore.sourceDigest, version: Int64(lore.readerVersion))
+    }
+
+    static func reading(in record: CKRecord) -> String {
+        reading(digest: record["sourceDigest"] as? String ?? "", version: record["readerVersion"] as? Int64 ?? 0)
+    }
+
+    private static func reading(digest: String, version: Int64) -> String {
+        "\(version) \(digest)"
+    }
+
     /// The title a record names.
     static func title(of record: CKRecord) -> String? {
         record["title"] as? String

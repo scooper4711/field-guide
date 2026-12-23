@@ -203,9 +203,14 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
   fonts in `Generated` are registered at launch for the cards.
 - `SourcebooksView` ("Sourcebooks"), from the sidebar's toolbar, is Turnkeeper's creature art settings adapted (a
   second copy; a third would move to Tabletop Kit), with the sourcebooks lore comes from above the PDFs of art.
-- Sourcebook lore (`SourcebookLore`): `PageText` reads a page's lines with PDFKit (`selectionsByLine`, with fonts
-  and sizes from the attributed string) and words by text range, whose bounds are exact where
-  `characterBounds(at:)` can be a character off. `DeityWriteups` finds deities' headings (1.4 times the body size,
+- Sourcebook lore (`SourcebookLore`): `PageText` reads a page's lines with PDFKit (`selectionsByLine`, with sizes
+  from the attributed string) and words by text range, whose bounds are exact where `characterBounds(at:)` can be a
+  character off. The fonts' names come from the PDF's drawing commands (`LineFonts`, with the kit's `PageFonts`): PDFKit
+  names only fonts installed on the device, and gives a bold label and the text after it in another font as one run.
+  On a line with several fonts, each character is looked up by its box, and the runs are cut where the font changes.
+  PDFKit's range for a line takes in the line break, which its text leaves out. The readers compare font families, not
+  names, so italic belongs to the text around it; and a bold heading ends a creature's prose only in the stat blocks'
+  family, since an adventure sets headings in its prose in another ("Campaign Role"). `DeityWriteups` finds deities' headings (1.4 times the body size,
   or 1.15 times in capitals, as Starfinder Player Core sets them), reads each page in column order and hands the
   section to `WriteupReader` (header: title, descriptor, stat lines; prose: `ParagraphReader`, up to the first
   subheading, a paragraph ending on a short line or starting indented) and `IntercessionReader` (boons and

@@ -40,7 +40,7 @@ struct WriteupReader {
 
     /// Where the prose starts: the first line in the body font that doesn't continue a stat line and isn't
     /// followed by more stat lines.
-    static func headerEnd(of lines: [TextLine], body: (name: String, size: CGFloat)) -> Int {
+    static func headerEnd(of lines: [TextLine], body: (family: String, size: CGFloat)) -> Int {
         var open: TextLine?
         for (index, line) in lines.enumerated() {
             if statLine(line) != nil {
@@ -57,7 +57,7 @@ struct WriteupReader {
     }
 
     /// The header's lines of prose that don't continue a stat line.
-    static func descriptor(in header: [TextLine], body: (name: String, size: CGFloat)) -> [TextLine] {
+    static func descriptor(in header: [TextLine], body: (family: String, size: CGFloat)) -> [TextLine] {
         var open: TextLine?
         return header.filter { line in
             if statLine(line) != nil {
@@ -108,23 +108,24 @@ struct WriteupReader {
         return text == text.uppercased() ? TextRepair.titleCase(text) : TextRepair.heading(text)
     }
 
-    /// The font and size most of the section's letters are set in.
-    static func bodyFont(of lines: [TextLine]) -> (name: String, size: CGFloat) {
+    /// The font family and size most of the section's letters are set in, bold ones not counted: roman and italic
+    /// letters are one text.
+    static func bodyFont(of lines: [TextLine]) -> (family: String, size: CGFloat) {
         struct Face: Hashable {
-            let name: String
+            let family: String
             let size: CGFloat
         }
-        let counts = lines.flatMap(\.runs).reduce(into: [Face: Int]()) { counts, run in
-            counts[Face(name: run.font, size: run.size), default: 0] += run.text.count
+        let counts = lines.flatMap(\.runs).filter { !$0.isBold }.reduce(into: [Face: Int]()) { counts, run in
+            counts[Face(family: run.family, size: run.size), default: 0] += run.text.count
         }
         let body = counts.max { $0.value < $1.value }?.key
-        return (body?.name ?? "", body?.size ?? 9)
+        return (body?.family ?? "", body?.size ?? 9)
     }
 
     /// True for a line of prose: in the body font and size, not starting with a label, and not the "Devotee
     /// Benefits" heading set in the body font's small caps.
-    static func isProse(_ line: TextLine, body: (name: String, size: CGFloat)) -> Bool {
-        line.font == body.name && !line.startsBold && line.size <= body.size * 1.05 && !isBenefitsHeading(line)
+    static func isProse(_ line: TextLine, body: (family: String, size: CGFloat)) -> Bool {
+        line.family == body.family && !line.startsBold && line.size <= body.size * 1.05 && !isBenefitsHeading(line)
     }
 
     /// The label and value of a stat line ("Edicts bring civilization…"), or nil for another line. A bold label
@@ -137,11 +138,12 @@ struct WriteupReader {
         return (labels[label] ?? "", value.trimmingCharacters(in: .whitespaces))
     }
 
-    /// True for a stat line's wrapped continuation: no label, indented from the stat line, in its value's font.
+    /// True for a stat line's wrapped continuation: no label, indented from the stat line, in its value's font
+    /// or that font's italic, which spells are set in.
     static func continues(_ line: TextLine, statLine: TextLine) -> Bool {
-        let valueFont = statLine.runs.last { !$0.isBold && !$0.text.trimmingCharacters(in: .whitespaces).isEmpty }?.font
+        let value = statLine.runs.last { !$0.isBold && !$0.text.trimmingCharacters(in: .whitespaces).isEmpty }
         return !line.startsBold && line.bounds.minX > statLine.bounds.minX + 3
-            && abs(line.size - statLine.size) < 1 && (valueFont == nil || line.font == valueFont)
+            && abs(line.size - statLine.size) < 1 && (value == nil || line.family == value?.family)
     }
 
     /// The heading set between a write-up's setting lines and its rules lines.

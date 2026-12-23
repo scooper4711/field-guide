@@ -26,6 +26,7 @@ for the PDFs still shows it (issue #26).
   newer reader, then the later read. Reading an older PDF again later doesn't replace a newer edition's lore.
 - R3.3 An app whose reader is older than a record's doesn't read the book again over it.
 - R3.4 Deleting a PDF on a device keeps its lore there and everywhere else.
+- R3.5 After an update that reads books better, each book is read again once, where its PDF is still found.
 
 ## R4 Showing it
 - R4.1 Lore that arrives from another device appears without restarting the app.
