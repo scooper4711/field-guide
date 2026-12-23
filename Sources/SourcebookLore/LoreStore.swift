@@ -111,11 +111,13 @@ public actor LoreStore {
     }
 
     /// Reads the sourcebooks among `files`, which the user chose; returns the titles read. Like every reading of
-    /// books, it goes to the store once a book, so syncing and the pages get their turn in between.
+    /// books, it goes to the store once a book and then gives its thread back (`Task.yield`), so syncing and the pages
+    /// get their turn in between, also when every other thread is busy.
     public nonisolated func addFiles(_ files: [URL], subjects: LoreSubjects) async throws -> [String] {
         var read: [String] = []
         for file in files {
             if let title = await readChosen(file, subjects: subjects) { read.append(title) }
+            await Task.yield()
         }
         try await save()
         return read
@@ -176,6 +178,7 @@ public actor LoreStore {
         var titles: [String] = []
         for file in files {
             if let title = await read(file, subjects: subjects) { titles.append(title) }
+            await Task.yield()
         }
         return titles
     }
