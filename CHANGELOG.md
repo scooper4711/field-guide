@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On every device, a deity's spells that go on to a second line are no longer cut off or mixed into its description
 - Reading a sourcebook is guarded against a crash in macOS's and iOS's PDF reader, seen once in another app: a line
   that can't be read is left out, and Field Guide goes on
+- Organized Play entries show their own icons, such as a feather for the Venture-Officer Handbook, instead of nearly
+  all showing the same scroll
 - On iPad, the filters open in a sheet in the middle of the screen, closed with Done, instead of a popover that
   covered their own button and the search field
 - On iPhone and iPad, a link's popover opens toward the larger part of the page, with Open beside the link, so
