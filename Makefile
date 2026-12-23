@@ -59,9 +59,16 @@ ipad-install:
 ipad-simulator:
 	scripts/run-ipad-simulator.sh
 
-# Runs the iPad UI tests in a simulator, against Generated/. ONLY="GlobalSearchUITests ..." runs just those.
+# Runs the iPad UI tests in a simulator, against Generated/, with tabletop-kit's script. ONLY="GlobalSearchUITests ..."
+# runs just those; the script's header lists the other settings. Screenshots and screen recordings are kept in the result
+# bundle, ios/build/UITests.xcresult. The packages are resolved first, so that after a kit update the script isn't the old
+# version's. The app is built as run-ipad-simulator.sh builds it: unsigned, so without the iCloud entitlement or sync.
+UITESTS = .build/checkouts/tabletop-kit/scripts/run-ipad-uitests.sh
+
 ipad-uitests:
-	scripts/run-ipad-uitests.sh
+	@test -d Generated || { echo "Running the UI tests failed: Generated/ is missing (make import)." >&2; exit 1; }
+	swift package resolve
+	$(UITESTS) ios/FieldGuide.xcodeproj FieldGuide-iPad FieldGuideUITests CODE_SIGNING_ALLOWED=NO
 
 # Redraws the app icon from scripts/make-icon.swift.
 icon:
@@ -72,6 +79,7 @@ icon:
 .PHONY: ipad-archive testflight
 ipad-archive:
 	scripts/check-generated.sh "Archiving"
+	swift package resolve
 	.build/checkouts/tabletop-kit/scripts/archive-ios.sh ios/FieldGuide.xcodeproj FieldGuide-iPad build/ipad
 
 # Uploads the newest build (the .ipa from ipad-archive or the .pkg from appstore) to TestFlight, with this release's
@@ -82,6 +90,7 @@ TESTFLIGHT_BUILD ?= $(shell ls -t build/ipad/export/*.ipa build/appstore/*.pkg 2
 testflight:
 	@test -f "$(TESTFLIGHT_NOTES)" || { echo "testflight failed: $(TESTFLIGHT_NOTES) not found; set TABLESIDE_STORE"; exit 1; }
 	@test -n "$(TESTFLIGHT_BUILD)" || { echo "testflight failed: no build; run make ipad-archive or make appstore"; exit 1; }
+	swift package resolve
 	.build/checkouts/tabletop-kit/scripts/testflight.sh io.github.scooper4711.FieldGuide "$(TESTFLIGHT_BUILD)" "$(TESTFLIGHT_NOTES)"
 
 clean:
