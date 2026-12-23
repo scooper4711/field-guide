@@ -24,6 +24,12 @@ public enum SourcebookFilter: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
+    /// What the list says when the filter leaves no sourcebooks, or the search for `name` none of those it keeps.
+    public func emptyMessage(searching name: String) -> String {
+        if name.isEmpty { return emptyMessage }
+        return self == .all ? "No sourcebooks match “\(name)”." : "No sourcebooks match “\(name)” in \(title)."
+    }
+
     /// The filters to offer: Not Downloaded only once Scrollkeeper's list of owned titles has arrived, since
     /// without it no book can be known to be owned.
     /// - Parameter owned: whether each owned title, by SKU, is downloaded (`ScrollkeeperLink.owned`).

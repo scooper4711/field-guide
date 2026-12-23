@@ -169,6 +169,8 @@ device as art is. Lore the Paizo Blog published stays in the import.
   a book is offered. A picker filters the list to All, Processed, Not Processed or Not Downloaded (All at first,
   then the last choice), and says so when the filter leaves no book. Not Downloaded lists the unprocessed books the
   user owns in Scrollkeeper but hasn't downloaded there; it's offered once Scrollkeeper's list of titles is in. The screen calls reading a book for lore "processing" it.
+  A search field narrows the list to the books with every word typed in their name, or in another name they go by, in
+  any order, within the picker's choice; while searching, only the sourcebooks show.
   While it reads, it names the book and says how many are left, and PDFs can be added: one added then is read after
   the current book.
 - R9.6 Each book's lore is kept with its PDF's digest and date, the reader's version and when it was read, so a

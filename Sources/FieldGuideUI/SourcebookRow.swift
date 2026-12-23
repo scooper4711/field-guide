@@ -1,3 +1,4 @@
+import FieldGuideKit
 import SourcebookLore
 
 /// A sourcebook on the Sourcebooks screen: what it supplies, and whether Field Guide has read it.
@@ -40,6 +41,12 @@ public struct SourcebookRow: Identifiable, Equatable {
     public var needsItsPDF: Bool {
         guard let read, read.location != nil else { return false }
         return wasLookedFor && read.readerVersion < BookReader.version
+    }
+
+    /// Whether the book is one the user searches for by `name`: its title has every word of it, or one of the other
+    /// names it goes by does.
+    public func isFound(by name: String) -> Bool {
+        ([book.title] + book.aliases).contains { EntryQuery.isName($0, foundBy: name) }
     }
 
     /// What the book supplies, such as "Deity lore: 3 deities · Creature lore: 497 creatures".

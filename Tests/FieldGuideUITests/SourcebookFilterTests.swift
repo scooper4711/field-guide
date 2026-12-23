@@ -63,6 +63,22 @@ struct SourcebookFilterTests {
         #expect(filter.id == filter)
     }
 
+    @Test("A search finds a book by any words of its name or of another name it goes by", arguments: [
+        ("", true), ("monster core", true), ("CORE Pathf", true), ("bestiáry", true), ("core bestiary", false),
+        ("monster core 2", false)
+    ])
+    func search(text: String, isFound: Bool) {
+        let book = Sourcebook(title: "Pathfinder Monster Core", aliases: ["The New Bestiary"], supplies: [])
+        #expect(SourcebookRow(book: book, counts: .init(), read: nil).isFound(by: text) == isFound)
+    }
+
+    @Test("A search that finds nothing names what was typed, and the filter that narrows it")
+    func emptySearch() {
+        #expect(SourcebookFilter.all.emptyMessage(searching: "x") == "No sourcebooks match “x”.")
+        #expect(SourcebookFilter.processed.emptyMessage(searching: "x") == "No sourcebooks match “x” in Processed.")
+        #expect(SourcebookFilter.processed.emptyMessage(searching: "") == "No processed sourcebooks yet.")
+    }
+
     @Test("With no processed sourcebooks, Processed leaves nothing and says so")
     func emptyProcessed() {
         #expect(SourcebookFilter.processed.rows([Self.unprocessed], owned: [:]).isEmpty)
