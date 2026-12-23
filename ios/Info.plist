@@ -13,6 +13,11 @@
     <string>$(TABLESIDE_SYNC_CONTAINER)</string>
     <key>TablesideSyncEnvironment</key>
     <string>$(TABLESIDE_SYNC_ENVIRONMENT)</string>
+    <!-- Lets the app see whether Scrollkeeper is there to download a sourcebook. -->
+    <key>LSApplicationQueriesSchemes</key>
+    <array>
+        <string>scrollkeeper</string>
+    </array>
     <!-- CKSyncEngine's silent pushes, so lore from another device arrives while the app is in the background. -->
     <key>UIBackgroundModes</key>
     <array>

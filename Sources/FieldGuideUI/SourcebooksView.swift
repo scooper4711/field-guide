@@ -151,7 +151,7 @@ struct SourcebooksView: View {
                 Text(shown.emptyMessage(searching: searchedName)).foregroundStyle(.secondary)
             }
             ForEach(rows) { row in
-                SourcebookRowView(row: row)
+                SourcebookRowView(row: row, process: importFromScrollkeeper)
             }
         } header: {
             HStack {

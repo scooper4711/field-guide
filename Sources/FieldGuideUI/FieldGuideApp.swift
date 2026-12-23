@@ -42,7 +42,10 @@ public struct FieldGuideApp: App {
             if phase == .background {
                 BackgroundTime.system.finish("Close the shared library") { await pdfArt.closeSharedLibrary() }
             }
-            if phase == .active { pdfArt.resumeSharedLibrary() }
+            if phase == .active {
+                pdfArt.resumeSharedLibrary()
+                readArrivals()
+            }
         }
         .handlesExternalEvents(matching: ["*"])
         .commands {
@@ -56,6 +59,22 @@ public struct FieldGuideApp: App {
 }
 
 extension FieldGuideApp {
+    /// Reads the books the user went to Scrollkeeper to download, once they are back with the books there.
+    private func readArrivals() {
+        guard scrollkeeper.takeArrivals() else { return }
+        let subjects = store.loreSubjects()
+        let folder = ScrollkeeperDownloads.standard.folder
+        // Side by side, as in `open`. The downloads are in the shared folder, or in one the user chose to watch.
+        Task {
+            if let folder { await pdfArt.importFolder(folder) }
+            await pdfArt.refresh(addingNew: true)
+        }
+        Task {
+            if let folder { await sourcebooks.importFolder(folder, subjects: subjects) }
+            await sourcebooks.refresh(addingNew: true, subjects: subjects)
+        }
+    }
+
     /// Takes what Scrollkeeper hands over: its list of the user's titles, the PDFs of a title the user asked for,
     /// which are read for art and lore, and links saying how a request is going.
     private func open(_ url: URL) {

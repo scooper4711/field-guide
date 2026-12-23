@@ -5,6 +5,8 @@ import SwiftUI
 /// Scrollkeeper when the user owns it there, or from Paizo when it's free; there is no link to buy one.
 struct SourcebookRowView: View {
     let row: SourcebookRow
+    /// Reads what Scrollkeeper has downloaded.
+    let process: () -> Void
     @Environment(ScrollkeeperLink.self) private var scrollkeeper
 
     var body: some View {
@@ -22,26 +24,28 @@ struct SourcebookRowView: View {
                 }
             }
             Spacer()
-            if row.isRead {
-                Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
-                    .accessibilityLabel("Processed")
-            } else if let sku = row.book.sku, scrollkeeper.owns(sku: sku) {
-                if scrollkeeper.downloadsOnRequest {
-                    Button("Download") { scrollkeeper.open(sku: sku) }.formRowButtonStyle()
-                } else {
-                    Text(scrollkeeper.owned[sku] == true ? "Use Import from Scrollkeeper… to process it"
-                                                         : "Download it in Scrollkeeper")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-            } else if let url = row.book.downloadURL {
-                Link("Get", destination: url).formRowButtonStyle()
-            } else if scrollkeeper.lacks(sku: row.book.sku) {
-                Text("Not in your library").font(.caption).foregroundStyle(.secondary)
-            } else {
-                // Without Scrollkeeper's list, or a SKU to look the book up by, whether the user owns it is unknown.
-                Text("Use Add PDFs… to process it").font(.caption).foregroundStyle(.secondary)
-            }
+            nextStep
         }
+    }
+
+    @ViewBuilder private var nextStep: some View {
+        switch scrollkeeper.step(for: row) {
+        case .processed:
+            Image(systemName: "checkmark.circle.fill").foregroundStyle(.green).accessibilityLabel("Processed")
+        case .download(let sku):
+            Button("Download") { scrollkeeper.download(sku: sku) }.formRowButtonStyle()
+        case .process:
+            Button("Process", action: process).formRowButtonStyle()
+        case .get(let url):
+            Link("Get", destination: url).formRowButtonStyle()
+        case .downloadInScrollkeeper: note("Download it in Scrollkeeper")
+        case .notOwned: note("Not in your library")
+        case .addPDFs: note("Use Add PDFs… to process it")
+        }
+    }
+
+    private func note(_ text: String) -> some View {
+        Text(text).font(.caption).foregroundStyle(.secondary)
     }
 }
 

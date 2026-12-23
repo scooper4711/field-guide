@@ -256,8 +256,13 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
   broken, hyphenated and run-together words, split paragraphs and stray characters.
 - `ScrollkeeperLink` follows Scrollkeeper's app-handoff contract (`scrollkeeper://index` and `open`, the
   `scrollkeeperindex` list, `fieldguide://handoff` status links), as Pluck's bridge does; the Mac's Info.plist
-  declares the types and scheme. Scrollkeeper for the iPad doesn't answer handoffs, so there it's never installed
-  and `downloadsOnRequest` is false. `readSharedLibrary(in:)` reads `library.json` in
+  declares the types and scheme. Scrollkeeper for the iPad answers nothing: `download(sku:)` opens
+  `scrollkeeper://download` in front (the kit's `PadLauncher`), and `takeArrivals(in:)` looks for the title in the
+  shared list when the app is active again; `FieldGuideApp` then imports Scrollkeeper's folder. An awaited title is
+  forgotten when the app ends, since the next launch reads new files in
+  the watched folders, and a book anywhere else shows Process. The launcher isn't
+  given Scrollkeeper's folder, which can outlive the app, so only a link that opens counts as installed.
+  `step(for:)` gives each row's button or note (`SourcebookStep`). `readSharedLibrary(in:)` reads `library.json` in
   `ToolkitGroup.scrollkeeperFolder()` (tabletop-kit's `ScrollkeeperLibrary`): every title listed is owned, and
   downloaded when an up-to-date copy is on disk. Sourcebooks reads it when it opens, before asking for the index.
 - `CatalogStore` (`@Observable`) holds the system, category, query and results, and keeps the system and
