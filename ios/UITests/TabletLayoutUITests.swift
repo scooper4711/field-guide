@@ -28,8 +28,9 @@ final class TabletLayoutUITests: XCTestCase {
         app.terminate()
         XCUIDevice.shared.orientation = .portrait
         app.launch()
-        // On the iPad the categories are rows of text in the sidebar.
-        let bestiary = app.staticTexts["Bestiary"]
+        // On the iPad the categories are rows of text in the sidebar. When the last test left the Bestiary chosen, the
+        // list behind the sidebar has that title too (#254).
+        let bestiary = app.collectionViews["Sidebar"].staticTexts["Bestiary"]
         XCTAssertTrue(bestiary.waitForExistence(timeout: 15), app.debugDescription)
         XCTAssertTrue(bestiary.isHittable, "The categories are there but covered or off screen.")
     }

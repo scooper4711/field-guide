@@ -8,7 +8,7 @@ final class SourcebooksUITests: XCTestCase {
 
     func testSearchFindsABookByWordsOfItsName() {
         let app = XCUIApplication()
-        app.launchArguments += ["-system", "pf2e", "-category", "bestiary", "-sourcebookFilter", "all"]
+        app.launchArguments += ["-system", "pf2e", "-category", "spells", "-sourcebookFilter", "all"]
         app.launch()
         let sourcebooks = app.buttons["Sourcebooks"].firstMatch
         XCTAssertTrue(sourcebooks.waitForExistence(timeout: 30), app.debugDescription)
