@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Lore from your sourcebooks reads the same on every device. On an iPad or iPhone, and on a Mac without a book's fonts,
   deities' stat lines ran into their description, creatures' lore could hold parts of stat blocks, and labels such as
   Popular Edicts weren't set apart. Your books are read again once, where Field Guide still finds the PDF
+- A sourcebook that can't be read again because its PDF was moved or deleted says so in Sourcebooks, so you can add the
+  PDF again
 - On every device, a deity's spells that go on to a second line are no longer cut off or mixed into its description
 - Reading a sourcebook is guarded against a crash in macOS's and iOS's PDF reader, seen once in another app: a line
   that can't be read is left out, and Field Guide goes on

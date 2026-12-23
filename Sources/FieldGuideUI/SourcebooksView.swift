@@ -221,6 +221,11 @@ private struct SourcebookRowView: View {
                 if row.isReadElsewhere {
                     Text("Processed on another device").font(.caption).foregroundStyle(.secondary)
                 }
+                if row.needsItsPDF {
+                    Label("Couldn't reach its PDF to read it again. Use Add PDFs… for better lore.",
+                          systemImage: "exclamationmark.triangle")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
             }
             Spacer()
             if row.isRead {
