@@ -17,8 +17,10 @@ let package = Package(
     ],
     targets: [
         .target(name: "FieldGuideKit"),
-        .target(name: "SourcebookLore", dependencies: [.product(name: "ArtExtraction", package: "tabletop-kit")],
-                resources: [.process("Resources")]),
+        .target(name: "SourcebookLore", dependencies: [
+            .product(name: "ArtExtraction", package: "tabletop-kit"),
+            .product(name: "PDFKitSafety", package: "tabletop-kit")
+        ], resources: [.process("Resources")]),
         .executableTarget(name: "FieldGuideLoreSurvey",
                           dependencies: ["SourcebookLore", "SourcebookLoreTestSupport", "FieldGuideKit"]),
         .target(name: "CompendiumImport", dependencies: [
