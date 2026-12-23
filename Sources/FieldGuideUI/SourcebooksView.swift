@@ -65,8 +65,13 @@ struct SourcebooksView: View {
 
     private var importButtons: some View {
         HStack {
-            Button("Import from Scrollkeeper…", systemImage: "books.vertical", action: importFromScrollkeeper)
-            Button("Add PDFs…", systemImage: "doc.badge.plus") { choose(.pdfs) }
+            // Also while sourcebooks are read, which can take minutes a book: a PDF added then is read after the
+            // current one.
+            Group {
+                Button("Import from Scrollkeeper…", systemImage: "books.vertical", action: importFromScrollkeeper)
+                Button("Add PDFs…", systemImage: "doc.badge.plus") { choose(.pdfs) }
+            }
+            .disabled(model.progress != nil)
             Spacer()
             Button("Check Again", systemImage: "arrow.clockwise") {
                 Task {
@@ -74,9 +79,9 @@ struct SourcebooksView: View {
                     await sourcebooks.refresh(addingNew: true, subjects: store.loreSubjects())
                 }
             }
+            .disabled(model.progress != nil || sourcebooks.progress != nil)
         }
         .formRowButtonStyle()
-        .disabled(model.progress != nil || sourcebooks.progress != nil)
     }
 
     /// Scrollkeeper's downloads are used straight away when they're there (the shared App Group folder first);

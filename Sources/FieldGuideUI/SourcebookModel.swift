@@ -31,6 +31,8 @@ public final class SourcebookModel {
     @ObservationIgnored private var showings = 0
     /// How many readings of books are running.
     @ObservationIgnored private var readings = 0
+    /// Whether the store tells which book it reads.
+    @ObservationIgnored private var isFollowingStore = false
     // Observed, so a page that is open when its lore arrives or is read again shows it.
     private var lore: [String: DeityLore] = [:]
     private var creatureLore: [String: CreatureLore] = [:]
@@ -133,14 +135,36 @@ public final class SourcebookModel {
         }
     }
 
-    /// Runs `body`, which reads books, with `message` as the progress. Scrollkeeper can hand over a PDF while others
-    /// are read, so the progress, which disables the buttons, ends with the last reading.
+    /// Runs `body`, which reads books, with `message` as the progress until the first book is read. The user can add a
+    /// PDF, and Scrollkeeper hand one over, while others are read, so the progress ends with the last reading.
     private func reading(_ message: String, _ body: () async -> Void) async {
         readings += 1
         progress = message
+        await followStore()
         await body()
         readings -= 1
         if readings == 0 { progress = nil }
+    }
+
+    /// Names each book in the progress when its reading starts.
+    private func followStore() async {
+        guard !isFollowingStore, let store else { return }
+        isFollowingStore = true
+        await store.reportReading { [weak self] reading in
+            Task { @MainActor in self?.show(reading) }
+        }
+    }
+
+    private func show(_ reading: LoreStore.Reading) {
+        // The last book may have been read before its turn on the main actor came.
+        guard readings > 0 else { return }
+        progress = Self.message(for: reading)
+    }
+
+    /// "Processing Pathfinder Monster Core, 3 more to go…".
+    static func message(for reading: LoreStore.Reading) -> String {
+        reading.waiting == 0 ? "Processing \(reading.title)…"
+            : "Processing \(reading.title), \(reading.waiting) more to go…"
     }
 
     /// Shows what the store holds. A later call wins over one that is still waiting for the store.
@@ -203,96 +227,6 @@ public final class SourcebookModel {
             return .success(try await body())
         } catch {
             return .failure(error)
-        }
-    }
-}
-
-/// A sourcebook on the Sourcebooks screen: what it supplies, and whether Field Guide has read it.
-public struct SourcebookRow: Identifiable, Equatable {
-    /// How many entries' lore a book supplies or may supply.
-    public struct Counts: Equatable, Sendable {
-        public var deities = 0
-        /// The creatures Foundry credits to the book.
-        public var creatures = 0
-        /// The ancestries and classes Foundry credits to the book.
-        public var details = 0
-
-        public init(deities: Int = 0, creatures: Int = 0, details: Int = 0) {
-            self.deities = deities
-            self.creatures = creatures
-            self.details = details
-        }
-
-        /// The creatures', ancestries' and classes' counts by the book Foundry credits them to.
-        static func of(_ subjects: LoreSubjects) -> [String: Counts] {
-            var counts: [String: Counts] = [:]
-            subjects.creatures.forEach { counts[$0.credited, default: .init()].creatures += 1 }
-            subjects.details.forEach { counts[$0.credited, default: .init()].details += 1 }
-            return counts
-        }
-    }
-
-    public let book: Sourcebook
-    public let counts: Counts
-    /// The book as read, or nil when Field Guide hasn't read it.
-    public let read: BookLore?
-    /// Whether the book's PDF has been looked for since the app started.
-    public var wasLookedFor = false
-
-    public var id: String { book.id }
-    public var isRead: Bool { read != nil }
-    /// Whether the book was read on another device: this one has its lore but not its PDF.
-    public var isReadElsewhere: Bool { read != nil && read?.location == nil }
-    /// Whether an older reader read the book here and it couldn't be read again: its PDF was moved or deleted.
-    public var needsItsPDF: Bool {
-        guard let read, read.location != nil else { return false }
-        return wasLookedFor && read.readerVersion < BookReader.version
-    }
-
-    /// What the book supplies, such as "Deity lore: 3 deities · Creature lore: 497 creatures".
-    public var supplies: String {
-        if SourcebookList.isSample(book.title) { return "Placeholder lore for trying Field Guide" }
-        let parts = [Wording(label: "Deity lore", one: "deity", many: "deities").text(counts.deities),
-                     Wording(label: "Creature lore", one: "creature", many: "creatures").text(counts.creatures),
-                     Wording(label: "Ancestry and class lore", one: "entry", many: "entries").text(counts.details)]
-        return parts.compactMap { $0 }.joined(separator: " · ")
-    }
-
-    /// How a count of what a book supplies reads.
-    private struct Wording {
-        let label: String
-        let one: String
-        let many: String
-
-        /// "Deity lore: 3 deities", or nil for none.
-        func text(_ count: Int) -> String? {
-            count > 0 ? "\(label): \(count) \(count == 1 ? one : many)" : nil
-        }
-    }
-}
-
-/// Whether lore syncs with the user's other devices, for the Sourcebooks screen.
-public enum LoreSyncStatus: Equatable, Sendable {
-    /// This build can't use iCloud, so nothing is said.
-    case unsupported
-    /// iCloud is off or signed out: lore stays on this device.
-    case off
-    case on
-
-    /// The Info.plist key naming the iCloud container, which builds with the iCloud entitlements write.
-    public static let containerKey = "LoreSyncContainer"
-
-    /// The container this build names, or empty.
-    public static var bundleContainer: String {
-        Bundle.main.object(forInfoDictionaryKey: containerKey) as? String ?? ""
-    }
-
-    /// The Sourcebooks screen's line about syncing, or nil for none.
-    public var text: String? {
-        switch self {
-        case .unsupported: nil
-        case .off: "iCloud is off: lore stays on this device."
-        case .on: "Lore syncs through your iCloud, so books read on your other devices show here too."
         }
     }
 }
