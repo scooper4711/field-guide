@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/scooper4711/tabletop-kit.git",
       "state" : {
-        "revision" : "a7ce3740bd69aa09305708bea197fe697e2955b8",
-        "version" : "1.42.0"
+        "revision" : "ecb208f111ee765279fb10d7b80bdeb1c2cd14f2",
+        "version" : "1.50.0"
       }
     }
   ],
