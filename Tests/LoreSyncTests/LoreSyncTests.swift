@@ -1,5 +1,6 @@
 import CloudKit
 import Foundation
+import PDFKit
 import SourcebookLore
 import Testing
 @testable import LoreSync
@@ -37,6 +38,21 @@ struct LoreSyncTests {
         #expect(queue.zones == 1 && Set(queue.records) == Set(["A", "B"].map(LoreRecordCoder.recordID(of:))))
         await sync.booksChanged(["C"])
         #expect(queue.records.last == LoreRecordCoder.recordID(of: "C"))
+    }
+
+    @Test("A book read here is uploaded as soon as it is saved")
+    func uploadsWhatIsRead() async throws {
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let (sync, store) = try await sync(holding: [])
+        let title = "Pathfinder Lost Omens Gods & Magic"
+        let file = folder.appendingPathComponent("\(title).pdf")
+        let document = PDFDocument()
+        document.insert(PDFPage(), at: 0)
+        #expect(document.write(to: file))
+        #expect(try await store.addFiles([file], subjects: LoreSubjects()) == [title])
+        for _ in 0..<200 where queue.records.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(queue.records == [LoreRecordCoder.recordID(of: title)])
+        withExtendedLifetime(sync) {}
     }
 
     @Test("A book's record is built from the store, and none for a book that isn't there")

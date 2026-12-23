@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 import Testing
 @testable import SourcebookLore
 
@@ -21,7 +22,7 @@ struct ReadingAgainTests {
         func store() throws -> LoreStore { try LoreStore(folder: storeFolder, list: Books.list) }
 
         /// Changes the book's stored record, as an older app or another device would have left it.
-        func change(_ key: String, to value: Any) throws {
+        func change(_ key: String, to value: Any?) throws {
             let url = storeFolder.appendingPathComponent("lore.json")
             var stored = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any] ?? [:]
             var books = stored["books"] as? [String: [String: Any]] ?? [:]
@@ -43,6 +44,36 @@ struct ReadingAgainTests {
         #expect(try await store.addNewFiles(subjects: Books.subjects).isEmpty)
     }
 
+    @Test("A book is saved before it is reported, so closing the app midway loses only the one being read")
+    func savedAtOnce() async throws {
+        let library = try await Library()
+        defer { try? FileManager.default.removeItem(at: library.folder) }
+        let store = try library.store()
+        let file = library.storeFolder.appendingPathComponent("lore.json")
+        let saved = Mutex<[String]>([])
+        await store.reportBooksRead { title in
+            let books = (try? JSONDecoder().decode(LoreStore.Stored.self, from: Data(contentsOf: file)))?.books
+            if books?[title]?.readerVersion == BookReader.version { saved.withLock { $0.append(title) } }
+        }
+        _ = try await store.addNewFiles(subjects: Books.subjects)
+        #expect(saved.withLock { $0 } == [Books.book.title])
+    }
+
+    @Test("A book that couldn't be saved is reported once it is")
+    func savedLater() async throws {
+        let library = try await Library()
+        defer { try? FileManager.default.removeItem(at: library.folder) }
+        let store = try library.store()
+        let reported = Mutex<[String]>([])
+        await store.reportBooksRead { title in reported.withLock { $0.append(title) } }
+        try FileManager.default.removeItem(at: library.storeFolder)
+        await #expect(throws: (any Error).self) { try await store.addNewFiles(subjects: Books.subjects) }
+        #expect(reported.withLock { $0 }.isEmpty)
+        try FileManager.default.createDirectory(at: library.storeFolder, withIntermediateDirectories: true)
+        #expect(try await store.addNewFiles(subjects: Books.subjects).isEmpty)
+        #expect(reported.withLock { $0 } == [Books.book.title])
+    }
+
     @Test("A book whose PDF is gone keeps its lore")
     func gone() async throws {
         let library = try await Library()
@@ -53,14 +84,17 @@ struct ReadingAgainTests {
         #expect(await store.lore(of: "id.abadar")?.paragraphs.isEmpty == false)
     }
 
-    @Test("An older edition isn't read over a newer one, whose record would win again at every sync")
-    func olderEdition() async throws {
+    @Test("An older edition isn't read over another device's newer one, but is over one read here",
+          arguments: [true, false])
+    func olderEdition(fromAnotherDevice: Bool) async throws {
         let library = try await Library()
         defer { try? FileManager.default.removeItem(at: library.folder) }
+        if fromAnotherDevice { try library.change("location", to: nil) }
         try library.change("sourceDate", to: Date.now.addingTimeInterval(86_400).timeIntervalSinceReferenceDate)
         try library.change("sourceDigest", to: "newer")
         let store = try library.store()
-        #expect(try await store.addNewFiles(subjects: Books.subjects).isEmpty)
-        #expect(await store.books[Books.book.title]?.sourceDigest == "newer")
+        let read = try await store.addFiles([library.file], subjects: Books.subjects)
+        #expect(read == (fromAnotherDevice ? [] : [Books.book.title]))
+        #expect(await (store.books[Books.book.title]?.sourceDigest == "newer") == fromAnotherDevice)
     }
 }

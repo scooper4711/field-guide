@@ -28,14 +28,15 @@ public actor LoreSync {
         self.onChange = onChange
     }
 
-    /// Sends changes to `queue`; the first time, with the zone and every book.
+    /// Sends changes to `queue`, and each book read here from now on; the first time, with the zone and every book.
     func use(_ queue: any LoreChangeQueue, uploadingEverything: Bool) async {
         self.queue = queue
+        await store.reportBooksRead { [weak self] title in Task { await self?.booksChanged([title]) } }
         if uploadingEverything { await uploadEverything() }
     }
 
     /// Uploads the books whose lore was read here.
-    public func booksChanged(_ titles: [String]) {
+    func booksChanged(_ titles: [String]) {
         queue?.saveRecords(titles.map(LoreRecordCoder.recordID(of:)))
     }
 

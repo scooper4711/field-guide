@@ -2,6 +2,7 @@ import FieldGuideKit
 import Foundation
 import SourcebookLore
 import SourcebookLoreTestSupport
+import Synchronization
 import Testing
 @testable import FieldGuideUI
 
@@ -84,6 +85,38 @@ struct SourcebookModelTests {
         await model.importFolder(folder, subjects: Self.subjects)
         await model.refresh(addingNew: true, subjects: Self.subjects)
         #expect(model.progress == nil)
+    }
+
+    @Test("At launch the stored lore shows while books are read")
+    func launches() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("Sourcebooks-\(UUID())")
+        let books = folder.appendingPathComponent("Books")
+        try FileManager.default.createDirectory(at: books, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        func write(_ title: String, _ words: String) {
+            let pdf = PDFFixture(pages: [[PDFFixture.text("Abadar", at: 80, 700, font: PDFFixture.bold, size: 34),
+                                          PDFFixture.text(words, at: 80, 660)]])
+            #expect(pdf.document()?.write(to: books.appendingPathComponent("\(title).pdf")) == true)
+        }
+        let list = SourcebookList(books: [Self.book, Self.supplement],
+                                  deities: ["id.abadar": LoreSources(prose: Self.book.title)])
+        write(Self.book.title, "Abadar keeps the First Vault.")
+        let storeFolder = folder.appendingPathComponent("Store")
+        _ = try await LoreStore(folder: storeFolder, list: list).importFolder(books, subjects: Self.subjects)
+        write(Self.supplement.title, "A new book.")
+
+        let store = try LoreStore(folder: storeFolder, list: list)
+        let model = SourcebookModel(store: store, list: list)
+        let shown = Mutex<[String]>([])
+        await store.reportBooksRead { _ in
+            // The model waits for the store here, so the main actor is free.
+            let lore = DispatchQueue.main.sync { MainActor.assumeIsolated { model.lore(of: "id.abadar") } }
+            shown.withLock { $0 = lore?.paragraphs ?? [] }
+        }
+        await model.launch(subjects: Self.subjects, containerIdentifier: "")
+        #expect(shown.withLock { $0 } == ["Abadar keeps the First Vault."])
+        #expect(model.books.count == 2 && model.progress == nil)
+        #expect(model.message == "Processed Web Supplement.")
     }
 
     @Test("The samples are listed until the user processes a book of their own")

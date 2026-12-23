@@ -76,14 +76,30 @@ public final class SourcebookModel {
         }
     }
 
-    /// Reads what the store holds; with `addingNew`, first reads the books that have appeared or changed in the
-    /// watched folders, as at launch.
+    /// Shows the stored lore, starts syncing, then reads new and changed books, and those an older reader read. That
+    /// can take minutes a book, so it comes last: the lore is there meanwhile, and each book read is uploaded.
+    public func launch(subjects: LoreSubjects,
+                       containerIdentifier: String = LoreSyncStatus.bundleContainer) async {
+        await refresh(subjects: subjects)
+        await startSync(containerIdentifier: containerIdentifier)
+        if await readNewBooks(subjects: subjects) { await refresh(subjects: subjects) }
+        progress = nil
+    }
+
+    /// Reads the books that have appeared or changed; true when there were any.
+    private func readNewBooks(subjects: LoreSubjects) async -> Bool {
+        guard let store else { return false }
+        let isReadingAgain = books.values.contains { $0.location != nil && $0.readerVersion < BookReader.version }
+        progress = isReadingAgain ? "Reading your sourcebooks again…" : "Looking for new sourcebooks…"
+        let result = await Self.attempt { try await store.addNewFiles(subjects: subjects) }
+        report(result, quietWhenNone: true)
+        return (try? result.get().isEmpty) == false
+    }
+
+    /// Shows what the store holds; with `addingNew`, first reads the books that have appeared or changed.
     public func refresh(addingNew: Bool = false, subjects: LoreSubjects) async {
         guard let store else { return }
-        if addingNew {
-            progress = "Looking for new sourcebooks…"
-            await finish(await Self.attempt { try await store.addNewFiles(subjects: subjects) }, quietWhenNone: true)
-        }
+        if addingNew { _ = await readNewBooks(subjects: subjects) }
         self.subjects = subjects
         books = await store.books
         var lore: [String: DeityLore] = [:]
@@ -111,8 +127,7 @@ public final class SourcebookModel {
     public func importFolder(_ folder: URL, subjects: LoreSubjects) async {
         guard let store else { return }
         progress = "Processing sourcebooks…"
-        await finish(await Self.attempt { try await store.importFolder(folder, subjects: subjects) },
-                     quietWhenNone: false)
+        report(await Self.attempt { try await store.importFolder(folder, subjects: subjects) }, quietWhenNone: false)
         await refresh(subjects: subjects)
     }
 
@@ -120,7 +135,7 @@ public final class SourcebookModel {
     public func addFiles(_ files: [URL], subjects: LoreSubjects) async {
         guard let store else { return }
         progress = Self.readingMessage(for: files, list: list)
-        await finish(await Self.attempt { try await store.addFiles(files, subjects: subjects) }, quietWhenNone: false)
+        report(await Self.attempt { try await store.addFiles(files, subjects: subjects) }, quietWhenNone: false)
         await refresh(subjects: subjects)
     }
 
@@ -150,12 +165,7 @@ public final class SourcebookModel {
         await refresh(subjects: subjects)
     }
 
-    /// Reports what reading did, and uploads the books it read.
-    private func finish(_ result: Result<[String], Error>, quietWhenNone: Bool) async {
-        report(result, quietWhenNone: quietWhenNone)
-        if case .success(let titles) = result, !titles.isEmpty { await sync?.booksChanged(titles) }
-    }
-
+    /// Reports what reading did.
     private func report(_ result: Result<[String], Error>, quietWhenNone: Bool) {
         switch result {
         case .success(let titles) where titles.isEmpty:

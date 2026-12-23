@@ -13,6 +13,9 @@ public actor LoreStore {
     private let file: URL
     private let list: SourcebookList
     private var stored: Stored
+    private var onRead: @Sendable (String) -> Void = { _ in }
+    /// The books read but not saved yet.
+    private var unsaved: [String] = []
 
     public init(folder: URL, list: SourcebookList = .bundled) throws {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -23,6 +26,11 @@ public actor LoreStore {
 
     /// The books read, by title.
     public var books: [String: BookLore] { stored.books }
+
+    /// Calls `onRead` with the title of each book read here from now on, once its lore is saved.
+    public func reportBooksRead(to onRead: @escaping @Sendable (String) -> Void) {
+        self.onRead = onRead
+    }
 
     public var watchedFolders: [String] { stored.watchedFolders.map(\.path) }
 
@@ -157,14 +165,19 @@ public actor LoreStore {
         if let existing = stored.books[book.title] {
             // A newer app's reading, from another device, is better than this app's.
             if existing.readerVersion > BookReader.version { return nil }
-            // Another device's newer edition would win over this one again, at every sync.
-            if BookReader.date(of: document) ?? .distantPast < existing.sourceDate ?? .distantPast { return nil }
+            // Another device's newer edition would win over this one again, at every sync. One read here gives way.
+            if existing.location == nil,
+               BookReader.date(of: document) ?? .distantPast < existing.sourceDate ?? .distantPast { return nil }
             if existing.readerVersion == BookReader.version, let digest = try? BookReader.digest(of: file),
                digest == existing.sourceDigest { return nil }
         }
         guard let lore = try? BookReader(list: list, subjects: subjects).read(book, from: document, file: file)
         else { return nil }
         stored.books[book.title] = lore
+        unsaved.append(book.title)
+        // Reading many books takes minutes: the app may be closed before the last. The caller saves again at the end,
+        // and reports a failure.
+        try? save()
         return book.title
     }
 
@@ -188,5 +201,7 @@ public actor LoreStore {
         let encoder = JSONEncoder()
         encoder.outputFormatting = .sortedKeys
         try encoder.encode(stored).write(to: file, options: .atomic)
+        unsaved.forEach(onRead)
+        unsaved = []
     }
 }
