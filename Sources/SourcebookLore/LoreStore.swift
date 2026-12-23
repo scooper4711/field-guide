@@ -14,6 +14,9 @@ public actor LoreStore {
     private let list: SourcebookList
     private var stored: Stored
     private var onRead: @Sendable (String) -> Void = { _ in }
+    private var onReading: @Sendable (Reading) -> Void = { _ in }
+    /// The titles of the books that are to be read after the one being read, as far as their names tell.
+    private var waiting: Set<String> = []
     /// The books read but not saved yet.
     private var unsaved: [String] = []
 
@@ -30,6 +33,22 @@ public actor LoreStore {
     /// Calls `onRead` with the title of each book read here from now on, once its lore is saved.
     public func reportBooksRead(to onRead: @escaping @Sendable (String) -> Void) {
         self.onRead = onRead
+    }
+
+    /// A book being read, and how many wait after it.
+    public struct Reading: Equatable, Sendable {
+        public var title: String
+        public var waiting: Int
+
+        public init(title: String, waiting: Int) {
+            self.title = title
+            self.waiting = waiting
+        }
+    }
+
+    /// Calls `onReading` with each book from now on when its reading starts.
+    public func reportReading(to onReading: @escaping @Sendable (Reading) -> Void) {
+        self.onReading = onReading
     }
 
     public var watchedFolders: [String] { stored.watchedFolders.map(\.path) }
@@ -115,6 +134,8 @@ public actor LoreStore {
     /// get their turn in between, also when every other thread is busy.
     public nonisolated func addFiles(_ files: [URL], subjects: LoreSubjects) async throws -> [String] {
         var read: [String] = []
+        let identifier = SourcebookIdentifier(list: list)
+        await wait(for: files.compactMap { identifier.book(namedBy: $0)?.title })
         for file in files {
             if let title = await readChosen(file, subjects: subjects) { read.append(title) }
             await Task.yield()
@@ -160,22 +181,25 @@ public actor LoreStore {
     private struct BookFile {
         var access: FileReference
         var file: URL?
+        var title: String?
     }
 
     private func files(in folder: FileReference) -> [BookFile] {
         let files = folder.withAccess { Self.sourcebookFiles(in: $0, list: list) } ?? []
-        return files.map { BookFile(access: folder, file: $0) }
+        let identifier = SourcebookIdentifier(list: list)
+        return files.map { BookFile(access: folder, file: $0, title: identifier.book(namedBy: $0)?.title) }
     }
 
     /// The books an older reader read from a PDF on this device. The watched folders are read first, so these are the
     /// PDFs the user chose one by one.
     private func outdatedBooks() -> [BookFile] {
         stored.books.values.filter { $0.readerVersion < BookReader.version }.sorted { $0.title < $1.title }
-            .compactMap(\.location).map { BookFile(access: $0) }
+            .compactMap { book in book.location.map { BookFile(access: $0, title: book.title) } }
     }
 
     private nonisolated func read(_ files: [BookFile], subjects: LoreSubjects) async -> [String] {
         var titles: [String] = []
+        await wait(for: files.compactMap(\.title))
         for file in files {
             if let title = await read(file, subjects: subjects) { titles.append(title) }
             await Task.yield()
@@ -183,8 +207,16 @@ public actor LoreStore {
         return titles
     }
 
+    /// Counts the books that aren't stored, or that an older reader read, as waiting. Whether a stored book's PDF has
+    /// changed shows only when its turn comes.
+    private func wait(for titles: [String]) {
+        waiting.formUnion(titles.filter { (stored.books[$0]?.readerVersion ?? 0) < BookReader.version })
+    }
+
     private func read(_ book: BookFile, subjects: LoreSubjects) -> String? {
-        book.access.withAccess { url in
+        // Here, since the PDF may be out of reach.
+        if let title = book.title { waiting.remove(title) }
+        return book.access.withAccess { url in
             readIfNew(book.file ?? url, subjects: subjects, openingToIdentify: book.file == nil)
         } ?? nil
     }
@@ -213,6 +245,7 @@ public actor LoreStore {
     private func readIfNew(_ file: URL, subjects: LoreSubjects, openingToIdentify: Bool) -> String? {
         let identifier = SourcebookIdentifier(list: list)
         let named = identifier.book(namedBy: file)
+        if let named { waiting.remove(named.title) }
         guard named != nil || openingToIdentify, let document = PDFDocument(url: file),
               let book = named ?? identifier.book(of: file, document: document) else { return nil }
         if let existing = stored.books[book.title] {
@@ -224,6 +257,7 @@ public actor LoreStore {
             if existing.readerVersion == BookReader.version, let digest = try? BookReader.digest(of: file),
                digest == existing.sourceDigest { return nil }
         }
+        onReading(Reading(title: book.title, waiting: waiting.count))
         guard let lore = try? BookReader(list: list, subjects: subjects).read(book, from: document, file: file)
         else { return nil }
         stored.books[book.title] = lore

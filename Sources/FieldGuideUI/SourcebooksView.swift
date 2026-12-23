@@ -17,35 +17,21 @@ struct SourcebooksView: View {
     // One file importer serves both buttons: SwiftUI presents only one of several on the same view.
     @State private var isChoosing = false
     @State private var choice = ArtChoice.pdfs
+    /// What the user searches the sourcebooks for, by name.
+    @State private var searchText = ""
     @AppStorage("sourcebookFilter") private var filter = SourcebookFilter.all
 
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    Text("Deities' and creatures' lore comes from your own Paizo sourcebooks, creature art from your "
-                         + "pawn, token and Battle Cards PDFs, and item art from your item decks (Potions & Talismans, "
-                         + "Guns, Deck of Endless Treasure, …). Field Guide uses the ones Scrollkeeper downloads where "
-                         + "they are, without copying them.")
-                        .font(.callout).foregroundStyle(.secondary)
-                    importButtons
-                    if let progress = sourcebooks.progress ?? model.progress ?? scrollkeeper.requested?.status {
-                        HStack { ProgressView().controlSize(.small); Text(progress).font(.callout) }
-                    } else {
-                        ForEach([sourcebooks.message, model.message].compactMap { $0 }, id: \.self) { message in
-                            Text(message).font(.callout)
-                        }
-                    }
-                }
+                // While searching, only the sourcebooks: the matches would be out of sight below the rest.
+                if searchedName.isEmpty { introduction }
                 sourcebooksSection
-                if !model.catalog.missingSources.isEmpty { missingSection }
-                if !model.catalog.watchedFolders.isEmpty { foldersSection }
-                pdfsSection
-                SyncSettingsSection(app: .fieldGuide, sync: model.librarySync,
-                                    picturesChanged: Bindable(model).picturesChanged)
+                if searchedName.isEmpty { artSections }
             }
             .formStyle(.grouped)
             .navigationTitle("Sourcebooks")
+            .searchable(text: $searchText, placement: Self.searchPlacement, prompt: "Search names")
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
             .fileImporter(isPresented: $isChoosing, allowedContentTypes: choice.contentTypes,
                           allowsMultipleSelection: choice == .pdfs) { result in
@@ -63,10 +49,52 @@ struct SourcebooksView: View {
         #endif
     }
 
+    /// What is typed, without the spaces around it: spaces alone search for nothing.
+    private var searchedName: String { searchText.trimmingCharacters(in: .whitespaces) }
+
+    private static var searchPlacement: SearchFieldPlacement {
+        #if os(iOS)
+        .navigationBarDrawer(displayMode: .always)
+        #else
+        .automatic
+        #endif
+    }
+
+    private var introduction: some View {
+        Section {
+            Text("Deities' and creatures' lore comes from your own Paizo sourcebooks, creature art from your "
+                 + "pawn, token and Battle Cards PDFs, and item art from your item decks (Potions & Talismans, "
+                 + "Guns, Deck of Endless Treasure, …). Field Guide uses the ones Scrollkeeper downloads where "
+                 + "they are, without copying them.")
+                .font(.callout).foregroundStyle(.secondary)
+            importButtons
+            if let progress = sourcebooks.progress ?? model.progress ?? scrollkeeper.requested?.status {
+                HStack { ProgressView().controlSize(.small); Text(progress).font(.callout) }
+            } else {
+                ForEach([sourcebooks.message, model.message].compactMap { $0 }, id: \.self) { message in
+                    Text(message).font(.callout)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private var artSections: some View {
+        if !model.catalog.missingSources.isEmpty { missingSection }
+        if !model.catalog.watchedFolders.isEmpty { foldersSection }
+        pdfsSection
+        SyncSettingsSection(app: .fieldGuide, sync: model.librarySync,
+                            picturesChanged: Bindable(model).picturesChanged)
+    }
+
     private var importButtons: some View {
         HStack {
-            Button("Import from Scrollkeeper…", systemImage: "books.vertical", action: importFromScrollkeeper)
-            Button("Add PDFs…", systemImage: "doc.badge.plus") { choose(.pdfs) }
+            // Also while sourcebooks are read, which can take minutes a book: a PDF added then is read after the
+            // current one.
+            Group {
+                Button("Import from Scrollkeeper…", systemImage: "books.vertical", action: importFromScrollkeeper)
+                Button("Add PDFs…", systemImage: "doc.badge.plus") { choose(.pdfs) }
+            }
+            .disabled(model.progress != nil)
             Spacer()
             Button("Check Again", systemImage: "arrow.clockwise") {
                 Task {
@@ -74,9 +102,9 @@ struct SourcebooksView: View {
                     await sourcebooks.refresh(addingNew: true, subjects: store.loreSubjects())
                 }
             }
+            .disabled(model.progress != nil || sourcebooks.progress != nil)
         }
         .formRowButtonStyle()
-        .disabled(model.progress != nil || sourcebooks.progress != nil)
     }
 
     /// Scrollkeeper's downloads are used straight away when they're there (the shared App Group folder first);
@@ -118,11 +146,12 @@ struct SourcebooksView: View {
         Section {
             let shown = filter.effective(owned: scrollkeeper.owned)
             let rows = shown.rows(sourcebooks.rows, owned: scrollkeeper.owned)
+                .filter { $0.isFound(by: searchedName) }
             if rows.isEmpty {
-                Text(shown.emptyMessage).foregroundStyle(.secondary)
+                Text(shown.emptyMessage(searching: searchedName)).foregroundStyle(.secondary)
             }
             ForEach(rows) { row in
-                SourcebookRowView(row: row)
+                SourcebookRowView(row: row, process: importFromScrollkeeper)
             }
         } header: {
             HStack {
@@ -206,50 +235,6 @@ private enum ArtChoice {
     var contentTypes: [UTType] { self == .folder ? [.folder] : [.pdf] }
 }
 
-/// A sourcebook, what it supplies, and whether Field Guide has read it. One not read yet can be downloaded through
-/// Scrollkeeper when the user owns it there, or from Paizo when it's free; there is no link to buy one.
-private struct SourcebookRowView: View {
-    let row: SourcebookRow
-    @Environment(ScrollkeeperLink.self) private var scrollkeeper
-
-    var body: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(row.book.title)
-                Text(row.supplies)
-                    .font(.caption).foregroundStyle(.secondary)
-                if row.isReadElsewhere {
-                    Text("Processed on another device").font(.caption).foregroundStyle(.secondary)
-                }
-                if row.needsItsPDF {
-                    Text("Couldn't reach its PDF to read it again. Use Add PDFs… for better lore.")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-            }
-            Spacer()
-            if row.isRead {
-                Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
-                    .accessibilityLabel("Processed")
-            } else if let sku = row.book.sku, scrollkeeper.owns(sku: sku) {
-                if scrollkeeper.downloadsOnRequest {
-                    Button("Download") { scrollkeeper.open(sku: sku) }.formRowButtonStyle()
-                } else {
-                    Text(scrollkeeper.owned[sku] == true ? "Use Import from Scrollkeeper… to process it"
-                                                         : "Download it in Scrollkeeper")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-            } else if let url = row.book.downloadURL {
-                Link("Get", destination: url).formRowButtonStyle()
-            } else if scrollkeeper.lacks(sku: row.book.sku) {
-                Text("Not in your library").font(.caption).foregroundStyle(.secondary)
-            } else {
-                // Without Scrollkeeper's list, or a SKU to look the book up by, whether the user owns it is unknown.
-                Text("Use Add PDFs… to process it").font(.caption).foregroundStyle(.secondary)
-            }
-        }
-    }
-}
-
 /// A PDF of creature art, with how much art it gives, and a way to remove it.
 private struct SourceRow: View {
     let source: ArtSourceSummary
@@ -270,19 +255,5 @@ private struct SourceRow: View {
             .labelStyle(.iconOnly)
             .buttonStyle(.borderless)
         }
-    }
-}
-
-private extension View {
-    /// Text buttons in a Form row.
-    @ViewBuilder
-    func formRowButtonStyle() -> some View {
-        #if os(macOS)
-        // Push buttons, as in System Settings: borderless ones draw gray on the Mac and look disabled.
-        buttonStyle(.bordered)
-        #else
-        // In a Form row a tap would trigger every button; borderless buttons each take only their own taps.
-        buttonStyle(.borderless)
-        #endif
     }
 }

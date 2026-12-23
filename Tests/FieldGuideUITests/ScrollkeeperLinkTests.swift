@@ -12,10 +12,14 @@ struct ScrollkeeperLinkTests {
     /// Records what the link asks the system to open.
     final class FakeLauncher: ApplicationLauncher {
         var installed = true
+        /// False as on the iPad, where a request only brings Scrollkeeper forward.
+        var takesRequests = true
         var opened: [URL] = []
+        var openedInFront: [URL] = []
 
         func isInstalled(_ bundleIdentifier: String) -> Bool { installed }
         func openInBackground(_ url: URL) { opened.append(url) }
+        func openInForeground(_ url: URL) { openedInFront.append(url) }
         func launch(_ bundleIdentifier: String) {}
     }
 
@@ -24,7 +28,7 @@ struct ScrollkeeperLinkTests {
         let launcher = FakeLauncher()
         let link = ScrollkeeperLink(launcher: launcher)
         link.requestIndex()
-        link.open(sku: "PZO13003WS")
+        link.download(sku: "PZO13003WS")
         #expect(launcher.opened.map(\.absoluteString) == [
             "scrollkeeper://index?app=fieldguide", "scrollkeeper://open?sku=PZO13003WS&app=fieldguide"
         ])
@@ -67,7 +71,7 @@ struct ScrollkeeperLinkTests {
     ])
     func status(link url: String, status: String) throws {
         let link = ScrollkeeperLink(launcher: ScrollkeeperLinkTests.FakeLauncher())
-        link.open(sku: "X")
+        link.download(sku: "X")
         link.receiveStatus(try #require(URL(string: url)))
         #expect(link.requested?.status == status)
         link.receiveStatus(try #require(URL(string: "fieldguide://handoff?sku=X&state=done")))

@@ -20,6 +20,16 @@ import Testing
         #expect(Self.list.book(named: "Pathfinder Lost Omens Gods & Magic") == nil)
     }
 
+    @Test func findsTheFirstBookOfANameAlsoOnceTheListHasChanged() {
+        var list = Self.list
+        list.books.append(Sourcebook(title: "Other", aliases: ["Pathfinder Lost Omens- Divine Mysteries"],
+                                     supplies: []))
+        #expect(list.book(named: "Other.pdf")?.title == "Other" && list.title(of: "other") == "Other")
+        #expect(list.book(named: "Pathfinder Lost Omens- Divine Mysteries") == Self.divineMysteries)
+        list.books[1].aliases = ["Another"]
+        #expect(list.title(of: "Another") == "Other" && list.title(of: "Unknown Book") == "Unknown Book")
+    }
+
     @Test func listsTheDeitiesABookSupplies() {
         #expect(Set(Self.list.deities(from: Self.divineMysteries).keys) == ["abadar"])
     }

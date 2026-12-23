@@ -68,6 +68,13 @@ public struct EntryQuery: Equatable, Sendable {
         return SortName.precedes(first.name, second.name)
     }
 
+    /// True when `name` holds every word of `text`, in any order and without regard to case or accents, as the lists'
+    /// search finds names.
+    public static func isName(_ name: String, foundBy text: String) -> Bool {
+        let name = folded(name)
+        return folded(text).split(separator: " ").allSatisfy { name.contains($0) }
+    }
+
     /// Lowercased, without accents, so "Elan" finds "Élan".
     static func folded(_ text: String) -> String {
         text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)

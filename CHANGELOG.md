@@ -13,8 +13,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (Horned Dragon) and listed under A. Horned Dragon becomes a trait to filter by, which links to its creature where
   there is one, and (Mythic) becomes the Mythic trait
 - On iPhone and iPad, Style and About are in the ⋯ menu; on the Mac, Style is with the sidebar items in the View menu
+- On iPhone and iPad, a book you own in Scrollkeeper has a Download button in Sourcebooks: Scrollkeeper opens and
+  downloads it, and Field Guide reads it when you come back. One that is already downloaded has a Process button
+- Sourcebooks has a search field, which finds a book by any words of its name
+- While your sourcebooks are read, Sourcebooks names the book and says how many are left, and you can add more PDFs
 
 ### Fixed
+- Field Guide no longer spends a long time after each launch finding out which book each creature is from, which kept
+  the buttons in Sourcebooks disabled
 - Seven deities and faiths in Starfinder Player Core and GM Core, such as Pharasma and the Green Faith, have their edicts
   and other lines apart from their description
 - Lore from your sourcebooks reads the same on every device. On an iPad or iPhone, and on a Mac without a book's fonts,
