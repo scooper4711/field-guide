@@ -11,6 +11,7 @@ final class RecordingQueue: LoreChangeQueue {
     var zones: Int { queued.withLock { $0.zones } }
     var records: [CKRecord.ID] { queued.withLock { $0.records } }
 
+    func forgetQueued() { queued.withLock { $0 = (0, []) } }
     func saveZone() { queued.withLock { $0.zones += 1 } }
     func saveRecords(_ recordIDs: [CKRecord.ID]) { queued.withLock { $0.records += recordIDs } }
 }

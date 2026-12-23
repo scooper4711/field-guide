@@ -119,6 +119,32 @@ struct SourcebookModelTests {
         #expect(model.message == "Processed Web Supplement.")
     }
 
+    @Test("The progress, which disables the buttons, lasts until the last of several readings is done")
+    func overlappingReadings() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("Sourcebooks-\(UUID())")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let books = (10..<40).map { Sourcebook(title: "Test Book \($0)", supplies: [.deityLore]) }
+        let list = SourcebookList(books: books, deities: [:])
+        let files = try books.map { book in
+            let file = folder.appendingPathComponent("\(book.title).pdf")
+            let pdf = PDFFixture(pages: [[PDFFixture.text("Nothing", at: 80, 700)]])
+            try #require(pdf.document()?.write(to: file) == true)
+            return file
+        }
+        let store = try LoreStore(folder: folder.appendingPathComponent("Store"), list: list)
+        await store.reportBooksRead { _ in Thread.sleep(forTimeInterval: 0.03) }
+        let model = SourcebookModel(store: store, list: list)
+        let many = Task { await model.addFiles(Array(files.dropFirst()), subjects: LoreSubjects()) }
+        while model.progress == nil { await Task.yield() }
+        await model.addFiles([files[0]], subjects: LoreSubjects())
+        await model.refresh(subjects: LoreSubjects())
+        // Both had their turn between the many books, which are still being read.
+        #expect((1..<books.count).contains(model.books.count) && model.progress != nil)
+        await many.value
+        #expect(model.books.count == books.count && model.progress == nil)
+    }
+
     @Test("The samples are listed until the user processes a book of their own")
     func hidesTheSamplesOnceABookIsProcessed() async throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("Sourcebooks-\(UUID())")

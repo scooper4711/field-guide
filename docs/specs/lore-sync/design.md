@@ -15,10 +15,14 @@ that has the PDF reads it, or the user adds it again. Version 5 changes how a bo
 to 2.1.0, which read with version 4, show its records and keep them over their own reading of the same PDF. With two
 editions of a book, an app of either version can win, by the edition.
 
-`LoreStore`'s reads (`addFiles`, `importFolder`, `addNewFiles`) save each book as it finishes, then report it to
-`LoreSync`, which uploads it: reading many books takes minutes, and closing the app loses only the one being read. At
+`LoreStore`'s reads (`addFiles`, `importFolder`, `addNewFiles`) go to the store once a book, so
+syncing and the pages get their turn in between, and save each book as it finishes, then report it to `LoreSync`, which
+queues it: reading many books takes minutes, and closing the app loses only the one being read. When it is sent is the
+engine's choice, so nothing depends on it: `LoreSyncState` remembers which reading of each book (digest and reader
+version) the server last confirmed, and whenever syncing starts, each book that differs from that is queued. That also
+covers books read while iCloud was off. At
 launch (`SourcebookModel.launch`) the stored lore is shown and syncing starts before books are read, so the pages have
-their lore meanwhile and what is read at launch is uploaded too.
+their lore meanwhile and what is read at launch is queued too.
 
 ## Records (`LoreSync`)
 `LoreRecordCoder` maps a `BookLore` to a `CKRecord` of type `BookLore` in the zone `Lore` and back:

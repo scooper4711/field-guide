@@ -25,6 +25,10 @@ public final class SourcebookModel {
     @ObservationIgnored private var sync: LoreSync?
     /// What the catalog asks the books for, kept to show lore that arrives from another device.
     @ObservationIgnored private var subjects = LoreSubjects()
+    /// How often the store's lore has been shown (`show`).
+    @ObservationIgnored private var showings = 0
+    /// How many readings of books are running.
+    @ObservationIgnored private var readings = 0
     @ObservationIgnored private var lore: [String: DeityLore] = [:]
     @ObservationIgnored private var creatureLore: [String: CreatureLore] = [:]
     @ObservationIgnored private var detailsLore: [String: DetailsLore] = [:]
@@ -77,66 +81,76 @@ public final class SourcebookModel {
     }
 
     /// Shows the stored lore, starts syncing, then reads new and changed books, and those an older reader read. That
-    /// can take minutes a book, so it comes last: the lore is there meanwhile, and each book read is uploaded.
+    /// can take minutes a book, so it comes last: the lore is there meanwhile, and each book read is queued for upload.
     public func launch(subjects: LoreSubjects,
                        containerIdentifier: String = LoreSyncStatus.bundleContainer) async {
-        await refresh(subjects: subjects)
+        await show(subjects)
         await startSync(containerIdentifier: containerIdentifier)
-        if await readNewBooks(subjects: subjects) { await refresh(subjects: subjects) }
-        progress = nil
-    }
-
-    /// Reads the books that have appeared or changed; true when there were any.
-    private func readNewBooks(subjects: LoreSubjects) async -> Bool {
-        guard let store else { return false }
-        let isReadingAgain = books.values.contains { $0.location != nil && $0.readerVersion < BookReader.version }
-        progress = isReadingAgain ? "Reading your sourcebooks again…" : "Looking for new sourcebooks…"
-        let result = await Self.attempt { try await store.addNewFiles(subjects: subjects) }
-        report(result, quietWhenNone: true)
-        return (try? result.get().isEmpty) == false
+        await readNewBooks(subjects: subjects, showingAlways: false)
     }
 
     /// Shows what the store holds; with `addingNew`, first reads the books that have appeared or changed.
     public func refresh(addingNew: Bool = false, subjects: LoreSubjects) async {
-        guard let store else { return }
-        if addingNew { _ = await readNewBooks(subjects: subjects) }
-        self.subjects = subjects
-        books = await store.books
-        var lore: [String: DeityLore] = [:]
-        for id in Set(list.deities.keys).union(subjects.deityNames.keys) {
-            lore[id] = await store.lore(of: id)
+        if addingNew {
+            await readNewBooks(subjects: subjects, showingAlways: true)
+        } else {
+            await show(subjects)
         }
-        self.lore = lore
-        creatureLore = await Self.lore(of: subjects.creatures) { await store.lore(of: $0) }
-        detailsLore = await Self.lore(of: subjects.details) { await store.details(of: $0) }
-        detailsEntries = Dictionary(subjects.details.map { ($0.id, $0) }) { first, _ in first }
-        counts = SourcebookRow.Counts.of(subjects)
-        progress = nil
     }
 
-    private static func lore<Lore>(of entries: [EntryReference],
-                                   _ read: (EntryReference) async -> Lore?) async -> [String: Lore] {
-        var lore: [String: Lore] = [:]
-        for entry in entries {
-            lore[entry.id] = await read(entry)
+    private func readNewBooks(subjects: LoreSubjects, showingAlways: Bool) async {
+        guard let store else { return }
+        let isReadingAgain = books.values.contains { $0.location != nil && $0.readerVersion < BookReader.version }
+        await reading(isReadingAgain ? "Reading your sourcebooks again…" : "Looking for new sourcebooks…") {
+            let result = await Self.attempt { try await store.addNewFiles(subjects: subjects) }
+            report(result, quietWhenNone: true)
+            if showingAlways || (try? result.get().isEmpty) == false { await show(subjects) }
         }
-        return lore
     }
 
     /// Watches Scrollkeeper's download folder and reads the sourcebooks in it.
     public func importFolder(_ folder: URL, subjects: LoreSubjects) async {
         guard let store else { return }
-        progress = "Processing sourcebooks…"
-        report(await Self.attempt { try await store.importFolder(folder, subjects: subjects) }, quietWhenNone: false)
-        await refresh(subjects: subjects)
+        await reading("Processing sourcebooks…") {
+            report(await Self.attempt { try await store.importFolder(folder, subjects: subjects) },
+                   quietWhenNone: false)
+            await show(subjects)
+        }
     }
 
     /// Reads the sourcebooks among PDFs the user chose.
     public func addFiles(_ files: [URL], subjects: LoreSubjects) async {
         guard let store else { return }
-        progress = Self.readingMessage(for: files, list: list)
-        report(await Self.attempt { try await store.addFiles(files, subjects: subjects) }, quietWhenNone: false)
-        await refresh(subjects: subjects)
+        await reading(Self.readingMessage(for: files, list: list)) {
+            report(await Self.attempt { try await store.addFiles(files, subjects: subjects) }, quietWhenNone: false)
+            await show(subjects)
+        }
+    }
+
+    /// Runs `body`, which reads books, with `message` as the progress. Scrollkeeper can hand over a PDF while others
+    /// are read, so the progress, which disables the buttons, ends with the last reading.
+    private func reading(_ message: String, _ body: () async -> Void) async {
+        readings += 1
+        progress = message
+        await body()
+        readings -= 1
+        if readings == 0 { progress = nil }
+    }
+
+    /// Shows what the store holds. A later call wins over one that is still waiting for the store.
+    private func show(_ subjects: LoreSubjects) async {
+        guard let store else { return }
+        self.subjects = subjects
+        showings += 1
+        let showing = showings
+        let snapshot = await store.snapshot(for: subjects)
+        guard showing == showings else { return }
+        books = snapshot.books
+        lore = snapshot.deities
+        creatureLore = snapshot.creatures
+        detailsLore = snapshot.details
+        detailsEntries = Dictionary(subjects.details.map { ($0.id, $0) }) { first, _ in first }
+        counts = SourcebookRow.Counts.of(subjects)
     }
 
     /// The state of each book in the list, for the Sourcebooks screen. The sample sourcebooks are only for trying
@@ -162,7 +176,7 @@ public final class SourcebookModel {
 
     /// Shows lore that arrived from another device.
     private func showSyncedLore() async {
-        await refresh(subjects: subjects)
+        await show(subjects)
     }
 
     /// Reports what reading did.

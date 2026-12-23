@@ -28,11 +28,17 @@ public actor LoreSync {
         self.onChange = onChange
     }
 
-    /// Sends changes to `queue`, and each book read here from now on; the first time, with the zone and every book.
+    /// Sends changes to `queue`, and each book read here from now on; the first time, with the zone and every book,
+    /// else with the books the server isn't known to hold as they are here. Those were read while the app was closed
+    /// before they were sent, or while iCloud was off.
     func use(_ queue: any LoreChangeQueue, uploadingEverything: Bool) async {
         self.queue = queue
         await store.reportBooksRead { [weak self] title in Task { await self?.booksChanged([title]) } }
-        if uploadingEverything { await uploadEverything() }
+        if uploadingEverything {
+            await uploadEverything()
+        } else {
+            booksChanged(await store.books.values.filter { !state.isUploaded($0) }.map(\.title).sorted())
+        }
     }
 
     /// Uploads the books whose lore was read here.
@@ -89,7 +95,7 @@ public actor LoreSync {
                 queue?.saveZone()
                 queue?.saveRecords([recordID])
             case .unknownItem:
-                state.systemFields[recordID.recordName] = nil
+                state.forget(recordID)
                 queue?.saveRecords([recordID])
             default:
                 break // CKSyncEngine retries network and throttling failures itself.
@@ -119,7 +125,7 @@ public actor LoreSync {
 
     /// Forgets what the server held, after the account changed or the zone was deleted.
     func forgetServer() {
-        state.systemFields = [:]
+        state.forgetAll()
         saveState()
     }
 
