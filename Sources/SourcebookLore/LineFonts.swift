@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import OSLog
 import PageFonts
 import PDFKit
 
@@ -7,10 +8,14 @@ import PDFKit
 ///
 /// PDFKit names a font only when it is installed. On an iPad it says Helvetica for every font of a rulebook, bold or
 /// not, and gives a bold label and the text after it as one run (#230). The page's drawing commands hold the names.
-struct LineFonts {
+final class LineFonts {
+    private static let log = Logger(subsystem: "io.github.scooper4711.FieldGuide", category: "LineFonts")
+
     private let page: PDFPage
     private let pageText: NSString
     private let reader: PageFontReader?
+    /// How many pieces of text have fonts PDFKit named, which can be wrong, since the page's commands didn't tell.
+    private(set) var unmatched = 0
 
     init(_ page: PDFPage) {
         self.page = page
@@ -22,18 +27,33 @@ struct LineFonts {
     /// covers keeps the font PDFKit names.
     func runs(of text: NSAttributedString, from piece: PDFSelection) -> [TextRun] {
         let runs = PageText.runs(of: text)
-        guard let reader else { return runs }
+        guard let reader else { return unmatched(runs) }
         let names = Set(spans(in: piece.bounds(for: page), of: reader).map(\.fontName))
         if names.count == 1, let name = names.first {
             return runs.map { TextRun(text: $0.text, font: name, size: $0.size) }
         }
-        guard names.count > 1, let places = places(of: text.string as NSString, in: piece) else { return runs }
+        guard names.count > 1, let places = places(of: text.string as NSString, in: piece) else {
+            return unmatched(runs)
+        }
         var start = 0
         return runs.flatMap { run in
             let length = run.text.utf16.count
             defer { start += length }
             return cut(run, at: Array(places[start..<(start + length)]), by: reader)
         }
+    }
+
+    /// Logs, once for the page, the pieces whose fonts PDFKit named.
+    func logUnmatched() {
+        guard unmatched > 0 else { return }
+        Self.log.error("""
+            Kept PDFKit's fonts for \(self.unmatched) pieces of text on page \(self.page.label ?? "?", privacy: .public)
+            """)
+    }
+
+    private func unmatched(_ runs: [TextRun]) -> [TextRun] {
+        if runs.contains(where: { !$0.text.allSatisfy(\.isWhitespace) }) { unmatched += 1 }
+        return runs
     }
 
     /// Where each character of `text` is in the page's text; nil when the two don't agree. The range PDFKit gives a
@@ -57,15 +77,15 @@ struct LineFonts {
     }
 
     /// `run` cut where the font of its characters changes; `places` are their places in the page's text. A space goes
-    /// with the character before it.
+    /// with the character before it, and so does a character no command is found for.
     private func cut(_ run: TextRun, at places: [Int], by reader: PageFontReader) -> [TextRun] {
         var pieces: [TextRun] = []
         var place = 0
         for character in run.text {
             let range = NSRange(location: places[place], length: character.utf16.count)
             place += character.utf16.count
-            let known = character.isWhitespace ? pieces.last?.font : font(at: range, by: reader)
-            let name = known ?? run.font
+            let known = character.isWhitespace ? nil : font(at: range, by: reader)
+            let name = known ?? pieces.last?.font ?? run.font
             if pieces.last?.font == name {
                 pieces[pieces.count - 1].text.append(character)
             } else {

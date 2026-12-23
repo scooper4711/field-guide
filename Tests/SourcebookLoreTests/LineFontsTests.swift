@@ -22,6 +22,19 @@ struct LineFontsTests {
         #expect(lines.map(\.size) == [9, 9, 9])
     }
 
+    @Test("Text that can't be matched with the page keeps PDFKit's font, and is counted")
+    func unmatched() throws {
+        let document = try #require(UninstalledFontPDF(pages: [[
+            Fixture.stat("Edicts", "be kind to others", at: 80, 700), Fixture.text("Plain words.", at: 80, 676)
+        ]]).document())
+        let page = try #require(document.page(at: 0))
+        let line = try #require(page.selection(for: page.bounds(for: .mediaBox))?.selectionsByLine().first)
+        let fonts = LineFonts(page)
+        #expect(fonts.runs(of: try #require(line.attributedString), from: line).count == 2 && fonts.unmatched == 0)
+        let runs = fonts.runs(of: NSAttributedString(string: "Something else"), from: line)
+        #expect(runs.map(\.text) == ["Something else"] && fonts.unmatched == 1)
+    }
+
     @Test("A deity's write-up reads the same with and without its fonts")
     func deities() throws {
         let names = ["Abadar", "Chavazvug", "Yamasoth"]

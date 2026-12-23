@@ -87,6 +87,7 @@ public enum PageText {
         guard let selection = page.selection(for: area) else { return [] }
         let pageText = (selection.string?.contains(pictureCharacter) == true ? page.string : nil) as NSString?
         let fonts = LineFonts(page)
+        defer { fonts.logUnmatched() }
         var failures: [any Error] = []
         defer { if let first = failures.first { report(failures.count, first) } }
         return selection.selectionsByLine().compactMap { line in
