@@ -212,7 +212,9 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
   names, so italic belongs to the text around it; and a bold heading ends a creature's prose only in the stat blocks'
   family, since an adventure sets headings in its prose in another ("Campaign Role"). `DeityWriteups` finds deities' headings (1.4 times the body size,
   or 1.15 times in capitals, as Starfinder Player Core sets them), reads each page in column order and hands the
-  section to `WriteupReader` (header: title, descriptor, stat lines; prose: `ParagraphReader`, up to the first
+  section to `WriteupReader` (header: title, descriptor, stat lines, where the descriptor is all the prose above the
+  first known stat line, up to 17 lines in Starfinder Player Core, with nothing else in between: Starfinder GM Core
+  goes on with the next deity, whose stat lines would be taken; prose: `ParagraphReader`, up to the first
   subheading, a paragraph ending on a short line or starting indented) and `IntercessionReader` (boons and
   curses by their labels). `DeityTable` reads tables such as the Web Supplement's: a header of capitals read a
   word at a time (`TableHeader`), each column selected by its rectangle so neighbors can't run together, and
