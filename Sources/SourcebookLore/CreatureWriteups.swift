@@ -87,12 +87,16 @@ struct CreatureSection {
     let bodySize: CGFloat
     /// The height of a line of body text.
     let bodyHeight: CGFloat
+    /// The font families the stat blocks' headings are set in.
+    private let statFamilies: Set<String>
 
     init(lines: [TextLine], bodySize: CGFloat) {
         self.lines = lines
         self.bodySize = bodySize
         let heights = lines.filter { abs($0.size - bodySize) < 0.6 }.map(\.bounds.height).sorted()
         bodyHeight = heights.isEmpty ? bodySize : heights[heights.count / 2]
+        statFamilies = Set(lines.indices.filter { CreatureWriteups.statName(at: $0, in: lines) != nil }
+            .map { lines[$0].family })
     }
 
     /// The creature's paragraphs, from its heading at `start` to its stat block at `end`, and its family's
@@ -108,11 +112,18 @@ struct CreatureSection {
     }
 
     /// The paragraphs after the heading at `start`, up to `end`, a stat block's heading or a line opening with a
-    /// bold label ("Perception +12"): prose never does, so a stat block the page's order put here ends it.
+    /// bold label ("Perception +12"): prose never does, so a stat block the page's order put here ends it, and so does
+    /// a sidebar's heading.
     private func paragraphs(after start: Int, before end: Int) -> [String] {
         let rest = lines[(start + 1)..<end]
-        let stop = rest.indices.first { isStatHeading($0) || lines[$0].startsBold } ?? end
+        let stop = rest.indices.first { isStatHeading($0) || isLabel(lines[$0]) } ?? end
         return ParagraphReader(lines: proseLines(from: start + 1, to: stop), bodySize: bodySize).paragraphs()
+    }
+
+    /// True for a line opening with a bold label, or for a sidebar's heading, set in the stat blocks' font family. An
+    /// adventure sets the headings in its prose, such as "Campaign Role", in a bold font of another family.
+    private func isLabel(_ line: TextLine) -> Bool {
+        line.startsBold && (!isHeading(line) || statFamilies.isEmpty || statFamilies.contains(line.family))
     }
 
     /// Where a creature's prose starts: its heading, and whether the heading names it.

@@ -1,12 +1,14 @@
 import CoreGraphics
 import CoreText
 import Foundation
+import os
 import PDFKit
+import PDFKitSafety
 
 /// A stretch of a line set in one font.
 public struct TextRun: Equatable, Sendable {
     public var text: String
-    /// The font's PostScript name, such as "GoodOT-Bold".
+    /// The font's name in the PDF, such as "GoodOT-Bold".
     public var font: String
     public var size: CGFloat
 
@@ -17,6 +19,9 @@ public struct TextRun: Equatable, Sendable {
     }
 
     public var isBold: Bool { font.localizedCaseInsensitiveContains("bold") }
+
+    /// The font's name without its style: "SabonLTStd" for both "SabonLTStd-Roman" and "SabonLTStd-Italic".
+    public var family: String { font.split(separator: "-").first.map(String.init) ?? font }
 }
 
 /// One line of a page's text, in reading order, with where it is on the page.
@@ -38,12 +43,15 @@ public struct TextLine: Equatable, Sendable {
     }
 
     /// The font of the line's first letters.
-    public var font: String { runs.first { !$0.text.trimmingCharacters(in: .whitespaces).isEmpty }?.font ?? "" }
+    public var font: String { firstRun?.font ?? "" }
+
+    /// The family of the line's first letters' font, which an italic word at its start doesn't change.
+    public var family: String { firstRun?.family ?? "" }
+
+    private var firstRun: TextRun? { runs.first { !$0.text.trimmingCharacters(in: .whitespaces).isEmpty } }
 
     /// True when the line starts with a bold run, as a stat line's label does.
-    public var startsBold: Bool {
-        runs.first { !$0.text.trimmingCharacters(in: .whitespaces).isEmpty }?.isBold ?? false
-    }
+    public var startsBold: Bool { firstRun?.isBold ?? false }
 }
 
 /// A word of a page's text and where it is.
@@ -54,15 +62,43 @@ public struct TextWord: Equatable, Sendable {
 
 /// Reads a PDF page's text as lines.
 public enum PageText {
+    /// Reads a selection's text, or throws why it can't be read.
+    typealias TextSource = (PDFSelection) throws -> NSAttributedString
+
+    private static let log = Logger(subsystem: "io.github.scooper4711.FieldGuide", category: "PageText")
+
     /// The page's lines, or those inside `rect`, in the order PDFKit reads them. Pictures, which PDFKit reads as
-    /// object replacement characters on lines as tall and wide as the picture, are left out.
+    /// object replacement characters on lines as tall and wide as the picture, are left out. So is text PDFKit raises
+    /// an exception on, as it once did in the kit (tabletop-kit#232): the page keeps its other lines.
     public static func lines(of page: PDFPage, in rect: CGRect? = nil) -> [TextLine] {
+        lines(of: page, in: rect, text: PDFKitSafety.attributedString(of:)) { count, error in
+            log.error("""
+                Left out \(count) pieces of text on page \(page.label ?? "?", privacy: .public): \
+                \(error.localizedDescription, privacy: .public)
+                """)
+        }
+    }
+
+    /// The lines as `text` reads them. `report` is called at most once, with how many pieces of the page's text
+    /// couldn't be read and why the first couldn't.
+    static func lines(of page: PDFPage, in rect: CGRect? = nil, text: TextSource,
+                      report: (Int, any Error) -> Void) -> [TextLine] {
         let area = rect ?? page.bounds(for: .mediaBox)
         guard let selection = page.selection(for: area) else { return [] }
         let pageText = (selection.string?.contains(pictureCharacter) == true ? page.string : nil) as NSString?
+        let fonts = LineFonts(page)
+        defer { fonts.logUnmatched() }
+        var failures: [any Error] = []
+        defer { if let first = failures.first { report(failures.count, first) } }
         return selection.selectionsByLine().compactMap { line in
-            let runs = textSelections(of: line, on: page, pageText: pageText)
-                .compactMap(\.attributedString).flatMap(runs(of:)).compactMap(withoutPictures)
+            let runs = textSelections(of: line, on: page, pageText: pageText).flatMap { piece in
+                do {
+                    return fonts.runs(of: try text(piece), from: piece)
+                } catch {
+                    failures.append(error)
+                    return []
+                }
+            }.compactMap(withoutPictures)
             guard runs.contains(where: { !$0.text.trimmingCharacters(in: .whitespaces).isEmpty }) else { return nil }
             return TextLine(runs: runs, bounds: line.bounds(for: page))
         }

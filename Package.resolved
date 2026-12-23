@@ -1,13 +1,13 @@
 {
-  "originHash" : "75fc391854758e08b924b4c09c14412ccdb61d5fce6c2bf1174d167cd01b1fd7",
+  "originHash" : "35604e9d57afe89756c74123ef728439aa91fafa08f9c6f061aaca419eb47ce0",
   "pins" : [
     {
       "identity" : "tabletop-kit",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/scooper4711/tabletop-kit.git",
       "state" : {
-        "revision" : "a7ce3740bd69aa09305708bea197fe697e2955b8",
-        "version" : "1.42.0"
+        "revision" : "a230c9caec3c5e99321db0f773c258d01ecee12e",
+        "version" : "1.52.0"
       }
     }
   ],

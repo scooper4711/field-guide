@@ -211,16 +211,25 @@ struct SourcebookModelTests {
 
     /// A model that has read both samples, and the temporary folder that holds them.
     static func modelReadingTheSamples() async throws -> (SourcebookModel, URL) {
+        let (model, folder) = try emptyModel()
+        await readTheSamples(into: model, folder: folder)
+        return (model, folder)
+    }
+
+    /// A model that knows only the sample sourcebooks and has read none, with its folder.
+    static func emptyModel() throws -> (SourcebookModel, URL) {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("Sample-\(UUID())")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let list = SourcebookList(books: SourcebookList.samples)
+        let store = try LoreStore(folder: folder.appendingPathComponent("Store"), list: list)
+        return (SourcebookModel(store: store, list: list), folder)
+    }
+
+    static func readTheSamples(into model: SourcebookModel, folder: URL) async {
         let files = SampleSourcebook.all.map { folder.appendingPathComponent("\($0.title).pdf") }
         for (sample, file) in zip(SampleSourcebook.all, files) {
             #expect(sample.document()?.write(to: file) == true)
         }
-        let list = SourcebookList(books: SourcebookList.samples)
-        let model = SourcebookModel(store: try LoreStore(folder: folder.appendingPathComponent("Store"), list: list),
-                                    list: list)
         await model.addFiles(files, subjects: Sample.subjects)
-        return (model, folder)
     }
 }

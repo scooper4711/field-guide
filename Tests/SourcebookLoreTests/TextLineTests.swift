@@ -29,6 +29,42 @@ import SourcebookLoreTestSupport
     }
 }
 
+/// Text PDFKit can't read, which the kit's guard throws an error for.
+@Suite struct UnreadableTextTests {
+    struct Unreadable: Error, Equatable {
+        var text: String
+    }
+
+    static func page() throws -> PDFPage {
+        let lines = ["First line", "Second line", "Third line", "Fourth line"].enumerated().map { index, text in
+            PDFFixture.text(text, at: 72, 400 - CGFloat(index) * 20)
+        }
+        return try #require(PDFFixture(pages: [lines]).document()?.page(at: 0))
+    }
+
+    @Test func leavesOutTheTextAndReportsItOnce() throws {
+        var reports: [(count: Int, error: Unreadable?)] = []
+        let lines = PageText.lines(of: try Self.page()) { selection in
+            let text = selection.string ?? ""
+            if text.contains("Second") || text.contains("Third") { throw Unreadable(text: text) }
+            return selection.attributedString ?? NSAttributedString()
+        } report: { reports.append(($0, $1 as? Unreadable)) }
+        #expect(lines.map(\.text) == ["First line", "Fourth line"])
+        #expect(reports.map(\.count) == [2])
+        #expect(reports.first?.error?.text.contains("Second") == true)
+    }
+
+    @Test func reportsNothingWhenEveryLineIsRead() throws {
+        var reports = 0
+        let page = try Self.page()
+        let lines = PageText.lines(of: page) { $0.attributedString ?? NSAttributedString() } report: { _, _ in
+            reports += 1
+        }
+        #expect(lines.count == 4 && reports == 0)
+        #expect(PageText.lines(of: page) == lines)
+    }
+}
+
 /// Lines beside pictures, which PDFKit reads with object replacement characters in them.
 @Suite struct PageTextPictureTests {
     @Test func textRangesSkipThePictureCharacters() {

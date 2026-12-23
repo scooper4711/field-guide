@@ -13,6 +13,9 @@ public actor LoreStore {
     private let file: URL
     private let list: SourcebookList
     private var stored: Stored
+    private var onRead: @Sendable (String) -> Void = { _ in }
+    /// The books read but not saved yet.
+    private var unsaved: [String] = []
 
     public init(folder: URL, list: SourcebookList = .bundled) throws {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -24,7 +27,30 @@ public actor LoreStore {
     /// The books read, by title.
     public var books: [String: BookLore] { stored.books }
 
+    /// Calls `onRead` with the title of each book read here from now on, once its lore is saved.
+    public func reportBooksRead(to onRead: @escaping @Sendable (String) -> Void) {
+        self.onRead = onRead
+    }
+
     public var watchedFolders: [String] { stored.watchedFolders.map(\.path) }
+
+    /// What the store gives each of the entries, all from the same moment.
+    public struct Snapshot: Sendable {
+        public var books: [String: BookLore] = [:]
+        public var deities: [String: DeityLore] = [:]
+        public var creatures: [String: CreatureLore] = [:]
+        public var details: [String: DetailsLore] = [:]
+    }
+
+    /// The books and the lore of `subjects`, and of every deity in the list, in one call: while books are read, each
+    /// call waits for the book being read.
+    public func snapshot(for subjects: LoreSubjects) -> Snapshot {
+        var snapshot = Snapshot(books: stored.books)
+        for id in Set(list.deities.keys).union(subjects.deityNames.keys) { snapshot.deities[id] = lore(of: id) }
+        for creature in subjects.creatures { snapshot.creatures[creature.id] = lore(of: creature) }
+        for entry in subjects.details { snapshot.details[entry.id] = details(of: entry) }
+        return snapshot
+    }
 
     /// What the user's books give the deity: its stat lines from one book and its prose from another, as
     /// `sourcebooks.json` assigns them; nil when none of its books has been read.
@@ -84,31 +110,37 @@ public actor LoreStore {
         return "From \(book.title), written for the rules before the remaster."
     }
 
-    /// Reads the sourcebooks among `files`, which the user chose; returns the titles read.
-    public func addFiles(_ files: [URL], subjects: LoreSubjects) throws -> [String] {
-        let read = files.compactMap { file in
-            withAccess(to: file) { readIfNew(file, subjects: subjects, openingToIdentify: true) }
+    /// Reads the sourcebooks among `files`, which the user chose; returns the titles read. Like every reading of
+    /// books, it goes to the store once a book and then gives its thread back (`Task.yield`), so syncing and the pages
+    /// get their turn in between, also when every other thread is busy.
+    public nonisolated func addFiles(_ files: [URL], subjects: LoreSubjects) async throws -> [String] {
+        var read: [String] = []
+        for file in files {
+            if let title = await readChosen(file, subjects: subjects) { read.append(title) }
+            await Task.yield()
         }
-        try save()
+        try await save()
         return read
     }
 
     /// Watches `folder` and reads the sourcebooks in it; returns the titles read.
-    public func importFolder(_ folder: URL, subjects: LoreSubjects) throws -> [String] {
-        let reference = try FileReference(folder)
-        if !stored.watchedFolders.contains(where: { $0.path == reference.path }) {
-            stored.watchedFolders.append(reference)
-        }
-        let read = reference.withAccess { readFolder($0, subjects: subjects) } ?? []
-        try save()
+    public nonisolated func importFolder(_ folder: URL, subjects: LoreSubjects) async throws -> [String] {
+        let reference = try await watch(folder)
+        let read = await read(await files(in: reference), subjects: subjects)
+        try await save()
         return read
     }
 
-    /// Reads the sourcebooks that have appeared in the watched folders, or changed, or that an older reader read.
-    public func addNewFiles(subjects: LoreSubjects) throws -> [String] {
-        let read = stored.watchedFolders.flatMap { $0.withAccess { readFolder($0, subjects: subjects) } ?? [] }
-        try save()
-        return read
+    /// Reads the sourcebooks that have appeared in the watched folders, or changed, and those an older reader read,
+    /// in a watched folder or chosen by the user.
+    public nonisolated func addNewFiles(subjects: LoreSubjects) async throws -> [String] {
+        var titles: [String] = []
+        for folder in await stored.watchedFolders {
+            titles += await read(await files(in: folder), subjects: subjects)
+        }
+        titles += await read(await outdatedBooks(), subjects: subjects)
+        try await save()
+        return titles
     }
 
     public func unwatch(_ path: String) throws {
@@ -116,10 +148,49 @@ public actor LoreStore {
         try save()
     }
 
-    private func readFolder(_ folder: URL, subjects: LoreSubjects) -> [String] {
-        Self.sourcebookFiles(in: folder, list: list).compactMap {
-            readIfNew($0, subjects: subjects, openingToIdentify: false)
+    private func watch(_ folder: URL) throws -> FileReference {
+        let reference = try FileReference(folder)
+        if !stored.watchedFolders.contains(where: { $0.path == reference.path }) {
+            stored.watchedFolders.append(reference)
         }
+        return reference
+    }
+
+    /// A PDF to read: `file`, in the folder `access` opens, or else the PDF `access` leads to.
+    private struct BookFile {
+        var access: FileReference
+        var file: URL?
+    }
+
+    private func files(in folder: FileReference) -> [BookFile] {
+        let files = folder.withAccess { Self.sourcebookFiles(in: $0, list: list) } ?? []
+        return files.map { BookFile(access: folder, file: $0) }
+    }
+
+    /// The books an older reader read from a PDF on this device. The watched folders are read first, so these are the
+    /// PDFs the user chose one by one.
+    private func outdatedBooks() -> [BookFile] {
+        stored.books.values.filter { $0.readerVersion < BookReader.version }.sorted { $0.title < $1.title }
+            .compactMap(\.location).map { BookFile(access: $0) }
+    }
+
+    private nonisolated func read(_ files: [BookFile], subjects: LoreSubjects) async -> [String] {
+        var titles: [String] = []
+        for file in files {
+            if let title = await read(file, subjects: subjects) { titles.append(title) }
+            await Task.yield()
+        }
+        return titles
+    }
+
+    private func read(_ book: BookFile, subjects: LoreSubjects) -> String? {
+        book.access.withAccess { url in
+            readIfNew(book.file ?? url, subjects: subjects, openingToIdentify: book.file == nil)
+        } ?? nil
+    }
+
+    private func readChosen(_ file: URL, subjects: LoreSubjects) -> String? {
+        withAccess(to: file) { readIfNew(file, subjects: subjects, openingToIdentify: true) }
     }
 
     /// The PDFs in `folder` that are sourcebooks, by their names: for each book the largest, its single-file edition
@@ -147,12 +218,19 @@ public actor LoreStore {
         if let existing = stored.books[book.title] {
             // A newer app's reading, from another device, is better than this app's.
             if existing.readerVersion > BookReader.version { return nil }
+            // Another device's newer edition would win over this one again, at every sync. One read here gives way.
+            if existing.location == nil,
+               BookReader.date(of: document) ?? .distantPast < existing.sourceDate ?? .distantPast { return nil }
             if existing.readerVersion == BookReader.version, let digest = try? BookReader.digest(of: file),
                digest == existing.sourceDigest { return nil }
         }
         guard let lore = try? BookReader(list: list, subjects: subjects).read(book, from: document, file: file)
         else { return nil }
         stored.books[book.title] = lore
+        unsaved.append(book.title)
+        // Reading many books takes minutes: the app may be closed before the last. The caller saves again at the end,
+        // and reports a failure.
+        try? save()
         return book.title
     }
 
@@ -176,5 +254,7 @@ public actor LoreStore {
         let encoder = JSONEncoder()
         encoder.outputFormatting = .sortedKeys
         try encoder.encode(stored).write(to: file, options: .atomic)
+        unsaved.forEach(onRead)
+        unsaved = []
     }
 }

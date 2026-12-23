@@ -1,5 +1,6 @@
 import CloudKit
 import Foundation
+import SourcebookLore
 
 /// What syncing remembers between launches: the engine's own state, and the server's last known system fields of
 /// each book's record (its change tag), so the next save of a book doesn't conflict with itself.
@@ -7,6 +8,9 @@ struct LoreSyncState: Codable {
     var engine: CKSyncEngine.State.Serialization?
     /// Each record's archived system fields, by record name.
     var systemFields: [String: Data] = [:]
+    /// Which reading of each book the server holds (`LoreRecordCoder.reading`), by record name. Optional, since
+    /// files from before it have none, and losing the rest of the state would start syncing over.
+    var readings: [String: String]?
 
     /// The state saved in `file`, or a fresh one.
     static func load(from file: URL) -> LoreSyncState {
@@ -24,6 +28,24 @@ struct LoreSyncState: Codable {
         record.encodeSystemFields(with: archiver)
         archiver.finishEncoding()
         systemFields[record.recordID.recordName] = archiver.encodedData
+        readings = (readings ?? [:]).merging([record.recordID.recordName: LoreRecordCoder.reading(in: record)]) { $1 }
+    }
+
+    /// Forgets the server's copy of a record that is gone.
+    mutating func forget(_ recordID: CKRecord.ID) {
+        systemFields[recordID.recordName] = nil
+        readings?[recordID.recordName] = nil
+    }
+
+    /// Forgets all the server held, after the account changed or the zone was deleted.
+    mutating func forgetAll() {
+        systemFields = [:]
+        readings = nil
+    }
+
+    /// Whether the server is known to hold this reading of the book.
+    func isUploaded(_ lore: BookLore) -> Bool {
+        readings?[LoreRecordCoder.recordID(of: lore.title).recordName] == LoreRecordCoder.reading(of: lore)
     }
 
     /// The server's last known copy of a record, with its system fields only; nil when none is known.

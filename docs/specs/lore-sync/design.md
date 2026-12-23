@@ -5,9 +5,24 @@
 `readerVersion` wins; otherwise compare `sourceDate` (nil is oldest), then `readerVersion`, then `importedAt`. `LoreStore.merge(_:)` applies
 it to records from another device, keeps the local `location` when the digests match, saves, and returns the titles
 that changed. `readIfNew` skips a book whose stored record has a `readerVersion` above `BookReader.version`.
+It also skips a PDF of an older edition than a record from another device (one without a `location`), which would win
+again at every sync; a book read here gives way to any PDF put in its place. Adding such an older PDF by hand says "No
+new sourcebooks found."
 
-`LoreStore`'s reads (`addFiles`, `importFolder`, `addNewFiles`) already return the titles they read; those are the
-records to upload.
+A raised `BookReader.version` reads books again at launch (`addNewFiles`): those in the watched folders, then those the
+user chose one by one, found by the record's `location`. A book whose PDF isn't found keeps its record until a device
+that has the PDF reads it, or the user adds it again. Version 5 changes how a book is read, not the record, so apps up
+to 2.1.0, which read with version 4, show its records and keep them over their own reading of the same PDF. With two
+editions of a book, an app of either version can win, by the edition.
+
+`LoreStore`'s reads (`addFiles`, `importFolder`, `addNewFiles`) go to the store once a book, so
+syncing and the pages get their turn in between, and save each book as it finishes, then report it to `LoreSync`, which
+queues it: reading many books takes minutes, and closing the app loses only the one being read. When it is sent is the
+engine's choice, so nothing depends on it: `LoreSyncState` remembers which reading of each book (digest and reader
+version) the server last confirmed, and whenever syncing starts, each book that differs from that is queued. That also
+covers books read while iCloud was off. At
+launch (`SourcebookModel.launch`) the stored lore is shown and syncing starts before books are read, so the pages have
+their lore meanwhile and what is read at launch is queued too.
 
 ## Records (`LoreSync`)
 `LoreRecordCoder` maps a `BookLore` to a `CKRecord` of type `BookLore` in the zone `Lore` and back:
