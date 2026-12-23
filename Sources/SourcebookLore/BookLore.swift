@@ -57,8 +57,9 @@ public struct BookLore: Codable, Equatable, Sendable {
 public struct BookReader: Sendable {
     /// Raised when the rules for reading books change, so books are read again. 2: creature lore; 3: ancestries'
     /// and classes' Details; 4: a sample per game, whose lore goes only to its own game's entries;
-    /// 5: the fonts' names from the PDF, since a device without the fonts lost bold.
-    public static let version = 5
+    /// 5: the fonts' names from the PDF, since a device without the fonts lost bold; 6: stat lines below a long
+    /// introduction.
+    public static let version = 6
 
     public let list: SourcebookList
     /// The deities, creatures, ancestries and classes, as the catalog names them.
