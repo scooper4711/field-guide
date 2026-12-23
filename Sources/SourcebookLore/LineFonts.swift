@@ -86,6 +86,7 @@ final class LineFonts {
             place += character.utf16.count
             let known = character.isWhitespace ? nil : font(at: range, by: reader)
             let name = known ?? pieces.last?.font ?? run.font
+            if known == nil, pieces.isEmpty, !character.isWhitespace { unmatched += 1 }
             if pieces.last?.font == name {
                 pieces[pieces.count - 1].text.append(character)
             } else {
