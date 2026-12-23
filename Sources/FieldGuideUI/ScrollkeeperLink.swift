@@ -4,8 +4,13 @@ import TablesideShared
 
 /// Scrollkeeper as Field Guide sees it, following its app-handoff contract: Field Guide asks for the list of titles
 /// the user owns, which Scrollkeeper hands over as a file, and asks it to open a title, whose PDFs Scrollkeeper
-/// downloads when needed and opens in Field Guide. Only Scrollkeeper for the Mac answers these requests; on the iPad
-/// Field Guide reads the library list Scrollkeeper keeps in the Tableside Toolkit's App Group instead.
+/// downloads when needed and opens in Field Guide. Only Scrollkeeper for the Mac answers these requests. On the iPad
+/// Field Guide reads the library list Scrollkeeper keeps in the Tableside Toolkit's App Group instead, and a request
+/// brings Scrollkeeper forward to download the title: nothing comes back, so Field Guide looks in the list again when
+/// the user returns (`takeArrivals()`).
+///
+/// The kit's `ScrollkeeperBridge` is for an app that opens one title at a time. Field Guide follows many books and
+/// whether each has been read, so it keeps a link of its own over the kit's launchers.
 @MainActor
 @Observable
 public final class ScrollkeeperLink {
@@ -17,31 +22,38 @@ public final class ScrollkeeperLink {
     public private(set) var owned: [String: Bool] = [:]
     /// The SKU of the title Field Guide asked Scrollkeeper for, and how that is going.
     public private(set) var requested: (sku: String, status: String)?
+    /// True when Scrollkeeper is there to download a title (`download(sku:)`), as of the last look at its library.
+    public private(set) var downloadsOnRequest = false
+    /// The titles Scrollkeeper was sent to download without telling Field Guide when it's done, by SKU.
+    @ObservationIgnored private var awaited: Set<String> = []
     @ObservationIgnored private let launcher: ApplicationLauncher?
 
     public init(launcher: ApplicationLauncher?) {
         self.launcher = launcher
+        downloadsOnRequest = isInstalled
     }
 
-    /// The link over the system's apps: on the Mac, `NSWorkspace`; on the iPad, none.
+    /// The link over the system's apps: on the Mac, `NSWorkspace`; on the iPad, `UIApplication`. Scrollkeeper's
+    /// folder can outlive the app there, and versions before 2.0.1 take no links, so the launcher isn't given the
+    /// folder: Scrollkeeper then counts as installed only when its link opens.
     public static func standard() -> ScrollkeeperLink {
         #if os(macOS)
         ScrollkeeperLink(launcher: WorkspaceLauncher())
         #else
-        ScrollkeeperLink(launcher: nil)
+        ScrollkeeperLink(launcher: PadLauncher(scrollkeeperFolder: nil))
         #endif
     }
 
     public var isInstalled: Bool { launcher?.isInstalled(Self.bundleIdentifier) ?? false }
 
-    /// True when Scrollkeeper downloads a title on request (`open(sku:)`): on the Mac. On the iPad the user
-    /// downloads it in Scrollkeeper.
-    public var downloadsOnRequest: Bool { launcher != nil }
+    /// True when Scrollkeeper works in the background and hands over what it's asked for: on the Mac.
+    public var answersRequests: Bool { launcher?.takesRequests ?? false }
 
     /// Takes what the user owns from Scrollkeeper's library list in its App Group folder, without asking
     /// Scrollkeeper: every title it lists is owned, and downloaded when an up-to-date copy is on disk. Leaves
     /// `owned` as it is when there is no list Field Guide can read.
     public func readSharedLibrary(in folder: URL? = ToolkitGroup.scrollkeeperFolder()) {
+        downloadsOnRequest = isInstalled
         guard let folder, case let .loaded(library) = ScrollkeeperLibrary.read(from: folder) else { return }
         owned = Dictionary(library.titles.map { ($0.sku, $0.downloaded) }) { first, _ in first }
     }
@@ -60,14 +72,30 @@ public final class ScrollkeeperLink {
 
     /// Asks Scrollkeeper, staying in the background, to hand over the list of titles.
     public func requestIndex() {
-        guard isInstalled else { return }
+        guard answersRequests, isInstalled else { return }
         launcher?.openInBackground(Self.requestURL(host: "index", sku: nil))
     }
 
-    /// Asks Scrollkeeper to download the title when needed and open its PDFs in Field Guide.
-    public func open(sku: String) {
+    /// Asks Scrollkeeper to download the title when needed and open its PDFs in Field Guide, or where it doesn't
+    /// answer, brings it forward to download the title there.
+    public func download(sku: String) {
+        guard answersRequests else {
+            awaited.insert(sku)
+            launcher?.openInForeground(Self.requestURL(host: "download", sku: sku))
+            return
+        }
         requested = (sku, "Asking Scrollkeeper…")
         launcher?.openInBackground(Self.requestURL(host: "open", sku: sku))
+    }
+
+    /// Looks in Scrollkeeper's library for the titles it was brought forward for, and says whether any is there now;
+    /// each is told once. One it is still downloading stays awaited.
+    public func takeArrivals(in folder: URL? = ToolkitGroup.scrollkeeperFolder()) -> Bool {
+        guard !awaited.isEmpty else { return false }
+        readSharedLibrary(in: folder)
+        let arrived = awaited.filter { owned[$0] == true }
+        awaited.subtract(arrived)
+        return !arrived.isEmpty
     }
 
     /// Reads the list Scrollkeeper handed over: `{ "formatVersion": 1, "titles": [{ "sku", "downloaded" }] }`.

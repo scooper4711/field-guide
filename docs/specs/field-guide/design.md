@@ -212,7 +212,9 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
   names, so italic belongs to the text around it; and a bold heading ends a creature's prose only in the stat blocks'
   family, since an adventure sets headings in its prose in another ("Campaign Role"). `DeityWriteups` finds deities' headings (1.4 times the body size,
   or 1.15 times in capitals, as Starfinder Player Core sets them), reads each page in column order and hands the
-  section to `WriteupReader` (header: title, descriptor, stat lines; prose: `ParagraphReader`, up to the first
+  section to `WriteupReader` (header: title, descriptor, stat lines, where the descriptor is all the prose above the
+  first known stat line, up to 17 lines in Starfinder Player Core, with nothing else in between: Starfinder GM Core
+  goes on with the next deity, whose stat lines would be taken; prose: `ParagraphReader`, up to the first
   subheading, a paragraph ending on a short line or starting indented) and `IntercessionReader` (boons and
   curses by their labels). `DeityTable` reads tables such as the Web Supplement's: a header of capitals read a
   word at a time (`TableHeader`), each column selected by its rectangle so neighbors can't run together, and
@@ -220,7 +222,10 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
   `FieldGuideLoreSurvey` reads a whole library once, `LoreSourceChooser` picks each deity's sources, and the
   result ships as `sourcebooks.json`. On the device, `LoreStore` (an actor) reads the books the user adds or
   Scrollkeeper's folder holds (`SourcebookIdentifier`, `BookReader`) into `lore.json`, and `SourcebookModel` gives
-  `PageView` the lore for its tabs (`PageTabs`).
+  `PageView` the lore for its tabs (`PageTabs`). The store gives way after each book, so a PDF added while others
+  are read has its turn then. It tells which book it reads and how many wait (`LoreStore.Reading`): those not stored
+  yet, or read by an older reader. A stored book whose PDF changed is found only at its turn, so it isn't counted.
+  `SourcebookList` keeps its books by every name they go by, since each creature in the catalog asks for its book.
 - Creature lore: `CreatureWriteups` reads pages in column order (`ColumnOrder` splits a wide column from a
   narrow sidebar where the fewest lines cross), finds stat block headings ("NAME CREATURE n", the level perhaps on
   the next line) and walks back to the heading naming the creature, else the nearest heading. Headings are told by
@@ -253,8 +258,13 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
   broken, hyphenated and run-together words, split paragraphs and stray characters.
 - `ScrollkeeperLink` follows Scrollkeeper's app-handoff contract (`scrollkeeper://index` and `open`, the
   `scrollkeeperindex` list, `fieldguide://handoff` status links), as Pluck's bridge does; the Mac's Info.plist
-  declares the types and scheme. Scrollkeeper for the iPad doesn't answer handoffs, so there it's never installed
-  and `downloadsOnRequest` is false. `readSharedLibrary(in:)` reads `library.json` in
+  declares the types and scheme. Scrollkeeper for the iPad answers nothing: `download(sku:)` opens
+  `scrollkeeper://download` in front (the kit's `PadLauncher`), and `takeArrivals(in:)` looks for the title in the
+  shared list when the app is active again; `FieldGuideApp` then imports Scrollkeeper's folder. An awaited title is
+  forgotten when the app ends, since the next launch reads new files in
+  the watched folders, and a book anywhere else shows Process. The launcher isn't
+  given Scrollkeeper's folder, which can outlive the app, so only a link that opens counts as installed.
+  `step(for:)` gives each row's button or note (`SourcebookStep`). `readSharedLibrary(in:)` reads `library.json` in
   `ToolkitGroup.scrollkeeperFolder()` (tabletop-kit's `ScrollkeeperLibrary`): every title listed is owned, and
   downloaded when an up-to-date copy is on disk. Sourcebooks reads it when it opens, before asking for the index.
 - `CatalogStore` (`@Observable`) holds the system, category, query and results, and keeps the system and
