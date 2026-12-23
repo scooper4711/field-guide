@@ -68,9 +68,11 @@ final class LineFonts {
         return Array(places)
     }
 
-    /// The horizontal text drawn in `area`, a line's bounds.
-    private func spans(in area: CGRect, of reader: PageFontReader) -> [FontSpan] {
-        reader.graphics.fontSpans.filter { span in
+    /// The horizontal text drawn in `bounds`, a line's bounds as PDFKit gives them. The reader's text is upright, also
+    /// on a page that is stored turned, so they are turned the same way first.
+    private func spans(in bounds: CGRect, of reader: PageFontReader) -> [FontSpan] {
+        let area = bounds.applying(reader.upright)
+        return reader.graphics.fontSpans.filter { span in
             span.isHorizontal && span.start.y >= area.minY - 1 && span.start.y <= area.maxY
                 && span.end.x >= area.minX && span.start.x <= area.maxX
         }

@@ -7,6 +7,22 @@ import SourcebookLoreTestSupport
 /// without bold, as an iPad does for a rulebook's fonts, also on a Mac that has those installed (#230).
 struct UninstalledFontPDF {
     var pages: [[PDFFixture.Piece]]
+    var turn = Turn.none
+
+    /// How a page is stored turned: the angle a viewer turns it by, and the matrix its text is drawn with so that the
+    /// viewer shows it upright.
+    enum Turn: String, CaseIterable {
+        case none = "", quarter = "/Rotate 90", half = "/Rotate 180", threeQuarters = "/Rotate 270"
+
+        var matrix: String {
+            switch self {
+            case .none: "1 0 0 1 0 0"
+            case .quarter: "0 1 -1 0 600 0"
+            case .half: "-1 0 0 -1 600 780"
+            case .threeQuarters: "0 -1 1 0 0 780"
+            }
+        }
+    }
 
     func document() -> PDFDocument? { PDFDocument(data: data) }
 
@@ -17,9 +33,9 @@ struct UninstalledFontPDF {
             Self.font("Madeup-Bold"), Self.font("Madeup-Regular")
         ]
         for (index, pieces) in pages.enumerated() {
-            let content = pieces.map(Self.commands).joined(separator: "\n")
-            objects.append("<</Type/Page/Parent 2 0 R/MediaBox[0 0 600 780]/Contents \(6 + index * 2) 0 R"
-                           + "/Resources<</Font<</B 3 0 R/R 4 0 R>>>>>>")
+            let content = "\(turn.matrix) cm\n" + pieces.map(Self.commands).joined(separator: "\n")
+            objects.append("<</Type/Page/Parent 2 0 R/MediaBox[0 0 600 780]\(turn.rawValue)"
+                           + "/Contents \(6 + index * 2) 0 R/Resources<</Font<</B 3 0 R/R 4 0 R>>>>>>")
             objects.append("<</Length \(content.utf8.count)>>stream\n\(content)\nendstream")
         }
         return Self.file(of: objects)
