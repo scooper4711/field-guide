@@ -13,12 +13,14 @@ let package = Package(
         .executable(name: "FieldGuideLorespire", targets: ["FieldGuideLorespire"])
     ],
     dependencies: [
-        .package(url: "https://github.com/scooper4711/tabletop-kit.git", from: "1.42.0")
+        .package(url: "https://github.com/scooper4711/tabletop-kit.git", from: "1.50.0")
     ],
     targets: [
         .target(name: "FieldGuideKit"),
-        .target(name: "SourcebookLore", dependencies: [.product(name: "ArtExtraction", package: "tabletop-kit")],
-                resources: [.process("Resources")]),
+        .target(name: "SourcebookLore", dependencies: [
+            .product(name: "ArtExtraction", package: "tabletop-kit"),
+            .product(name: "PDFKitSafety", package: "tabletop-kit")
+        ], resources: [.process("Resources")]),
         .executableTarget(name: "FieldGuideLoreSurvey",
                           dependencies: ["SourcebookLore", "SourcebookLoreTestSupport", "FieldGuideKit"]),
         .target(name: "CompendiumImport", dependencies: [
