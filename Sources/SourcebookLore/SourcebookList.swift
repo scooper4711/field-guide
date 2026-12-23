@@ -33,12 +33,6 @@ public struct Sourcebook: Codable, Equatable, Hashable, Sendable, Identifiable {
         self.isLegacy = isLegacy
     }
 
-    /// True when `name`, a file's or folder's name or a PDF's copyright line, names this product.
-    public func isNamed(_ name: String) -> Bool {
-        let key = Self.key(name)
-        return ([title] + aliases).contains { Self.key($0) == key }
-    }
-
     /// A name without the "PDF", "Single File" and SKU decorations Paizo's file names add, as a match key.
     static func key(_ name: String) -> String {
         var name = name.replacingOccurrences(of: #"\.pdf$"#, with: "", options: [.regularExpression, .caseInsensitive])
@@ -96,7 +90,9 @@ public struct SourcebookList: Codable, Equatable, Sendable {
     /// The new editions, which come first in `pathfinderBestiaries`.
     static let newEditions: Set<String> = ["Pathfinder Monster Core", "Pathfinder Monster Core 2"]
 
-    public var books: [Sourcebook]
+    public var books: [Sourcebook] {
+        didSet { names = BookNames(books) }
+    }
     /// The sources of each deity's lore, by entry ID.
     public var deities: [String: LoreSources]
     /// The bestiary creature whose lore each adventure creature shares, by entry ID.
@@ -104,6 +100,11 @@ public struct SourcebookList: Codable, Equatable, Sendable {
     /// The volumes a compilation collects ("Pathfinder Season of Ghosts Hardcover Compilation" collects #196–199),
     /// by the compilation's title: a user with the volumes has its lore.
     public var volumes: [String: [String]]
+    private var names: BookNames
+
+    private enum CodingKeys: CodingKey {
+        case books, deities, creatures, volumes
+    }
 
     public init(books: [Sourcebook] = [], deities: [String: LoreSources] = [:],
                 creatures: [String: CreatureSource] = [:], volumes: [String: [String]] = [:]) {
@@ -111,6 +112,7 @@ public struct SourcebookList: Codable, Equatable, Sendable {
         self.deities = deities
         self.creatures = creatures
         self.volumes = volumes
+        names = BookNames(books)
     }
 
     /// Reads a list, which a version before creature lore wrote without `creatures` and `volumes`.
@@ -120,6 +122,7 @@ public struct SourcebookList: Codable, Equatable, Sendable {
         deities = try container.decode([String: LoreSources].self, forKey: .deities)
         creatures = try container.decodeIfPresent([String: CreatureSource].self, forKey: .creatures) ?? [:]
         volumes = try container.decodeIfPresent([String: [String]].self, forKey: .volumes) ?? [:]
+        names = BookNames(books)
     }
 
     /// The books a creature Foundry credits to `credited` may take its lore from, best first: for a bestiary, the
@@ -152,16 +155,31 @@ public struct SourcebookList: Codable, Equatable, Sendable {
     /// The title of the book Foundry credits as `credited`: Foundry credits some books under two titles, one of them
     /// listed as the other's alias.
     public func title(of credited: String) -> String {
-        books.first { $0.title == credited }?.title ?? book(named: credited)?.title ?? credited
+        names.titles.contains(credited) ? credited : book(named: credited)?.title ?? credited
     }
 
     /// The book `name` (a file's or folder's name, or a copyright line) names, if any.
     public func book(named name: String) -> Sourcebook? {
-        books.first { $0.isNamed(name) }
+        names.books[Sourcebook.key(name)]
     }
 
     /// The deities whose stat lines or prose `book` supplies, by entry ID.
     public func deities(from book: Sourcebook) -> [String: LoreSources] {
         deities.filter { $0.value.books.contains(book.title) }
+    }
+}
+
+/// The books by every name they go by, made once for a list: launching asks for the book of each creature in the
+/// catalog, and making a name's key takes three regular expressions (#233).
+private struct BookNames: Equatable, Sendable {
+    let titles: Set<String>
+    /// By the names' keys; of two books with the same name, the first in the list.
+    let books: [String: Sourcebook]
+
+    init(_ books: [Sourcebook]) {
+        titles = Set(books.map(\.title))
+        self.books = Dictionary(books.flatMap { book in
+            ([book.title] + book.aliases).map { (Sourcebook.key($0), book) }
+        }) { first, _ in first }
     }
 }
