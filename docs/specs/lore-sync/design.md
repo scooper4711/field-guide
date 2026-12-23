@@ -5,6 +5,13 @@
 `readerVersion` wins; otherwise compare `sourceDate` (nil is oldest), then `readerVersion`, then `importedAt`. `LoreStore.merge(_:)` applies
 it to records from another device, keeps the local `location` when the digests match, saves, and returns the titles
 that changed. `readIfNew` skips a book whose stored record has a `readerVersion` above `BookReader.version`.
+It also skips a PDF of an older edition than the stored record's, which would win again at every sync.
+
+A raised `BookReader.version` reads books again at launch (`addNewFiles`): those in the watched folders, then those the
+user chose one by one, found by the record's `location`. A book whose PDF isn't found keeps its record until a device
+that has the PDF reads it, or the user adds it again. Version 5 changes how a book is read, not the record, so apps up
+to 2.1.0, which read with version 4, show its records and keep them over their own reading of the same PDF. With two
+editions of a book, an app of either version can win, by the edition.
 
 `LoreStore`'s reads (`addFiles`, `importFolder`, `addNewFiles`) already return the titles they read; those are the
 records to upload.

@@ -1,0 +1,66 @@
+import Foundation
+import Testing
+@testable import SourcebookLore
+
+@Suite("Reading a book again after the reader changed")
+struct ReadingAgainTests {
+    typealias Books = LoreStoreTests
+
+    /// A folder with a book, chosen by the user and read by the reader before this one.
+    private struct Library {
+        let folder = try! Books.temporaryFolder() // swiftlint:disable:this force_try
+        var storeFolder: URL { folder.appendingPathComponent("Store") }
+        let file: URL
+
+        init() async throws {
+            file = try Books.writeBook(named: "Test Gods.pdf", in: folder)
+            _ = try await store().addFiles([file], subjects: Books.subjects)
+            try change("readerVersion", to: BookReader.version - 1)
+        }
+
+        func store() throws -> LoreStore { try LoreStore(folder: storeFolder, list: Books.list) }
+
+        /// Changes the book's stored record, as an older app or another device would have left it.
+        func change(_ key: String, to value: Any) throws {
+            let url = storeFolder.appendingPathComponent("lore.json")
+            var stored = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any] ?? [:]
+            var books = stored["books"] as? [String: [String: Any]] ?? [:]
+            books[Books.book.title]?[key] = value
+            stored["books"] = books
+            try JSONSerialization.data(withJSONObject: stored).write(to: url)
+        }
+    }
+
+    @Test("A book the user chose is read again once, also after its PDF is renamed")
+    func chosen() async throws {
+        let library = try await Library()
+        defer { try? FileManager.default.removeItem(at: library.folder) }
+        try FileManager.default.moveItem(at: library.file, to: library.folder.appendingPathComponent("Renamed.pdf"))
+        let store = try library.store()
+        #expect(await store.books[Books.book.title]?.readerVersion == BookReader.version - 1)
+        #expect(try await store.addNewFiles(subjects: Books.subjects) == [Books.book.title])
+        #expect(await store.books[Books.book.title]?.readerVersion == BookReader.version)
+        #expect(try await store.addNewFiles(subjects: Books.subjects).isEmpty)
+    }
+
+    @Test("A book whose PDF is gone keeps its lore")
+    func gone() async throws {
+        let library = try await Library()
+        defer { try? FileManager.default.removeItem(at: library.folder) }
+        try FileManager.default.removeItem(at: library.file)
+        let store = try library.store()
+        #expect(try await store.addNewFiles(subjects: Books.subjects).isEmpty)
+        #expect(await store.lore(of: "id.abadar")?.paragraphs.isEmpty == false)
+    }
+
+    @Test("An older edition isn't read over a newer one, whose record would win again at every sync")
+    func olderEdition() async throws {
+        let library = try await Library()
+        defer { try? FileManager.default.removeItem(at: library.folder) }
+        try library.change("sourceDate", to: Date.now.addingTimeInterval(86_400).timeIntervalSinceReferenceDate)
+        try library.change("sourceDigest", to: "newer")
+        let store = try library.store()
+        #expect(try await store.addNewFiles(subjects: Books.subjects).isEmpty)
+        #expect(await store.books[Books.book.title]?.sourceDigest == "newer")
+    }
+}

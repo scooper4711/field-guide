@@ -104,11 +104,21 @@ public actor LoreStore {
         return read
     }
 
-    /// Reads the sourcebooks that have appeared in the watched folders, or changed, or that an older reader read.
+    /// Reads the sourcebooks that have appeared in the watched folders, or changed, and those an older reader read,
+    /// in a watched folder or chosen by the user.
     public func addNewFiles(subjects: LoreSubjects) throws -> [String] {
         let read = stored.watchedFolders.flatMap { $0.withAccess { readFolder($0, subjects: subjects) } ?? [] }
+        let readAgain = readOutdatedBooks(subjects: subjects)
         try save()
-        return read
+        return read + readAgain
+    }
+
+    /// Reads again the books an older reader read from a PDF on this device, where the PDF is still found. The watched
+    /// folders come first, so these are the PDFs the user chose one by one.
+    private func readOutdatedBooks(subjects: LoreSubjects) -> [String] {
+        stored.books.values.filter { $0.readerVersion < BookReader.version }.sorted { $0.title < $1.title }
+            .compactMap(\.location)
+            .compactMap { $0.withAccess { readIfNew($0, subjects: subjects, openingToIdentify: true) } ?? nil }
     }
 
     public func unwatch(_ path: String) throws {
@@ -147,6 +157,8 @@ public actor LoreStore {
         if let existing = stored.books[book.title] {
             // A newer app's reading, from another device, is better than this app's.
             if existing.readerVersion > BookReader.version { return nil }
+            // Another device's newer edition would win over this one again, at every sync.
+            if BookReader.date(of: document) ?? .distantPast < existing.sourceDate ?? .distantPast { return nil }
             if existing.readerVersion == BookReader.version, let digest = try? BookReader.digest(of: file),
                digest == existing.sourceDigest { return nil }
         }
