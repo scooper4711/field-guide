@@ -1,6 +1,7 @@
 import XCTest
 
-/// The filters open in a popover from the list's Filters button: typing part of a trait suggests it, a suggestion
+/// The filters open from the list's Filters button, on the iPad in a sheet in the middle of the screen: typing part
+/// of a trait suggests it, a suggestion
 /// becomes a chip, and the list narrows to it; Clear Filters lists everything again.
 final class FilterPopoverUITests: XCTestCase {
     private var app: XCUIApplication!
@@ -36,5 +37,21 @@ final class FilterPopoverUITests: XCTestCase {
         app.buttons["FilterView.clear"].tap()
         XCTAssertFalse(app.buttons["Remove Agile"].waitForExistence(timeout: 2), app.debugDescription)
         XCTAssertEqual(count.label, everything, app.debugDescription)
+    }
+
+    /// On the iPad the filters open in a sheet sized to them, which Done closes (#152).
+    func testDoneClosesTheFiltersSheet() {
+        app.launch()
+        let filters = app.buttons["Filters"].firstMatch
+        XCTAssertTrue(filters.waitForExistence(timeout: 15), app.debugDescription)
+        filters.tap()
+        let done = app.buttons["FilterView.done"]
+        XCTAssertTrue(done.waitForExistence(timeout: 10), app.debugDescription)
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "filters-sheet"
+        shot.lifetime = .keepAlways
+        add(shot)
+        done.tap()
+        XCTAssertTrue(done.waitForNonExistence(timeout: 5), "Done left the filters open")
     }
 }
