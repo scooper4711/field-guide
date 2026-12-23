@@ -56,8 +56,9 @@ public struct BookLore: Codable, Equatable, Sendable {
 /// Reads a sourcebook's lore for the deities `sourcebooks.json` assigns it.
 public struct BookReader: Sendable {
     /// Raised when the rules for reading books change, so books are read again. 2: creature lore; 3: ancestries'
-    /// and classes' Details; 4: a sample per game, whose lore goes only to its own game's entries.
-    public static let version = 4
+    /// and classes' Details; 4: a sample per game, whose lore goes only to its own game's entries;
+    /// 5: the fonts' names from the PDF, since a device without the fonts lost bold.
+    public static let version = 5
 
     public let list: SourcebookList
     /// The deities, creatures, ancestries and classes, as the catalog names them.
@@ -75,10 +76,14 @@ public struct BookReader: Sendable {
     public func read(_ book: Sourcebook, from document: PDFDocument, file: URL) throws -> BookLore {
         let deities = deityLore(of: book, from: document)
         let creatures = book.supplies.contains(.creatureLore) ? CreatureWriteups().writeups(in: document) : [:]
-        let modified = document.documentAttributes?[PDFDocumentAttribute.modificationDateAttribute] as? Date
         return BookLore(title: book.title, location: try? FileReference(file), sourceDigest: try Self.digest(of: file),
-                        sourceDate: modified, readerVersion: Self.version, importedAt: Date(), deities: deities,
-                        creatures: creatures, details: detailsLore(of: book, from: document))
+                        sourceDate: Self.date(of: document), readerVersion: Self.version, importedAt: Date(),
+                        deities: deities, creatures: creatures, details: detailsLore(of: book, from: document))
+    }
+
+    /// When the PDF was last modified, by its own metadata.
+    static func date(of document: PDFDocument) -> Date? {
+        document.documentAttributes?[PDFDocumentAttribute.modificationDateAttribute] as? Date
     }
 
     /// The Details of the ancestries and classes Foundry credits to the book (to a sample, every one of its game it

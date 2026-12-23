@@ -19,7 +19,8 @@ let package = Package(
         .target(name: "FieldGuideKit"),
         .target(name: "SourcebookLore", dependencies: [
             .product(name: "ArtExtraction", package: "tabletop-kit"),
-            .product(name: "PDFKitSafety", package: "tabletop-kit")
+            .product(name: "PDFKitSafety", package: "tabletop-kit"),
+            .product(name: "PageFonts", package: "tabletop-kit")
         ], resources: [.process("Resources")]),
         .executableTarget(name: "FieldGuideLoreSurvey",
                           dependencies: ["SourcebookLore", "SourcebookLoreTestSupport", "FieldGuideKit"]),

@@ -8,7 +8,7 @@ import PDFKitSafety
 /// A stretch of a line set in one font.
 public struct TextRun: Equatable, Sendable {
     public var text: String
-    /// The font's PostScript name, such as "GoodOT-Bold".
+    /// The font's name in the PDF, such as "GoodOT-Bold".
     public var font: String
     public var size: CGFloat
 
@@ -19,6 +19,9 @@ public struct TextRun: Equatable, Sendable {
     }
 
     public var isBold: Bool { font.localizedCaseInsensitiveContains("bold") }
+
+    /// The font's name without its style: "SabonLTStd" for both "SabonLTStd-Roman" and "SabonLTStd-Italic".
+    public var family: String { font.split(separator: "-").first.map(String.init) ?? font }
 }
 
 /// One line of a page's text, in reading order, with where it is on the page.
@@ -40,12 +43,15 @@ public struct TextLine: Equatable, Sendable {
     }
 
     /// The font of the line's first letters.
-    public var font: String { runs.first { !$0.text.trimmingCharacters(in: .whitespaces).isEmpty }?.font ?? "" }
+    public var font: String { firstRun?.font ?? "" }
+
+    /// The family of the line's first letters' font, which an italic word at its start doesn't change.
+    public var family: String { firstRun?.family ?? "" }
+
+    private var firstRun: TextRun? { runs.first { !$0.text.trimmingCharacters(in: .whitespaces).isEmpty } }
 
     /// True when the line starts with a bold run, as a stat line's label does.
-    public var startsBold: Bool {
-        runs.first { !$0.text.trimmingCharacters(in: .whitespaces).isEmpty }?.isBold ?? false
-    }
+    public var startsBold: Bool { firstRun?.isBold ?? false }
 }
 
 /// A word of a page's text and where it is.
@@ -80,17 +86,18 @@ public enum PageText {
         let area = rect ?? page.bounds(for: .mediaBox)
         guard let selection = page.selection(for: area) else { return [] }
         let pageText = (selection.string?.contains(pictureCharacter) == true ? page.string : nil) as NSString?
+        let fonts = LineFonts(page)
         var failures: [any Error] = []
         defer { if let first = failures.first { report(failures.count, first) } }
         return selection.selectionsByLine().compactMap { line in
-            let runs = textSelections(of: line, on: page, pageText: pageText).compactMap { piece in
+            let runs = textSelections(of: line, on: page, pageText: pageText).flatMap { piece in
                 do {
-                    return try text(piece)
+                    return fonts.runs(of: try text(piece), from: piece)
                 } catch {
                     failures.append(error)
-                    return nil
+                    return []
                 }
-            }.flatMap(runs(of:)).compactMap(withoutPictures)
+            }.compactMap(withoutPictures)
             guard runs.contains(where: { !$0.text.trimmingCharacters(in: .whitespaces).isEmpty }) else { return nil }
             return TextLine(runs: runs, bounds: line.bounds(for: page))
         }
