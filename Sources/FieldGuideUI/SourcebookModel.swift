@@ -53,8 +53,11 @@ public final class SourcebookModel {
         self.folder = folder
     }
 
-    /// The model over the store in `Application Support/Field Guide/Sourcebooks`.
+    /// The model over the store in `Application Support/Field Guide/Sourcebooks`, or a UI test's (`LaunchSourcebook`).
     public static func standard() -> SourcebookModel {
+        #if DEBUG
+        if let book = LaunchSourcebook() { return book.model() }
+        #endif
         let folder = URL.applicationSupportDirectory.appendingPathComponent("Field Guide/Sourcebooks")
         return SourcebookModel(store: try? LoreStore(folder: folder), folder: folder)
     }

@@ -27,6 +27,11 @@ public struct FieldGuideApp: App {
                 .environment(scrollkeeper)
                 .task {
                     showAddedEntries()
+                    #if DEBUG
+                    if let book = LaunchSourcebook() {
+                        return await book.read(into: sourcebooks, subjects: store.loreSubjects())
+                    }
+                    #endif
                     pdfArt.startFollowingSharedLibrary()
                     pdfArt.startCloudSync()
                     await pdfArt.refresh(addingNew: true)
