@@ -44,4 +44,16 @@ struct ColumnChoiceTests {
         columns.selectionChanged(to: "another")
         #expect(columns.visibility == .detailOnly)
     }
+
+    @Test("Columns the system hid at launch show again, but not once an entry is chosen")
+    func hiddenAtLaunch() {
+        var columns = ColumnChoice(selection: nil)
+        columns.visibility = .doubleColumn
+        columns.showEveryColumnAgain()
+        #expect(columns.visibility == .all)
+        columns.selectionChanged(to: "entry")
+        columns.visibility = .doubleColumn
+        columns.showEveryColumnAgain()
+        #expect(columns.visibility == .doubleColumn)
+    }
 }

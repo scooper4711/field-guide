@@ -22,18 +22,54 @@ struct ColumnChoice: Equatable {
             showedForNoEntry = false
         }
     }
+
+    /// Shows every column again after the system hid some at launch, unless an entry has been chosen meanwhile.
+    mutating func showEveryColumnAgain() {
+        if showedForNoEntry { visibility = .all }
+    }
 }
 
 extension View {
-    /// Sets the split view's visibility again once it is on screen: SwiftUI ignores the starting one on an iPad in
-    /// portrait, which on a new install hid the categories while nothing was chosen (#42). The detour through another
-    /// value makes SwiftUI see a change.
-    func reapplyingStartingVisibility(_ columns: Binding<ColumnChoice>) -> some View {
-        task {
-            let wanted = columns.wrappedValue.visibility
-            columns.wrappedValue.visibility = wanted == .all ? .automatic : .all
-            await Task.yield()
-            columns.wrappedValue.visibility = wanted
-        }
+    /// Shows every column at launch on an iPad held upright too (#42, #276). The Mac shows them by itself.
+    func keepingEveryColumnAtLaunch(_ columns: Binding<ColumnChoice>) -> some View {
+        #if os(iOS)
+        modifier(EveryColumnAtLaunch(columns: columns))
+        #else
+        self
+        #endif
     }
 }
+
+#if os(iOS)
+/// In a window taller than wide, the system answers a launch that asks for every column with the list and the entry
+/// alone, a moment after the views are on screen. Asking again works only after that answer, which on the first launch
+/// after an install took up to two seconds in a simulator.
+private struct EveryColumnAtLaunch: ViewModifier {
+    @Binding var columns: ColumnChoice
+    @State private var isTall = false
+
+    func body(content: Content) -> some View {
+        content
+            .onGeometryChange(for: Bool.self) { $0.size.height > $0.size.width } action: { isTall = $0 }
+            .task {
+                guard columns.visibility == .all, await systemHidesColumns() else { return }
+                // The answer is still being carried out, which would swallow a change made at once.
+                try? await Task.sleep(for: .milliseconds(100))
+                columns.showEveryColumnAgain()
+            }
+    }
+
+    /// Waits for the system's answer. A wide window may get none, and there it could be the user who hides the
+    /// categories, so the wait is short: three seconds instead of fifteen.
+    private func systemHidesColumns() async -> Bool {
+        var tenths = 0
+        while tenths < (isTall ? 150 : 30) {
+            if columns.visibility != .all { return true }
+            try? await Task.sleep(for: .milliseconds(100))
+            if Task.isCancelled { return false }
+            tenths += 1
+        }
+        return false
+    }
+}
+#endif

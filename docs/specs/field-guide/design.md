@@ -288,6 +288,10 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
   the entry when the search opens one. The categories are buttons there rather than the list's selection,
   because a selected category opens its list by itself in a collapsed split view, also when switching the
   system chooses one.
+- `ColumnChoice` shows every column while no entry is chosen. An iPad held upright answers that at launch with the list
+  and the entry alone, a moment after the views are on screen, so `keepingEveryColumnAtLaunch` waits for that answer
+  and asks once more (#276). It waits at most fifteen seconds, or three in a window wider than tall, which may get no
+  answer. `AppFirstLaunchUITests` must launch the app first after its install, or it can't see this.
 - `FIELD_GUIDE_SELECT` opens an entry at launch and `FIELD_GUIDE_DATA` points the Mac build at another data
   folder, for trying pages out from a script.
 - The Mac's store screenshots (`scripts/mac-store-screenshots.sh`) use a copy built with `STORE_SCREENSHOTS=1`:
