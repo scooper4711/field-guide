@@ -27,6 +27,25 @@ final class SourcebooksUITests: XCTestCase {
         keepScreenshot(named: "no-match")
     }
 
+    /// At a large text size the buttons stand under each other; side by side they broke inside words (#240).
+    func testButtonsStandUnderEachOtherAtALargeTextSize() {
+        let app = XCUIApplication()
+        app.launchArguments += ["-system", "pf2e", "-category", "spells", "-UIPreferredContentSizeCategoryName",
+                                "UICTContentSizeCategoryAccessibilityXL"]
+        app.launch()
+        let sourcebooks = app.buttons["Sourcebooks"].firstMatch
+        XCTAssertTrue(sourcebooks.waitForExistence(timeout: 30), app.debugDescription)
+        sourcebooks.tap()
+        XCTAssertTrue(app.navigationBars["Sourcebooks"].waitForExistence(timeout: 15), app.debugDescription)
+        let buttons = ["Import from Scrollkeeper…", "Add PDFs…", "Check Again"].map { app.buttons[$0].firstMatch }
+        // The introduction above the buttons fills a small screen at this size.
+        for _ in 0..<4 where !buttons[2].isHittable { app.swipeUp(velocity: .slow) }
+        keepScreenshot(named: "large-text")
+        for (upper, lower) in zip(buttons, buttons.dropFirst()) {
+            XCTAssertGreaterThanOrEqual(lower.frame.minY, upper.frame.maxY, app.debugDescription)
+        }
+    }
+
     private func keepScreenshot(named name: String) {
         let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         screenshot.name = name

@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   count as two, which showed the button and hid it again at once
 - A page you are reading keeps its place when its lore changes, because its book was read again or lore came from
   another device. It went back to the top
+- In Sourcebooks, the buttons at the top stand under each other when they don't fit side by side, as on an
+  iPhone or with large text. They broke inside words
 - On iPhone, the switch between a page's Overview and Lore, or Details, is no longer squeezed to its first letters by a
   long name
 - Field Guide no longer spends a long time after each launch finding out which book each creature is from, which kept

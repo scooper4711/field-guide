@@ -86,25 +86,42 @@ struct SourcebooksView: View {
                             picturesChanged: Bindable(model).picturesChanged)
     }
 
+    /// Beside each other when each fits on one line, otherwise (large text, or an iPhone) under each other, so that no
+    /// button breaks inside a word.
     private var importButtons: some View {
-        HStack {
-            // Also while sourcebooks are read, which can take minutes a book: a PDF added then is read after the
-            // current one.
-            Group {
-                Button("Import from Scrollkeeper…", systemImage: "books.vertical", action: importFromScrollkeeper)
-                Button("Add PDFs…", systemImage: "doc.badge.plus") { choose(.pdfs) }
+        ViewThatFits(in: .horizontal) {
+            HStack {
+                addButtons
+                Spacer()
+                checkAgainButton
             }
-            .disabled(model.progress != nil)
-            Spacer()
-            Button("Check Again", systemImage: "arrow.clockwise") {
-                Task {
-                    await model.refresh(addingNew: true)
-                    await sourcebooks.refresh(addingNew: true, subjects: store.loreSubjects())
-                }
+            VStack(alignment: .leading, spacing: 12) {
+                addButtons
+                checkAgainButton
             }
-            .disabled(model.progress != nil || sourcebooks.progress != nil)
         }
+        // In a list row, iOS's own label style says it needs only its icon's width, so the row would always "fit".
+        .labelStyle(.titleAndIcon)
         .formRowButtonStyle()
+    }
+
+    /// Also while sourcebooks are read, which can take minutes a book: a PDF added then is read after the current one.
+    private var addButtons: some View {
+        Group {
+            Button("Import from Scrollkeeper…", systemImage: "books.vertical", action: importFromScrollkeeper)
+            Button("Add PDFs…", systemImage: "doc.badge.plus") { choose(.pdfs) }
+        }
+        .disabled(model.progress != nil)
+    }
+
+    private var checkAgainButton: some View {
+        Button("Check Again", systemImage: "arrow.clockwise") {
+            Task {
+                await model.refresh(addingNew: true)
+                await sourcebooks.refresh(addingNew: true, subjects: store.loreSubjects())
+            }
+        }
+        .disabled(model.progress != nil || sourcebooks.progress != nil)
     }
 
     /// Scrollkeeper's downloads are used straight away when they're there (the shared App Group folder first);
