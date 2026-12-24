@@ -22,8 +22,8 @@ enum LoreBooks {
     /// Accessories that share a book's name but hold no stat blocks.
     static let accessories = #"(?i)pawn|battle cards|flip-?mat|map|token|deck|poster|interactive|audio|cards|pregen"#
 
-    /// `list` with the creature and Details books Foundry credits in `repository`, and the bestiary creatures
-    /// adventures' creatures share lore with.
+    /// `list` with the creature and Details books Foundry credits in `repository`, the books `world-places.json` has
+    /// places of, and the bestiary creatures adventures' creatures share lore with.
     static func adding(to list: SourcebookList, repository: URL, catalog: URL) throws -> SourcebookList {
         let creatures = try FoundryCreatures.read(repository: repository)
         let details = try FoundryDetailsPages.read(repository: repository)
@@ -33,6 +33,8 @@ enum LoreBooks {
         let catalog = Catalog(products: products, games: games)
         var list = merge(into: list, titles: Set(creatures.map(\.credited)), supply: .creatureLore, catalog: catalog)
         list = merge(into: list, titles: Set(details.map(\.credited)), supply: .detailsLore, catalog: catalog)
+        list = merge(into: list, titles: Set(WorldPlaces.bundled.places.keys.filter { !SourcebookList.isSample($0) }),
+                     supply: .places, catalog: catalog)
         list.creatures = CreatureLoreMap.sources(of: creatures)
         for title in Set(creatures.map(\.credited)) where title.localizedCaseInsensitiveContains("compilation") {
             list = addingVolumes(of: title, to: list, products: products)

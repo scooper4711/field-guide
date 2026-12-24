@@ -59,6 +59,8 @@ public struct SampleSourcebook: Sendable {
     public var families: [Family]
     public var deities: [String]
     public var details: [Details]
+    /// Regions, found by their bookmarks as Lost Omens: World Guide's are; `world-places.json` lists them too.
+    public var regions: [Region] = []
     /// Each creature's stat block, by name, as Paizo prints it; a creature without one gets placeholder lines.
     public var statBlocks: [String: StatBlock] = [:]
     /// The ORC attribution of the Licensed Material the stat blocks come from; nil when the sample prints none.
@@ -101,13 +103,14 @@ public struct SampleSourcebook: Sendable {
         let pictures = Dictionary(uniqueKeysWithValues: pages.enumerated().map { ($0.offset, $0.element.pictures) })
         var fixture = PDFFixture(pages: pages.map(\.pieces), pictures: pictures)
         fixture.actionIcons = actionIcons
+        fixture.bookmarks = bookmarks(pageCount: pages.count)
         return fixture.data()
     }
 
     func pages(art: [String: CGImage]) -> [Page] {
         [Page(pieces: titlePage())] + families.flatMap { pages(of: $0, art: art) }
             + deities.map { Page(pieces: page(ofDeity: $0)) } + details.map { Page(pieces: page(of: $0)) }
-            + [Page(pieces: copyrightPage())]
+            + regions.flatMap(pages(of:)) + [Page(pieces: copyrightPage())]
     }
 
     private func titlePage() -> [PDFFixture.Piece] {

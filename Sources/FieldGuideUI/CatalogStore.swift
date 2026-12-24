@@ -50,7 +50,7 @@ public final class CatalogStore {
     }
 
     /// Entries from outside the catalog, listed and searched by name with its own: the custom creatures in the
-    /// library the Tableside apps share (shared libraries R4.3).
+    /// library the Tableside apps share (shared libraries R4.3), and the places the user's sourcebooks describe.
     public var addedEntries: [EntrySummary] = [] {
         didSet {
             guard addedEntries != oldValue else { return }
@@ -59,6 +59,9 @@ public final class CatalogStore {
             searchEverything()
         }
     }
+
+    /// The pages of added entries, by ID; an entry without one has an empty page.
+    public var addedPages: [String: String] = [:]
 
     /// The search across every category: its text, and whether it searches the entries' text too.
     public var globalQuery = EntryQuery() {
@@ -103,8 +106,10 @@ public final class CatalogStore {
             applyQuery()
             return
         }
-        entries = EntrySummary.merging(added(in: system, category: category),
-                                       into: (try? catalog.summaries(of: category, in: system)) ?? [])
+        let added = added(in: system, category: category)
+        let listed = (try? catalog.summaries(of: category, in: system)) ?? []
+        // Places come in their book's order, and the catalog has none; the others go among its entries by name.
+        entries = category.sectionOrder == .catalog ? listed + added : EntrySummary.merging(added, into: listed)
         options = FacetOptions(entries: entries, facets: [.rarity, .traits, .source] + category.facets)
         levelRange = category.hasLevels ? FacetOptions.levelRange(of: entries) : nil
         applyQuery()
@@ -178,10 +183,11 @@ public final class CatalogStore {
         return true
     }
 
-    /// An entry's page; an added entry's is empty: the detail view writes a custom creature's from its stat block.
+    /// An entry's page; a custom creature's is empty: the detail view writes it from the stat block.
     public func page(_ id: String) -> EntryPage? {
         if let added = addedEntries.first(where: { $0.id == id }) {
-            return EntryPage(id: id, name: added.name, system: added.system, html: "")
+            return EntryPage(id: id, name: added.name, system: added.system,
+                             html: addedPages[id] ?? "")
         }
         return try? catalog?.page(of: id)
     }

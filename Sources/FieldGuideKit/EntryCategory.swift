@@ -1,11 +1,13 @@
 import Foundation
 
 /// The kinds of entry the app browses: the GM Screen and the Organized Play guides, Foundry's compendium browser
-/// tabs, character options, then the rules journals that are categories of their own and the rest of the journals.
+/// tabs, character options, then the rules journals that are categories of their own and the rest of the journals. The
+/// places of the world aren't in the catalog: they come from the user's sourcebooks.
 public enum EntryCategory: String, CaseIterable, Codable, Sendable, Identifiable {
     case gmScreen, organizedPlay
     case actions, bestiary, campaignFeatures, equipment, feats, hazards, spells
     case conditions, ancestries, heritages, backgrounds, classes, archetypes, deities, domains
+    case world
 
     public var id: String { rawValue }
 
@@ -24,6 +26,7 @@ public enum EntryCategory: String, CaseIterable, Codable, Sendable, Identifiable
         case .ancestries: "Ancestry"
         case .classes: "Class"
         case .deities: "Deity"
+        case .world: "Place"
         case .bestiary: "Creature"
         case .gmScreen: "GM Screen"
         case .organizedPlay: "Organized Play"
@@ -51,6 +54,7 @@ public enum EntryCategory: String, CaseIterable, Codable, Sendable, Identifiable
         case .archetypes: "person.crop.rectangle.stack"
         case .deities: "sun.max"
         case .domains: "circle.hexagongrid"
+        case .world: "map"
         }
     }
 
@@ -58,17 +62,18 @@ public enum EntryCategory: String, CaseIterable, Codable, Sendable, Identifiable
     public var hasLevels: Bool {
         switch self {
         case .gmScreen, .organizedPlay, .actions, .conditions, .ancestries, .heritages, .backgrounds, .classes,
-             .deities, .archetypes, .domains:
+             .deities, .archetypes, .domains, .world:
             false
         default: true
         }
     }
 
     /// How the list orders the sections it shows its entries under, or nil for a flat list: the Organized Play
-    /// guides' parts read in guide order, the GM Screen's journal sections by title.
+    /// guides' parts read in guide order, the world's regions in their book's, the GM
+    /// Screen's journal sections by title.
     public var sectionOrder: SectionOrder? {
         switch self {
-        case .organizedPlay: .catalog
+        case .organizedPlay, .world: .catalog
         case .gmScreen: .title
         default: nil
         }
@@ -77,7 +82,7 @@ public enum EntryCategory: String, CaseIterable, Codable, Sendable, Identifiable
     /// The category's own filters, after level, rarity, traits and source.
     public var facets: [Facet] {
         switch self {
-        case .gmScreen, .organizedPlay: [.section]
+        case .gmScreen, .organizedPlay, .world: [.section]
         case .actions: [.actionType]
         case .bestiary: [.size]
         case .campaignFeatures, .feats: [.featCategory]

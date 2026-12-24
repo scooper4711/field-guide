@@ -1,4 +1,19 @@
 {
+  "Field Guide Sample Monster Core": [
+    {
+      "region": "Old Cheliax",
+      "places": [
+        "Cheliax",
+        "Nidal"
+      ]
+    },
+    {
+      "region": "Saga Lands",
+      "places": [
+        "Varisia"
+      ]
+    }
+  ],
   "Pathfinder Lost Omens World Guide": [
     {
       "region": "Absalom and Starstone Isle",

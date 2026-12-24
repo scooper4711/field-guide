@@ -31,6 +31,17 @@ public struct PDFFixture: Sendable {
         }
     }
 
+    /// A bookmark: its title, and the index of the page it points to.
+    public struct Bookmark: Sendable {
+        public var title: String
+        public var page: Int
+
+        public init(_ title: String, page: Int) {
+            self.title = title
+            self.page = page
+        }
+    }
+
     public var pageSize = CGSize(width: 600, height: 780)
     public var pages: [[Piece]] = []
     /// The pictures on each page, by the page's index; drawn before its text.
@@ -41,6 +52,8 @@ public struct PDFFixture: Sendable {
     /// Whether the pictures and text are tagged as figures and paragraphs, as Paizo's books are. PDFKit then reads
     /// each picture as an object replacement character.
     public var isTagged = false
+
+    public var bookmarks: [Bookmark] = []
 
     public init(pages: [[Piece]], pictures: [Int: [Picture]] = [:]) {
         self.pages = pages
@@ -71,6 +84,7 @@ public struct PDFFixture: Sendable {
         var box = CGRect(origin: .zero, size: pageSize)
         guard let consumer = CGDataConsumer(data: data as CFMutableData),
               let context = CGContext(consumer: consumer, mediaBox: &box, nil) else { return nil }
+        if !bookmarks.isEmpty { CGPDFContextSetOutline(context, outline) }
         for (index, page) in pages.enumerated() {
             context.beginPDFPage(nil)
             for picture in pictures[index, default: []] {
@@ -84,6 +98,13 @@ public struct PDFFixture: Sendable {
         context.closePDF()
         guard let actionIcons else { return data as Data }
         return ActionIconEmbedder(font: actionIcons).embedding(in: data as Data)
+    }
+
+    private var outline: CFDictionary {
+        let children = bookmarks.map { bookmark in
+            [kCGPDFOutlineTitle: bookmark.title, kCGPDFOutlineDestination: bookmark.page + 1] as [CFString: Any]
+        }
+        return [kCGPDFOutlineChildren: children] as CFDictionary
     }
 
     private func tagging(_ type: CGPDFTagType, in context: CGContext, _ drawing: () -> Void) {

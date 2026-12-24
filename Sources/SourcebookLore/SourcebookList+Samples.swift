@@ -1,11 +1,11 @@
 import Foundation
 
 /// The sample sourcebooks (`SampleSourcebook`), one for each game: placeholder text under real creatures', deities',
-/// ancestries' and classes' names, for App Review and anyone without Paizo's books to try reading lore. A sample's
-/// lore goes only to its own game's entries, and comes after any real book's.
+/// ancestries' and classes' names, and in Pathfinder's some places', for App Review and anyone without Paizo's books to
+/// try reading lore. A sample's lore goes only to its own game's entries, and comes after any real book's.
 extension SourcebookList {
-    public static let pathfinderSample = sampleBook(title: "Field Guide Sample Monster Core")
-    public static let starfinderSample = sampleBook(title: "Field Guide Sample Alien Core")
+    public static let pathfinderSample = sampleBook(title: "Field Guide Sample Monster Core", describesPlaces: true)
+    public static let starfinderSample = sampleBook(title: "Field Guide Sample Alien Core", describesPlaces: false)
     public static let samples = [pathfinderSample, starfinderSample]
 
     /// The game, as entry IDs name it ("Compendium.pf2e.…"), whose entries each sample gives lore to, by title.
@@ -33,11 +33,11 @@ extension SourcebookList {
         return String(parts[1])
     }
 
-    private static func sampleBook(title: String) -> Sourcebook {
+    private static func sampleBook(title: String, describesPlaces: Bool) -> Sourcebook {
         let file = (title + ".pdf").addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? ""
         return Sourcebook(
             title: title,
             downloadURL: URL(string: "https://github.com/scooper4711/field-guide/raw/main/Resources/Review/" + file),
-            supplies: [.deityLore, .creatureLore, .detailsLore])
+            supplies: [.deityLore, .creatureLore, .detailsLore] + (describesPlaces ? [.places] : []))
     }
 }
