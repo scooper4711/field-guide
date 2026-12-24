@@ -1,4 +1,4 @@
-.PHONY: build test lint coverage import lorespire update app dmg appstore run install ipad-install ipad-simulator ipad-archive icon ipad-uitests clean
+.PHONY: build test lint coverage import lorespire update app dmg appstore run install ipad-install ipad-simulator ipad-archive icon ipad-uitests iphone-uitest clean
 
 build:
 	swift build
@@ -69,6 +69,12 @@ ipad-uitests:
 	@test -d Generated || { echo "Running the UI tests failed: Generated/ is missing (make import)." >&2; exit 1; }
 	swift package resolve
 	$(UITESTS) ios/FieldGuide.xcodeproj FieldGuide-iPad FieldGuideUITests CODE_SIGNING_ALLOWED=NO
+
+# The UI tests that only an iPhone can run; CI runs the UI tests on an iPad, which skips them. Run it before an upload.
+# ONLY names other tests, IPAD_SIMULATOR another iPhone.
+iphone-uitest:
+	SIMULATOR_FAMILY=iPhone RESULT_BUNDLE=ios/build/UITests-iPhone.xcresult \
+		ONLY="$${ONLY:-PhoneNavigationUITests PhonePageSwitchUITests}" $(MAKE) ipad-uitests
 
 # Redraws the app icon from scripts/make-icon.swift.
 icon:
