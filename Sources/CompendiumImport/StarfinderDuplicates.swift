@@ -1,3 +1,4 @@
+import CreatureImport
 import FieldGuideKit
 import Foundation
 
