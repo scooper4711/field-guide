@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Actions named for a creature or option, such as (Horned Dragon) Apex Dominance, are named Apex Dominance
   (Horned Dragon) and listed under A. Horned Dragon becomes a trait to filter by, which links to its creature where
   there is one, and (Mythic) becomes the Mythic trait
+- In the Parchment style, the chosen row in a list has a red line inside its gold edge, so it is easier to see
 - On iPhone and iPad, Style and About are in the ⋯ menu; on the Mac, Style is with the sidebar items in the View menu
 - On iPhone and iPad, a book you own in Scrollkeeper has a Download button in Sourcebooks: Scrollkeeper opens and
   downloads it, and Field Guide reads it when you come back. One that is already downloaded has a Process button
