@@ -149,6 +149,23 @@ struct PlaceSyncTests {
         #expect(await sync.zonesToRefetch().isEmpty)
     }
 
+    @Test("After a damaged file was set aside, everything is fetched again, once", arguments: ["lore", "places"])
+    func refetchesWhatWasLost(name: String) async throws {
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let (sync, _) = try await sync(books: [LoreFixture.lore()], places: [LoreFixture.places()])
+        await sync.refetchZones(using: PageFetcher(pages: [[]]))
+        #expect(await sync.zonesToRefetch().isEmpty)
+        let storeFolder = folder.appendingPathComponent("Store")
+        try Data("damaged".utf8).write(to: storeFolder.appendingPathComponent("\(name).json"))
+        let damaged = await launch(over: try LoreStore(folder: storeFolder))
+        #expect(await damaged.zonesToRefetch() == [LoreRecordCoder.zoneID])
+        // Not told again by the store, but still to do.
+        let next = await launch(over: try LoreStore(folder: storeFolder))
+        #expect(await next.zonesToRefetch() == [LoreRecordCoder.zoneID])
+        await next.refetchZones(using: PageFetcher(pages: [[]]))
+        #expect(await next.zonesToRefetch().isEmpty)
+    }
+
     @Test("A first sync fetches everything by itself")
     func firstSync() async throws {
         defer { try? FileManager.default.removeItem(at: folder) }

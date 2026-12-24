@@ -4,14 +4,15 @@ import Foundation
 struct LoreFile<Content: Codable> {
     let url: URL
 
-    /// What the file holds; nil without a file. One whose content can't be read is set aside, so nothing is written
-    /// over it. Throws when the file is there but can't be opened, as while the device is locked.
-    func load() throws -> Content? {
-        guard FileManager.default.fileExists(atPath: url.path) else { return nil }
+    /// What the file holds, and whether it was set aside; no content without a file. One whose
+    /// content can't be read is set aside, so nothing is written over it. Throws when the file is there but can't be
+    /// opened, as while the device is locked.
+    func load() throws -> (content: Content?, wasSetAside: Bool) {
+        guard FileManager.default.fileExists(atPath: url.path) else { return (nil, false) }
         let data = try Data(contentsOf: url)
-        if let content = try? JSONDecoder().decode(Content.self, from: data) { return content }
+        if let content = try? JSONDecoder().decode(Content.self, from: data) { return (content, false) }
         try setAside()
-        return nil
+        return (nil, true)
     }
 
     func save(_ content: Content) throws {

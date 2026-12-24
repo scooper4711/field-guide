@@ -82,7 +82,9 @@ struct PlaceStoreTests {
             let store = try store()
             #expect(await store.books.isEmpty)
             #expect(await store.places.isEmpty)
+            #expect(store.hasStartedOver)
         }
+        #expect(try !store().hasStartedOver)
         let kept = try [1, 2].map { number in
             try String(contentsOf: storeFolder.appendingPathComponent("\(name)-unreadable-\(number).json"),
                        encoding: .utf8)

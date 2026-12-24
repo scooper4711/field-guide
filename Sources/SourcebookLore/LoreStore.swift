@@ -19,6 +19,9 @@ public actor LoreStore {
         didSet { placesAreSaved = false }
     }
     private var placesAreSaved = true
+    /// Whether a file couldn't be read when the store opened, so what it held has to come from the books or from the
+    /// user's other devices again.
+    public nonisolated let hasStartedOver: Bool
     private var onRead: @Sendable (String) -> Void = { _ in }
     private(set) var onReading: @Sendable (Reading) -> Void = { _ in }
     /// The titles of the books that are to be read after the one being read, as far as their names tell.
@@ -32,8 +35,11 @@ public actor LoreStore {
         placeFile = LoreFile(url: folder.appendingPathComponent("places.json"))
         self.list = list
         self.worldPlaces = worldPlaces
-        stored = try file.load() ?? Stored()
-        places = try placeFile.load() ?? [:]
+        let (lore, loreWasSetAside) = try file.load()
+        let (kept, placesWereSetAside) = try placeFile.load()
+        stored = lore ?? Stored()
+        places = kept ?? [:]
+        hasStartedOver = loreWasSetAside || placesWereSetAside
     }
 
     /// The books read, by title.
@@ -70,6 +76,7 @@ public actor LoreStore {
     /// What the store gives each of the entries, all from the same moment.
     public struct Snapshot: Sendable {
         public var books: [String: BookLore] = [:]
+        public var places: [String: BookPlaces] = [:]
         public var deities: [String: DeityLore] = [:]
         public var creatures: [String: CreatureLore] = [:]
         public var details: [String: DetailsLore] = [:]
@@ -78,7 +85,7 @@ public actor LoreStore {
     /// The books and the lore of `subjects`, and of every deity in the list, in one call: while books are read, each
     /// call waits for the book being read.
     public func snapshot(for subjects: LoreSubjects) -> Snapshot {
-        var snapshot = Snapshot(books: stored.books)
+        var snapshot = Snapshot(books: stored.books, places: places)
         for id in Set(list.deities.keys).union(subjects.deityNames.keys) { snapshot.deities[id] = lore(of: id) }
         for creature in subjects.creatures { snapshot.creatures[creature.id] = lore(of: creature) }
         for entry in subjects.details { snapshot.details[entry.id] = details(of: entry) }
