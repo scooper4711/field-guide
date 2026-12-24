@@ -24,6 +24,7 @@ extension LoreSync {
         let engine = CKSyncEngine(configuration)
         self.engine = engine
         await use(EngineQueue(engine: engine), uploadingEverything: isFirstSync)
+        Task { await self.refetchZones(using: DatabaseZoneFetcher(database: database)) }
     }
 
     func updateEngineState(_ serialization: CKSyncEngine.State.Serialization) {
@@ -70,5 +71,27 @@ struct EngineQueue: LoreChangeQueue {
 
     func saveRecords(_ recordIDs: [CKRecord.ID]) {
         engine.state.add(pendingRecordZoneChanges: recordIDs.map { .saveRecord($0) })
+    }
+    func removeSaves(_ recordIDs: [CKRecord.ID]) {
+        engine.state.remove(pendingRecordZoneChanges: recordIDs.map { .saveRecord($0) })
+    }
+}
+
+/// Fetches a zone page by page, without a change token.
+struct DatabaseZoneFetcher: LoreZoneFetcher {
+    let database: CKDatabase
+
+    func fetchAll(in zoneID: CKRecordZone.ID, page: @Sendable ([CKRecord]) async -> Void) async throws {
+        var token: CKServerChangeToken?
+        var moreComing = true
+        while moreComing {
+            let fetched = try await database.recordZoneChanges(inZoneWith: zoneID, since: token)
+            let results = fetched.modificationResultsByID.values
+            await page(results.compactMap { try? $0.get().record })
+            // A record that didn't come leaves the zone unfinished, for the next start.
+            for result in results { _ = try result.get() }
+            token = fetched.changeToken
+            moreComing = fetched.moreComing
+        }
     }
 }
