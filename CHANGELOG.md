@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On iPhone and iPad, a book you own in Scrollkeeper has a Download button in Sourcebooks: Scrollkeeper opens and
   downloads it, and Field Guide reads it when you come back. One that is already downloaded has a Process button
 - Sourcebooks has a search field, which finds a book by any words of its name
+- On iPhone and iPad, About shows the version and build
 - While your sourcebooks are read, Sourcebooks names the book and says how many are left, and you can add more PDFs
 
 ### Fixed
