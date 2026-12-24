@@ -22,18 +22,28 @@ struct ColumnChoice: Equatable {
             showedForNoEntry = false
         }
     }
+
+    /// Shows every column again after the system hid some at launch, unless an entry has been chosen meanwhile.
+    mutating func showEveryColumnAgain() {
+        if showedForNoEntry { visibility = .all }
+    }
 }
 
 extension View {
-    /// Sets the split view's visibility again once it is on screen: SwiftUI ignores the starting one on an iPad in
-    /// portrait, which on a new install hid the categories while nothing was chosen (#42). The detour through another
-    /// value makes SwiftUI see a change.
-    func reapplyingStartingVisibility(_ columns: Binding<ColumnChoice>) -> some View {
+    /// Shows every column on an iPad held upright too, where the system answers a launch that asks for them with the
+    /// list and the entry alone, a moment after the views are on screen (#42). Asking again works only after that
+    /// answer, which comes later on the first launch after an install (#276). Held sideways there is none, so the wait
+    /// ends after three seconds, and it is over after one answer, so the user's own choice stays.
+    func keepingEveryColumnAtLaunch(_ columns: Binding<ColumnChoice>) -> some View {
         task {
-            let wanted = columns.wrappedValue.visibility
-            columns.wrappedValue.visibility = wanted == .all ? .automatic : .all
-            await Task.yield()
-            columns.wrappedValue.visibility = wanted
+            guard columns.wrappedValue.visibility == .all else { return }
+            for _ in 0..<30 where columns.wrappedValue.visibility == .all {
+                try? await Task.sleep(for: .milliseconds(100))
+            }
+            guard columns.wrappedValue.visibility != .all else { return }
+            // The answer is still being carried out, which would swallow a change made at once.
+            try? await Task.sleep(for: .milliseconds(100))
+            columns.wrappedValue.showEveryColumnAgain()
         }
     }
 }
