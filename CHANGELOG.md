@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - While your sourcebooks are read, Sourcebooks names the book and says how many are left, and you can add more PDFs
 
 ### Fixed
+- A tap on a creature's page shows its battle card button on a busy device too. When the device was slow, one tap could
+  count as two, which showed the button and hid it again at once
 - A page you are reading keeps its place when its lore changes, because its book was read again or lore came from
   another device. It went back to the top
 - On iPhone, the switch between a page's Overview and Lore, or Details, is no longer squeezed to its first letters by a

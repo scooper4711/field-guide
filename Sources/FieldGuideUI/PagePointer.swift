@@ -22,21 +22,23 @@ struct PagePointer {
     private static let script = """
         const tap = () => webkit.messageHandlers.\(tapHandler).postMessage(true);
         let down = null;
-        let lastTouchTap = -1000;
+        let touchCounted = false;
         addEventListener("pointerdown", e => {
-          down = e.pointerType === "mouse" ? null : {x: e.clientX, y: e.clientY, t: e.timeStamp};
+          const isMouse = e.pointerType === "mouse";
+          down = isMouse ? null : {x: e.clientX, y: e.clientY, t: e.timeStamp};
+          if (isMouse) touchCounted = false;
         }, true);
         addEventListener("pointercancel", () => { down = null; }, true);
         addEventListener("pointerup", e => {
           const start = down; down = null;
-          if (!start || e.target.closest("a")) return;
-          if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10 || e.timeStamp - start.t > 500) return;
-          lastTouchTap = e.timeStamp;
-          tap();
+          if (!start) return;
+          const isTap = Math.hypot(e.clientX - start.x, e.clientY - start.y) <= 10 && e.timeStamp - start.t <= 500;
+          touchCounted = isTap && !e.target.closest("a");
+          if (touchCounted) tap();
         }, true);
         addEventListener("click", e => {
-          // A touch's click follows its pointer up, which counted already.
-          if (e.timeStamp - lastTouchTap < 1000 || e.button !== 0 || e.target.closest("a")) return;
+          // A touch's click follows its pointer up, which counted already: seconds later when the app is busy.
+          if (touchCounted || e.button !== 0 || e.target.closest("a")) return;
           if (!getSelection().isCollapsed) return;
           tap();
         }, true);
