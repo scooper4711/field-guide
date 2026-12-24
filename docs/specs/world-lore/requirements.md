@@ -5,7 +5,7 @@ Draft from #216, for the epic #215. Field Guide gains a category of places in th
 ## R1 The category
 - R1.1 One sidebar category, "World", under Pathfinder only. Starfinder has none.
 - R1.2 Its list is grouped by region, the regions in the book's order (Absalom and Starstone Isle … Shining Kingdoms), each region's places under it in the book's order.
-- R1.3 Open, for Stephen: every place is listed, a place without lore saying which book gives it (mock-up `before-processing`); or only the places that have text, from a book or the sample, with one line naming the book that gives the rest (Maud's pick).
+- R1.3 A place exists in the app only once a book on the user's devices, or a sample sourcebook, has given it text (Stephen, 2026-12-24: "The entries don't exist until imported. The world category doesn't exist if no places have been imported."). Without any place, there is no World category, and nothing says so in its place.
 - R1.4 Search finds places by name. Searching their text is a later ticket.
 - R1.5 Field Guide for Android doesn't show the category (it doesn't read PDFs).
 
