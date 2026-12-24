@@ -1,4 +1,5 @@
 import CoreGraphics
+import CreatureImport
 import FieldGuideKit
 import Foundation
 import Testing
@@ -70,7 +71,14 @@ struct IconFixture {
         let pack = PackLocation(system: .pathfinder, folder: category.rawValue, linkName: category.rawValue,
                                 documentType: category == .bestiary ? "Actor" : "Item",
                                 directory: URL(fileURLWithPath: "/"))
-        let json = JSONValue(any: ["_id": id, "name": name, "type": type, "img": img, "system": system])
+        let json = Self.json(["_id": id, "name": name, "type": type, "img": img, "system": system])
         return SourceDocument(pack: pack, json: json, category: category)
+    }
+
+    /// `object` as the importer reads it, from JSON text.
+    private static func json(_ object: [String: Any]) -> JSONValue {
+        // The tests' own literals always encode, and a throwing fixture would put a `try` before every document.
+        // swiftlint:disable:next force_try
+        try! JSONValue(data: JSONSerialization.data(withJSONObject: object))
     }
 }

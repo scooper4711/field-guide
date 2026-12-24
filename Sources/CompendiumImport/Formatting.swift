@@ -1,3 +1,4 @@
+import CreatureImport
 import Foundation
 
 /// Formats Foundry values the way Paizo prints them.
