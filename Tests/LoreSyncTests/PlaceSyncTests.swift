@@ -166,6 +166,19 @@ struct PlaceSyncTests {
         #expect(await next.zonesToRefetch().isEmpty)
     }
 
+    @Test("What was lost at a launch without iCloud is fetched at the next with it")
+    func refetchesWhatWasLostWithoutICloud() async throws {
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let (sync, _) = try await sync(books: [LoreFixture.lore()])
+        await sync.refetchZones(using: PageFetcher(pages: [[]]))
+        #expect(await sync.zonesToRefetch().isEmpty)
+        let storeFolder = folder.appendingPathComponent("Store")
+        try Data("damaged".utf8).write(to: storeFolder.appendingPathComponent("lore.json"))
+        _ = LoreSync(store: try LoreStore(folder: storeFolder), folder: folder) { _ in }
+        let next = await launch(over: try LoreStore(folder: storeFolder))
+        #expect(await next.zonesToRefetch() == [LoreRecordCoder.zoneID])
+    }
+
     @Test("A first sync fetches everything by itself")
     func firstSync() async throws {
         defer { try? FileManager.default.removeItem(at: folder) }

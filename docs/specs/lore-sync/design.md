@@ -57,8 +57,8 @@ version that reads more. While the saved state has a lower one, `LoreSync` fetch
 page beside the engine, and merges it by the usual rule. The engine keeps its state: without one it would start as on
 a new device and upload every book. A fetch that breaks off starts over at the next launch. The
 zone is also fetched again after a damaged file was set aside (`LoreStore.hasStartedOver`), since the engine's token is
-past the books that file held. The store says so only at the launch that set the file aside: if iCloud isn't available
-at that very launch, the books come back when they are read again, or when iCloud is turned on anew. The steps are named as in
+past the books that file held. The store says so only at the launch that set the file aside, so `LoreSync` saves it
+before asking whether iCloud is available; without iCloud, the next launch with it fetches. The steps are named as in
 tabletop-kit's `SyncZoneHandler`, for the move to its engine (#267).
 
 ## Engine (`LoreSync`)

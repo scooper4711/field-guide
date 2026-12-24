@@ -33,7 +33,14 @@ public actor LoreSync {
         self.store = store
         coder = LoreRecordCoder(assetFolder: folder.appendingPathComponent("Lore Sync", isDirectory: true))
         stateFile = folder.appendingPathComponent("lore-sync-state.plist")
-        state = LoreSyncState.load(from: stateFile)
+        var state = LoreSyncState.load(from: stateFile)
+        if store.hasStartedOver {
+            // The engine's change token is past the books that were lost here. Saved at once, since the store tells it
+            // only at this launch, and iCloud may not be available now.
+            state.fetchedVersion = nil
+            try? state.save(to: stateFile)
+        }
+        self.state = state
         self.onChange = onChange
     }
 
@@ -42,11 +49,6 @@ public actor LoreSync {
     /// before they were sent, or while iCloud was off.
     func use(_ queue: any LoreChangeQueue, uploadingEverything: Bool) async {
         self.queue = queue
-        if store.hasStartedOver {
-            // The engine's change token is past the books that were lost here. Saved, since the store tells it once.
-            state.fetchedVersion = nil
-            saveState()
-        }
         await store.reportBooksRead { [weak self] title in Task { await self?.bookRead(title) } }
         if uploadingEverything {
             // The engine fetches the zone from the start now.
