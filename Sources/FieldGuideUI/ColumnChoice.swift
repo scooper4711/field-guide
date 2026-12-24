@@ -30,20 +30,40 @@ struct ColumnChoice: Equatable {
 }
 
 extension View {
-    /// Shows every column on an iPad held upright too, where the system answers a launch that asks for them with the
-    /// list and the entry alone, a moment after the views are on screen (#42). Asking again works only after that
-    /// answer, which comes later on the first launch after an install (#276). Held sideways there is none, so the wait
-    /// ends after three seconds, and it is over after one answer, so the user's own choice stays.
+    /// Shows every column at launch on an iPad held upright too (#42, #276).
     func keepingEveryColumnAtLaunch(_ columns: Binding<ColumnChoice>) -> some View {
-        task {
-            guard columns.wrappedValue.visibility == .all else { return }
-            for _ in 0..<30 where columns.wrappedValue.visibility == .all {
+        modifier(EveryColumnAtLaunch(columns: columns))
+    }
+}
+
+/// In a window taller than wide, the system answers a launch that asks for every column with the list and the entry
+/// alone, a moment after the views are on screen. Asking again works only after that answer, which on the first launch
+/// after an install took up to two seconds in a simulator.
+private struct EveryColumnAtLaunch: ViewModifier {
+    @Binding var columns: ColumnChoice
+    @State private var isTall = false
+
+    func body(content: Content) -> some View {
+        content
+            .onGeometryChange(for: Bool.self) { $0.size.height > $0.size.width } action: { isTall = $0 }
+            .task {
+                guard columns.visibility == .all, await systemHidesColumns() else { return }
+                // The answer is still being carried out, which would swallow a change made at once.
                 try? await Task.sleep(for: .milliseconds(100))
+                columns.showEveryColumnAgain()
             }
-            guard columns.wrappedValue.visibility != .all else { return }
-            // The answer is still being carried out, which would swallow a change made at once.
+    }
+
+    /// Waits for the system's answer. A wide window may get none, and there it could be the user who hides the
+    /// categories, so the wait is short: three seconds instead of fifteen.
+    private func systemHidesColumns() async -> Bool {
+        var tenths = 0
+        while tenths < (isTall ? 150 : 30) {
+            if columns.visibility != .all { return true }
             try? await Task.sleep(for: .milliseconds(100))
-            columns.wrappedValue.showEveryColumnAgain()
+            if Task.isCancelled { return false }
+            tenths += 1
         }
+        return false
     }
 }
