@@ -29,6 +29,9 @@ final class WorldUITests: XCTestCase {
         XCTAssertTrue(open.waitForExistence(timeout: 10), app.debugDescription)
         open.tap()
         XCTAssertTrue(app.navigationBars["Nidal"].waitForExistence(timeout: 15), app.debugDescription)
+        // The page's name shows before its text. The region's page has no such heading.
+        let text = app.webViews.staticTexts["Placeholder History"].firstMatch
+        XCTAssertTrue(text.waitForExistence(timeout: 30), app.debugDescription)
         keepScreenshot(named: "world-place")
         app.buttons["Back"].firstMatch.tap()
         XCTAssertTrue(app.navigationBars["Old Cheliax"].waitForExistence(timeout: 15), app.debugDescription)
