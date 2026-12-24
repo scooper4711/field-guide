@@ -1,4 +1,14 @@
 {
+  "Field Guide Sample Monster Core": {
+    "title": 16,
+    "section": 12,
+    "sidebar": 11,
+    "part": 10,
+    "text": [
+      9
+    ],
+    "rulesFont": ""
+  },
   "Pathfinder Lost Omens World Guide": {
     "title": 16,
     "section": 12,

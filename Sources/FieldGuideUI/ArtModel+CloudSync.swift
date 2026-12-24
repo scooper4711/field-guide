@@ -72,6 +72,10 @@ extension ArtModel {
     }
 
     private func connectCloudSync() {
+        #if DEBUG
+        // Asked for here too, since a return to the foreground also connects.
+        if LaunchSourcebook() != nil { return }
+        #endif
         guard librarySync == nil, !isConnectingCloudSync, isInSharedLibrary, !isInBackground,
               let sharedLibrary, !LibrarySync.bundleContainer.isEmpty else { return }
         // A launch, a return to the foreground and an account change can all ask at once; one engine must result.

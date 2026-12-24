@@ -10,9 +10,10 @@ extension LoreSync {
     /// The container must be in the app's entitlements, or CloudKit stops the app.
     public static func start(containerIdentifier: String, store: LoreStore, folder: URL,
                              onChange: @escaping @Sendable ([String]) async -> Void) async -> LoreSync? {
+        // Made before asking for iCloud: it notes what the store lost, for a later launch if need be.
+        let sync = LoreSync(store: store, folder: folder, onChange: onChange)
         let container = CKContainer(identifier: containerIdentifier)
         guard (try? await container.accountStatus()) == .available else { return nil }
-        let sync = LoreSync(store: store, folder: folder, onChange: onChange)
         await sync.attach(to: container.privateCloudDatabase)
         return sync
     }

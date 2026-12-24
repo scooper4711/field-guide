@@ -4,6 +4,8 @@ import XCTest
 /// full screen from a button; and its lore on a tab of its own.
 final class BattleCardUITests: XCTestCase {
     private static let granitescale = "Compendium.pf2e.pathfinder-monster-core.Actor.MXSKccQqbQqQ77Ii"
+    /// The Goblin Warrior, which the sample sourcebook has lore for.
+    private static let goblinWarrior = "Compendium.pf2e.pathfinder-monster-core.Actor.fLLKuOXwPq1Iq0U4"
     /// A creature with a battle card but no lore.
     private static let luckyLanks = "Compendium.pf2e.outlaws-of-alkenstar-bestiary.Actor.eBM6yUAHDyEp8Ewi"
     private var app: XCUIApplication!
@@ -50,13 +52,12 @@ final class BattleCardUITests: XCTestCase {
         XCTAssertTrue(battleCard.waitForExistence(timeout: 5), app.debugDescription)
     }
 
-    /// Lore comes from the user's own sourcebooks, so a Simulator without them (a clean one, as in CI) skips this.
-    func testLoreTabShowsTheLoreWithoutTheStatBlock() throws {
-        launch(Self.granitescale, view: "lore")
-        try XCTSkipUnless(app.segmentedControls.buttons["Stats"].waitForExistence(timeout: 15),
-                          "The granitescale has no lore here: add a sourcebook with it to run this.")
-        let lore = app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "shed scales"))
-        XCTAssertTrue(lore.firstMatch.waitForExistence(timeout: 15), app.debugDescription)
+    /// Lore comes from the user's own sourcebooks; a simulator has none, so the app reads the sample.
+    func testLoreTabShowsTheLoreWithoutTheStatBlock() {
+        SampleSourcebook.add(to: app)
+        launch(Self.goblinWarrior, view: "lore")
+        let lore = app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", SampleSourcebook.marker))
+        XCTAssertTrue(lore.firstMatch.waitForExistence(timeout: 60), app.debugDescription)
         XCTAssertFalse(statBlock.exists)
         XCTAssertTrue(app.segmentedControls.buttons["Stats"].exists)
     }

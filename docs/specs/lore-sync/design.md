@@ -46,14 +46,19 @@ provenance so a record can be judged without downloading the asset.
 A record whose `format` is above this version's is neither merged nor saved over. Its change tag is remembered like
 any other's, so a save would be accepted: `LoreSyncState.laterRecords` keeps its name, and `record(for:)` gives no
 record for it and drops the pending save. Versions up to 2.2.0's first builds don't know the field: they can still
-save over a later format.
+save over a later format. CloudKit keeps the fields a save doesn't name, so such a save should leave the later `format`
+above a record of format 1 (from Apple's documentation, not tried). The next format must therefore show in the JSON
+too, not only in the field.
 
 ### Fetching again
 An earlier version drops a record type it doesn't know, and this one a later format, but the engine's change token
 moves past them, so they wouldn't come again after an update. `LoreRecordCoder.fetchVersion` is raised with each
 version that reads more. While the saved state has a lower one, `LoreSync` fetches the whole zone at launch, page by
 page beside the engine, and merges it by the usual rule. The engine keeps its state: without one it would start as on
-a new device and upload every book. A fetch that breaks off starts over at the next launch. The steps are named as in
+a new device and upload every book. A fetch that breaks off starts over at the next launch. The
+zone is also fetched again after a damaged file was set aside (`LoreStore.hasStartedOver`), since the engine's token is
+past the books that file held. The store says so only at the launch that set the file aside, so `LoreSync` saves it
+before asking whether iCloud is available; without iCloud, the next launch with it fetches. The steps are named as in
 tabletop-kit's `SyncZoneHandler`, for the move to its engine (#267).
 
 ## Engine (`LoreSync`)

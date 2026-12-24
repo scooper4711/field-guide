@@ -36,7 +36,17 @@ The region panels sit on each region's opening page, one panel for all its natio
 At render time, not when reading, so a catalog update brings new links without reading the book again. The matcher is built once per catalog, off the main thread. The links' own ticket (#226) says what makes a creature "named". It matches whole words against the names of deities and named creatures in the catalog, case-sensitively, longest name first, skipping `world-link-exceptions.json` (short names that are also ordinary words). Only the first mention per section links, so a page doesn't turn blue.
 
 ## The page (`WorldPage`)
-A place's page is the stub until a book gives it lore. With lore: the summary as a definition list, then the sections, and a footer naming the book and page. A region's page adds a list of links to its places, then its sidebars as `<aside>` (the style Organized Play's cards use), Notable Figures with an `h3` per figure.
+One long page, without tabs (Stephen's choice, 2026-12-24): the name with the region under it as a link, the sections, and a last line naming the book and page. A region's page adds a list of links to its places that have a page, then its sidebars as `<aside>` (the style Organized Play's cards use), each with its own page number and Notable Figures with a smaller heading per figure. The region panel's summary (capital, government and so on) isn't read yet.
+
+`WorldPlaces.pages(from:)` makes the pages from the kept places, in the books' order. A real book's text wins over the sample's, place by place. A place without text, or one that only a later version of the app has a name for, gets none.
+
+## The category (`WorldEntries`)
+The places aren't in the catalog. They become entries of the category `world` in `CatalogStore.addedEntries`, beside the user's custom creatures, so the list, the search, the links and Back work as for any entry, and the category exists exactly while there are places. Its list keeps the book's order; a region is the first row of its own section. The pages are in `CatalogStore.addedPages`, so nothing changes in the catalog or for Field Guide for Android.
+
+Only the chosen category is kept between launches, and the places come from the store a moment after the start, so an app closed on World opens on the first category. A link to a place that isn't there does nothing.
+
+## The sample sourcebook
+Pathfinder's sample has two regions with three places of placeholder text, found by its PDF's bookmarks as in the real book. Its names and type sizes are in `world-places.json` and `place-styles.json` under the sample's title.
 
 ## Sync and size
 Places sync as their own record type (above), their text as an asset, so the 1 MB record limit doesn't apply and `BookLore` doesn't grow. The record type has to be in CloudKit's Production before a build that writes it.

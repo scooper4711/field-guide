@@ -27,6 +27,7 @@ extension SampleSourcebook {
             Details(name: "Fighter", sections: ["During Combat Encounters...", "While Exploring...", "You Might..."],
                     rules: "Class Features")
         ],
+        regions: [Region("Old Cheliax", places: ["Cheliax", "Nidal"]), Region("Saga Lands", places: ["Varisia"])],
         statBlocks: monsterCoreStatBlocks,
         credit: monsterCoreCredit)
 

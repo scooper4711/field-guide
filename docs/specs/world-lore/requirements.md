@@ -10,7 +10,7 @@ Draft from #216, for the epic #215. Field Guide gains a category of places in th
 - R1.5 Field Guide for Android doesn't show the category (it doesn't read PDFs).
 
 ## R2 A place's page
-- R2.1 A nation's page shows, as the book gives them: its summary (capital, government, ruler, languages and the other labels of its region's panel), then its sections in the book's order.
+- R2.1 A nation's page shows its sections in the book's order. Its summary (capital, government, ruler, languages and the other labels of its region's panel) comes above them once the reader reads the panel, which it doesn't yet.
 - R2.2 The book's sidebars (Timeline, Notable Figures, Economics, Relations and the ones on a single subject) are about the region, and the World Guide prints them beside whichever nation's text falls on the page. They show on the region's page, not a nation's.
 - R2.3 A region's page shows the region's own introduction, lists its places as links, then shows its sidebars, each figure's name in Notable Figures as a heading.
 - R2.4 No maps or pictures from the book in the first version.

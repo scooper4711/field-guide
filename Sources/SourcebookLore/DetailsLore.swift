@@ -40,14 +40,18 @@ public struct DetailsLore: Codable, Equatable, Sendable {
     /// The Details as HTML, for the place in the Details page the import left for them (`DetailsPage`): each
     /// section's heading, its paragraphs, and its bulleted items as a list.
     public var html: String {
-        sections.map(Self.html(of:)).joined()
+        sections.map { $0.html(headingLevel: 2) }.joined()
     }
+}
 
-    private static func html(of section: DetailsSection) -> String {
-        guard !section.paragraphs.isEmpty else { return "" }
-        var html = section.heading.isEmpty ? "" : "<h2>\(HTMLText.escape(section.heading))</h2>"
+extension DetailsSection {
+    /// The section's heading, as an `h2` for level 2, its paragraphs, and its bulleted items as a list; nothing for a
+    /// section without a paragraph.
+    func html(headingLevel level: Int) -> String {
+        guard !paragraphs.isEmpty else { return "" }
+        var html = heading.isEmpty ? "" : "<h\(level)>\(HTMLText.escape(heading))</h\(level)>"
         var inList = false
-        for paragraph in section.paragraphs {
+        for paragraph in paragraphs {
             if paragraph.isBullet != inList {
                 html += paragraph.isBullet ? "<ul>" : "</ul>"
                 inList = paragraph.isBullet

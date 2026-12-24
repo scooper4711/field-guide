@@ -4,8 +4,8 @@ import LoreSync
 import Observation
 import SourcebookLore
 
-/// Deity, creature, ancestry and class lore from the user's own sourcebooks (`LoreStore`), and the books it can come
-/// from.
+/// Deity, creature, ancestry and class lore and places from the user's own sourcebooks (`LoreStore`), and the books
+/// they can come from.
 @MainActor
 @Observable
 public final class SourcebookModel {
@@ -13,6 +13,10 @@ public final class SourcebookModel {
     public let list: SourcebookList
     /// The books read, by title.
     public private(set) var books: [String: BookLore] = [:]
+    /// What the books read say about places, by title.
+    @ObservationIgnored private var places: [String: BookPlaces] = [:]
+    /// The places the books describe, as entries.
+    private(set) var world = WorldEntries()
     /// What reading books is doing, while it runs.
     public private(set) var progress: String?
     /// Whether new books, and those an older reader read, have been looked for since the app started.
@@ -49,8 +53,11 @@ public final class SourcebookModel {
         self.folder = folder
     }
 
-    /// The model over the store in `Application Support/Field Guide/Sourcebooks`.
+    /// The model over the store in `Application Support/Field Guide/Sourcebooks`, or a UI test's (`LaunchSourcebook`).
     public static func standard() -> SourcebookModel {
+        #if DEBUG
+        if let book = LaunchSourcebook() { return book.model() }
+        #endif
         let folder = URL.applicationSupportDirectory.appendingPathComponent("Field Guide/Sourcebooks")
         return SourcebookModel(store: try? LoreStore(folder: folder), folder: folder)
     }
@@ -106,6 +113,7 @@ public final class SourcebookModel {
     private func readNewBooks(subjects: LoreSubjects, showingAlways: Bool) async {
         guard let store else { return }
         let isReadingAgain = books.values.contains { $0.location != nil && $0.readerVersion < BookReader.version }
+            || places.values.contains { $0.location != nil && $0.readerVersion < PlaceReader.version }
         await reading(isReadingAgain ? "Reading your sourcebooks again…" : "Looking for new sourcebooks…") {
             let result = await Self.attempt { try await store.addNewFiles(subjects: subjects) }
             report(result, quietWhenNone: true)
@@ -176,6 +184,10 @@ public final class SourcebookModel {
         let snapshot = await store.snapshot(for: subjects)
         guard showing == showings else { return }
         books = snapshot.books
+        if places != snapshot.places {
+            places = snapshot.places
+            world = WorldEntries(WorldPlaces.bundled.pages(from: places))
+        }
         lore = snapshot.deities
         creatureLore = snapshot.creatures
         detailsLore = snapshot.details
@@ -190,10 +202,10 @@ public final class SourcebookModel {
         for sources in list.deities.values {
             sources.books.forEach { counts[$0, default: .init()].deities += 1 }
         }
-        let hasOwnBook = books.keys.contains { !SourcebookList.isSample($0) }
+        let hasOwnBook = Set(books.keys).union(places.keys).contains { !SourcebookList.isSample($0) }
         return list.books.filter { !hasOwnBook || !SourcebookList.isSample($0.title) }.map { book in
             SourcebookRow(book: book, counts: counts[book.title] ?? .init(), read: books[book.title],
-                          wasLookedFor: hasLookedForBooks)
+                          places: places[book.title], wasLookedFor: hasLookedForBooks)
         }
     }
 

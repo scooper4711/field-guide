@@ -33,7 +33,14 @@ public actor LoreSync {
         self.store = store
         coder = LoreRecordCoder(assetFolder: folder.appendingPathComponent("Lore Sync", isDirectory: true))
         stateFile = folder.appendingPathComponent("lore-sync-state.plist")
-        state = LoreSyncState.load(from: stateFile)
+        var state = LoreSyncState.load(from: stateFile)
+        if store.hasStartedOver {
+            // The engine's change token is past the books that were lost here. Saved at once, since the store tells it
+            // only at this launch, and iCloud may not be available now.
+            state.fetchedVersion = nil
+            try? state.save(to: stateFile)
+        }
+        self.state = state
         self.onChange = onChange
     }
 

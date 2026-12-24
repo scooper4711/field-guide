@@ -26,13 +26,19 @@ public struct FieldGuideApp: App {
                 .environment(sourcebooks)
                 .environment(scrollkeeper)
                 .task {
-                    store.addedEntries = pdfArt.customCreatures
+                    showAddedEntries()
+                    #if DEBUG
+                    if let book = LaunchSourcebook() {
+                        return await book.read(into: sourcebooks, subjects: store.loreSubjects())
+                    }
+                    #endif
                     pdfArt.startFollowingSharedLibrary()
                     pdfArt.startCloudSync()
                     await pdfArt.refresh(addingNew: true)
                     await sourcebooks.launch(subjects: store.loreSubjects())
                 }
-                .onChange(of: pdfArt.customCreatures) { _, custom in store.addedEntries = custom }
+                .onChange(of: pdfArt.customCreatures) { showAddedEntries() }
+                .onChange(of: sourcebooks.world) { showAddedEntries() }
                 .onOpenURL(perform: open)
                 // What Scrollkeeper hands over goes to the open window rather than opening another.
                 .handlesExternalEvents(preferring: ["*"], allowing: ["*"])
@@ -55,6 +61,12 @@ public struct FieldGuideApp: App {
         #if os(iOS)
         AboutWindow(info: .fieldGuide)
         #endif
+    }
+
+    /// Lists the custom creatures and the places of the user's sourcebooks beside the catalog's entries.
+    private func showAddedEntries() {
+        store.addedPages = sourcebooks.world.pages
+        store.addedEntries = pdfArt.customCreatures + sourcebooks.world.entries
     }
 }
 

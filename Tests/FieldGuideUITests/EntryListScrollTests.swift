@@ -87,9 +87,17 @@ private final class ListWindow {
         window.close()
     }
 
-    /// Whether the selected row comes to lie inside the list, clear of its bars.
+    /// Whether the selected row comes to lie inside the list, clear of its bars. The list has a second to settle, and
+    /// more on a busy Mac while the row doesn't show yet.
     func showsSelectedRow() async throws -> Bool {
-        try await Task.sleep(for: .seconds(1))
+        for _ in 0..<10 {
+            try await Task.sleep(for: .seconds(1))
+            if try isSelectedRowInside() { return true }
+        }
+        return false
+    }
+
+    private func isSelectedRowInside() throws -> Bool {
         let table = try table()
         guard let scroll = table.enclosingScrollView, table.selectedRow >= 0 else { return false }
         let row = table.rect(ofRow: table.selectedRow)
