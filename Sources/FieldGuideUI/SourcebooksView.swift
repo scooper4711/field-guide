@@ -100,8 +100,10 @@ struct SourcebooksView: View {
                 checkAgainButton
             }
         }
+        #if os(iOS)
         // In a list row, iOS's own label style says it needs only its icon's width, so the row would always "fit".
         .labelStyle(.titleAndIcon)
+        #endif
         .formRowButtonStyle()
     }
 
