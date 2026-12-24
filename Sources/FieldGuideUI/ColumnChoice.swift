@@ -30,12 +30,17 @@ struct ColumnChoice: Equatable {
 }
 
 extension View {
-    /// Shows every column at launch on an iPad held upright too (#42, #276).
+    /// Shows every column at launch on an iPad held upright too (#42, #276). The Mac shows them by itself.
     func keepingEveryColumnAtLaunch(_ columns: Binding<ColumnChoice>) -> some View {
+        #if os(iOS)
         modifier(EveryColumnAtLaunch(columns: columns))
+        #else
+        self
+        #endif
     }
 }
 
+#if os(iOS)
 /// In a window taller than wide, the system answers a launch that asks for every column with the list and the entry
 /// alone, a moment after the views are on screen. Asking again works only after that answer, which on the first launch
 /// after an install took up to two seconds in a simulator.
@@ -67,3 +72,4 @@ private struct EveryColumnAtLaunch: ViewModifier {
         return false
     }
 }
+#endif
