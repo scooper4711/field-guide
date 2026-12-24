@@ -16,22 +16,17 @@ struct LaunchSourcebook {
         file = URL(filePath: path)
     }
 
-    /// A model over an empty store. Without a folder of its own the model doesn't sync.
+    /// A model over an empty store: what an earlier launch left is removed. Without a folder of its own the model
+    /// doesn't sync.
     @MainActor
     func model() -> SourcebookModel {
-        removeStore()
+        try? FileManager.default.removeItem(at: folder)
         return SourcebookModel(store: try? LoreStore(folder: folder))
     }
 
-    /// Reads the book into `model`, which keeps showing it once its store is gone.
     @MainActor
     func read(into model: SourcebookModel, subjects: LoreSubjects) async {
         await model.addFiles([file], subjects: subjects)
-        removeStore()
-    }
-
-    private func removeStore() {
-        try? FileManager.default.removeItem(at: folder)
     }
 }
 #endif
