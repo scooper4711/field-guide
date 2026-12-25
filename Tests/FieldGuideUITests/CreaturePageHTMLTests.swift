@@ -49,6 +49,15 @@ struct CreaturePageHTMLTests {
             + "fire; <strong>Resistances</strong> physical 3 (except silver)</p>"))
     }
 
+    @Test("An AC note that brings its own parentheses gets no second pair")
+    func armorClassNote() {
+        var creature = fighter()
+        var details = DefenseDetails()
+        details.armorClass = "(22 with shed scales)"
+        creature.defenses = Defenses(armorClass: 24, fortitude: 9, reflex: 9, will: 7, hitPoints: 47, details: details)
+        #expect(page(creature).contains("<strong>AC</strong> 24 (22 with shed scales); <strong>Fort</strong>"))
+    }
+
     @Test("Speed, Strikes and an ability with its glyph, traits and rules text")
     func offense() {
         let html = page(fighter())

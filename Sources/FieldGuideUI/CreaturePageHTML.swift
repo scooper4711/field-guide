@@ -94,8 +94,8 @@ struct CreaturePageHTML {
 
     private var defenses: String {
         let defenses = creature.defenses
-        var armorClass = "<strong>AC</strong> \(defenses.armorClass)"
-        if !defenses.armorClassDetails.isEmpty { armorClass += " (\(PageText.escape(defenses.armorClassDetails)))" }
+        let armorClass = "<strong>AC</strong> \(defenses.armorClass)"
+            + PageText.escape(StatNote.following(defenses.armorClassDetails))
         let saves = [("Fort", defenses.fortitude), ("Ref", defenses.reflex), ("Will", defenses.will)]
             .map { "<strong>\($0.0)</strong> \(PageText.modifier($0.1))" }.joined(separator: ", ")
         let saveDetails = defenses.saveDetails.isEmpty ? "" : "; \(PageText.escape(defenses.saveDetails))"
