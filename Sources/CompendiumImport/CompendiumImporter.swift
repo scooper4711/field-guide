@@ -2,6 +2,7 @@ import CreatureImport
 import FieldGuideKit
 import Foundation
 import LorespireImport
+import SourceAttribution
 
 /// Where the importer reads from and writes to.
 public struct ImportOptions: Sendable {
@@ -21,6 +22,11 @@ public struct ImportOptions: Sendable {
     public var lorespire: URL?
     /// The Rexard pictures for the guides' entries; none unless set.
     public var lorespireIcons = LorespireIcons()
+    /// The books the battle cards' creatures come from, with how often (`BestiaryImporter`'s report): the license
+    /// notices credit them too.
+    public var creatureBooks: [String: Int] = [:]
+    /// The credits of the books for the license notices: Tabletop Kit's catalog unless set.
+    public var bookCredits: @Sendable () throws -> SourceCatalog = { try SourceCatalog.bundled() }
     public var output: URL
     /// Where the import keeps what the app doesn't need: the Rexard hash cache and `icon-map.tsv`. The output
     /// goes into the app whole.
@@ -33,7 +39,8 @@ public struct ImportOptions: Sendable {
     }
 }
 
-/// Reads both systems' packs and writes `catalog.sqlite`, the images, the fonts and `import-report.md`.
+/// Reads both systems' packs and writes `catalog.sqlite`, the license notices, the images, the fonts and
+/// `import-report.md`.
 public struct CompendiumImporter {
     public let options: ImportOptions
 
@@ -43,14 +50,12 @@ public struct CompendiumImporter {
 
     public func run() throws -> ImportReport {
         let repository = options.paths.repository
-        let scanner = PackScanner(repository: repository)
-        let parentheses = ParenthesisTraits(documents: try documents(scanner: scanner))
+        let parentheses = ParenthesisTraits(documents: try documents(scanner: PackScanner(repository: repository)))
         let documents = parentheses.documents
         let localizer = try Localizer(languageDirectory: repository.appendingPathComponent("static/lang"))
         let glossary = parentheses.registered(in: TraitGlossary(repository: repository, localizer: localizer))
         let journals = GameSystem.allCases.map { GMScreen.read(repository: repository, system: $0) }
         let journalPages = journals.flatMap(\.pages)
-        let unplacedJournals = journals.reduce(into: [String: Int]()) { $0.merge($1.unplaced) { first, _ in first } }
         let details = JournalDetails(pages: journalPages, documents: documents)
         let links = Self.links(documents: documents, pages: journalPages, details: details, parentheses: parentheses)
         let enricher = Enricher(localizer: localizer, links: links,
@@ -65,13 +70,23 @@ public struct CompendiumImporter {
         try FileManager.default.createDirectory(at: options.output, withIntermediateDirectories: true)
         let rows = details.attaching(to: documents.map(builder.row(for:)), context: context)
             + Self.journalRows(details: details, context: context) + (try organizedPlayRows(images: images))
+        let notices = try creditBooks(of: rows)
         let traits = traitRows(rows, glossary: glossary, enricher: enricher)
         try CatalogWriter.write(rows, traits: traits, to: options.output.appendingPathComponent("catalog.sqlite"))
         try copyFonts()
         try writeIconTables(images.icons, documents: documents)
-        let report = ImportReport(rows: rows, enricher: enricher, images: images, unplacedJournals: unplacedJournals)
+        let report = ImportReport(rows: rows, enricher: enricher, images: images,
+                                  unplacedJournals: journals.map(\.unplaced), withoutBook: notices.withoutBook)
         try report.write(to: options.output.appendingPathComponent("import-report.md"))
         return report
+    }
+
+    /// Writes the license notices for the rows' books. It comes before the catalog, which a book without credits
+    /// leaves as it was.
+    private func creditBooks(of rows: [EntryRow]) throws -> SourceNotices {
+        let notices = SourceNotices(rows: rows, creatureBooks: options.creatureBooks)
+        try notices.write(to: options.output, catalog: try options.bookCredits())
+        return notices
     }
 
     /// Every entry by the ways Foundry links to it: the documents, also by their names before `parentheses` renamed
@@ -193,11 +208,15 @@ public struct ImportReport {
     public let iconRules: [String: Int]
     /// The Foundry icons of entries left without one, with how many entries use each.
     public let unresolvedIcons: [String: Int]
+    /// How many entries of each category name no book, so the license notices credit none for them.
+    public let withoutBook: [String: Int]
     public let withImages: Int
     public let total: Int
 
-    init(rows: [EntryRow], enricher: Enricher, images: ImageCollector, unplacedJournals: [String: Int] = [:]) {
-        self.unplacedJournals = unplacedJournals
+    init(rows: [EntryRow], enricher: Enricher, images: ImageCollector, unplacedJournals: [[String: Int]] = [],
+         withoutBook: [String: Int] = [:]) {
+        self.unplacedJournals = unplacedJournals.reduce(into: [:]) { $0.merge($1) { first, _ in first } }
+        self.withoutBook = withoutBook
         counts = Dictionary(grouping: rows) { "\($0.system.title) \($0.category.title)" }.mapValues(\.count)
         unconverted = enricher.unconverted
         unresolvedLinks = enricher.unresolvedLinks
@@ -220,6 +239,7 @@ public struct ImportReport {
     public var markdown: String {
         var lines = ["# Import report", "", summary, "", "## Entries", ""]
         lines += counts.sorted { $0.key < $1.key }.map { "- \($0.key): \($0.value)" }
+        lines += ["", "## Entries that name no book", ""] + Self.top(withoutBook)
         lines += ["", "## Unconverted enrichers", ""] + Self.top(unconverted)
         lines += ["", "## Unresolved links (most frequent)", ""] + Self.top(unresolvedLinks)
         lines += ["", "## Journals no rule places (left out)", ""] + Self.top(unplacedJournals)

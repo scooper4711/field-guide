@@ -66,11 +66,13 @@ do {
     options.iconOverrides = try IconSources.overrides(in: URL(fileURLWithPath: "icon-overrides.json"))
     options.iconMatchesFile = URL(fileURLWithPath: "icon-matches.tsv")
     options.lorespireIcons = try LorespireIcons.load(from: URL(fileURLWithPath: "lorespire-icons.json"))
-    let report = try CompendiumImporter(options: options).run()
-    print(report.summary)
     try FileManager.default.createDirectory(at: creatures.outputDirectory, withIntermediateDirectories: true)
     let creatureReport = try BestiaryImporter(configuration: creatures).run()
     print("Wrote \(creatureReport.creatureCount) creatures for the battle cards.")
+    // After the creatures: the license notices, written before the catalog, name their books too.
+    options.creatureBooks = creatureReport.sourceCounts
+    let report = try CompendiumImporter(options: options).run()
+    print(report.summary)
 } catch {
     FileHandle.standardError.write(Data("Importing failed: \(error)\n".utf8))
     exit(1)

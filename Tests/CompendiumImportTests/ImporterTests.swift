@@ -1,5 +1,6 @@
 import FieldGuideKit
 import Foundation
+import SourceAttribution
 import Testing
 @testable import CompendiumImport
 
@@ -17,6 +18,7 @@ struct Imported {
         options.rexardPacks = repository.rexardPacks
         options.actionIconsFont = repository.actionIconsFont
         options.religiousSymbols = ReligiousSymbols(pathfinder: repository.religiousSymbols, starfinder: nil)
+        options.bookCredits = { try SourceCatalog(entries: FakeRepository.credits()) }
         configure(&options)
         report = try CompendiumImporter(options: options).run()
         catalog = try Catalog(url: repository.output.appendingPathComponent("catalog.sqlite"))

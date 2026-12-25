@@ -1,5 +1,6 @@
 import FieldGuideKit
 import Foundation
+import SourceAttribution
 import Testing
 @testable import CompendiumImport
 
@@ -8,8 +9,9 @@ import Testing
         let repository = try FakeRepository()
         defer { repository.remove() }
         try repository.writeGMScreen()
-        let options = ImportOptions(paths: repository.paths, output: repository.output,
+        var options = ImportOptions(paths: repository.paths, output: repository.output,
                                     workFolder: repository.root.appendingPathComponent("work"))
+        options.bookCredits = { try SourceCatalog(entries: FakeRepository.credits()) }
         _ = try CompendiumImporter(options: options).run()
         let catalog = try Catalog(url: repository.output.appendingPathComponent("catalog.sqlite"))
         let pages = try catalog.summaries(of: .gmScreen, in: .pathfinder).filter { $0.name != "Areas" }
