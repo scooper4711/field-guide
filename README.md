@@ -95,8 +95,8 @@ changed, but without the Foundry app it can't match new icons. The steps on thei
 - `make run` builds `build/Field Guide.app` and opens it. `FIELD_GUIDE_SELECT=<entry id>`
   opens an entry at launch. `make install` builds the Mac app and moves it to /Applications (the build copy is
   removed so Finder launches the installed one). `make dmg` builds `build/Field Guide.app` and `build/Field-Guide-<version>.dmg`.
-  Pushing a `v*` tag builds the universal app on GitHub from the same pf2e release and the `Artwork`
-  submodule, and attaches its disk image to the release.
+  The Release workflow, run by hand, builds that disk image on GitHub from the same pf2e release and the
+  `Artwork` submodule. A `v*` tag marks the build Apple accepted.
 
 ## Artwork
 
