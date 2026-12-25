@@ -103,7 +103,7 @@ extension Skin {
 
     private static let hiddenName =
         ".entry-header h1{font-size:0;letter-spacing:0;visibility:hidden}"
-        + ".entry-header h1 .action-glyph{font-size:25px;visibility:visible}"
+        + ".entry-header h1 .action-glyph{font-size:calc(25px * var(--text-scale));visibility:visible}"
 
     /// The same for a popover's page, which keeps its own heading.
     var peekStyle: String? { style(of: .popover) }

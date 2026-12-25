@@ -28,6 +28,15 @@ final class LinkPopoverUITests: XCTestCase {
         openFrightenedAndGoBack()
     }
 
+    /// The pages follow the system's text size (#265), and the popover still fits on the screen.
+    func testOpenAndBackAtTheLargestText() {
+        app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        openFrightenedAndGoBack()
+        // A line of the page is about 25 points high at the normal size.
+        let link = app.webViews.links["Fleeing"].firstMatch
+        XCTAssertGreaterThan(link.frame.height, 40, "The page's text didn't grow.")
+    }
+
     private func openFrightenedAndGoBack() {
         app.launch()
         let link = app.webViews.links["Frightened 1"].firstMatch
@@ -38,6 +47,7 @@ final class LinkPopoverUITests: XCTestCase {
         // The popover shows the condition's page, not just an empty bubble.
         let condition = app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "gripped by fear"))
         XCTAssertTrue(condition.firstMatch.waitForExistence(timeout: 20), app.debugDescription)
+        keepScreenshot()
         // All of it fits on the screen: an iPhone's sheet is narrower than a popover.
         let screen = app.windows.firstMatch.frame
         for frame in [open.frame, condition.firstMatch.frame] {
@@ -53,5 +63,12 @@ final class LinkPopoverUITests: XCTestCase {
         XCTAssertTrue(back.waitForExistence(timeout: 10), app.debugDescription)
         back.tap()
         XCTAssertTrue(app.webViews.links["Fleeing"].firstMatch.waitForExistence(timeout: 15), app.debugDescription)
+    }
+
+    private func keepScreenshot() {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = "Popover"
+        attachment.lifetime = .keepAlways
+        add(attachment)
     }
 }
