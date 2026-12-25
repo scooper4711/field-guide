@@ -13,8 +13,8 @@ struct GlobalSearchResults: View {
         // Painted like a category's list.
         List { GlobalSearchRows(selection: $selection, opened: opened, showedAll: showedAll) }
             .listStyle(.plain)
-            .skinScreen()
             .noMatchesOverlay(isSearching: true)
+            .skinScreen()
     }
 }
 
@@ -101,7 +101,7 @@ struct SearchEverythingSheet: View {
                 if store.globalQuery.text.isEmpty {
                     ContentUnavailableView("Search Everything", systemImage: "magnifyingglass",
                                            description: Text("Find spells, creatures, items and rules by name."))
-                        .skinScreen()
+                        .emptySkinScreen()
                 } else {
                     GlobalSearchResults(selection: $selection, opened: { close(showing: .detail) },
                                         showedAll: { close(showing: .content) })

@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The license texts in About name every book the rules come from, Starfinder's too
 
 ### Fixed
+- In the painted styles on a light screen, No Results is light on the dark list instead of nearly black, and it
+  names what you searched for
 - The battle card of a creature without art has no flip button anymore, which only led to an empty back
 - On iPhone and iPad, the text of a page follows the system's text size, as the lists do
 - The note after a creature's AC, such as (22 with shed scales), no longer stands in two pairs of parentheses, on its

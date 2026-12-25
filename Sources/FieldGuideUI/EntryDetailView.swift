@@ -131,7 +131,7 @@ struct PageView: View {
             #endif
         } else {
             ContentUnavailableView("Not in the Field Guide", systemImage: "questionmark.square.dashed")
-                .skinScreen()
+                .emptySkinScreen()
         }
     }
 

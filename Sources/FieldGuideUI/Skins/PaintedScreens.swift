@@ -15,6 +15,12 @@ extension View {
     /// The skin's background behind a scrolling list or page, with the bars' text in its ink.
     func skinScreen() -> some View { modifier(SkinScreen()) }
 
+    /// The skin's background behind a screen that only says it is empty, filling the space it is given: on the Mac
+    /// such a view is no larger than its text.
+    func emptySkinScreen() -> some View {
+        frame(maxWidth: .infinity, maxHeight: .infinity).skinScreen()
+    }
+
     /// A list row on the skin's banner, as `state` has it; today's row in Flat.
     func entryRow(_ state: SkinRowState) -> some View { modifier(EntryRowFace(state: state)) }
 
