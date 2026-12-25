@@ -56,8 +56,10 @@ cp "$BINARY" "$APP/Contents/MacOS/$EXECUTABLE"
 # Xcode 27's `swift build` writes the deployment target where the SDK's version belongs, and macOS then gives the app
 # its old look: write the SDK's version in before signing (tabletop-kit#109).
 .build/checkouts/tabletop-kit/scripts/stamp-sdk.sh "$APP/Contents/MacOS/$EXECUTABLE"
-# The SwiftPM resource bundles (the entry page's stylesheet and scripts) sit next to the executable.
+# The SwiftPM resource bundles (the entry page's stylesheet and scripts) sit next to the executable, with those of
+# other products built there: the import's catalog of book credits is not for the app, which has the finished notices.
 for bundle in "$(dirname "$BINARY")"/*.bundle; do
+    case "$bundle" in *_SourceAttribution.bundle) continue ;; esac
     [ -d "$bundle" ] && ditto "$bundle" "$APP/Contents/Resources/$(basename "$bundle")"
 done
 # The iPad's icon, as a Mac icon.
