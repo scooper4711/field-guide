@@ -1,3 +1,4 @@
+import Bestiary
 import CreatureImport
 import FieldGuideKit
 import Foundation
@@ -90,9 +91,8 @@ enum CreatureBlock {
 
     static func defenses(_ system: JSONValue) -> String {
         let attributes = system["attributes"]
-        var armorClass = "<strong>AC</strong> \(attributes[path: "ac.value"].int)"
-        let acDetails = attributes[path: "ac.details"].string
-        if !acDetails.isEmpty { armorClass += " (\(HTML.escape(acDetails)))" }
+        let armorClass = "<strong>AC</strong> \(attributes[path: "ac.value"].int)"
+            + HTML.escape(StatNote.following(attributes[path: "ac.details"].string))
         let saveText = [("fortitude", "Fort"), ("reflex", "Ref"), ("will", "Will")].map { key, label in
             "<strong>\(label)</strong> \(Words.modifier(system[path: "saves.\(key).value"].int))"
         }.joined(separator: ", ")

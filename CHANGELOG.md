@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The license texts in About name every book the rules come from, Starfinder's too
 
 ### Fixed
+- The note after a creature's AC, such as (22 with shed scales), no longer stands in two pairs of parentheses
 - On an iPad held upright, the categories show on the first launch after an install too. Only the list of spells and an
   empty page did
 - A tap on a creature's page shows its battle card button on a busy device too. When the device was slow, one tap could

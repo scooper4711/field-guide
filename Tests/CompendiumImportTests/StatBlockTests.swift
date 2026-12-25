@@ -1,3 +1,4 @@
+import CreatureImport
 import FieldGuideKit
 import Foundation
 import Testing
@@ -40,6 +41,16 @@ import Testing
                      "Grab</strong>"]
         let positions = order.compactMap { html.range(of: $0)?.lowerBound }
         #expect(positions == positions.sorted() && positions.count == order.count)
+    }
+
+    @Test(arguments: [
+        ("18 with shield", "16 (18 with shield)"), ("(22 with shed scales)", "16 (22 with shed scales)"),
+        ("(13 when broken); construct armor", "16 (13 when broken); construct armor"), ("", "16")
+    ])
+    func anArmorClassNoteStandsInOnePairOfParentheses(note: String, line: String) throws {
+        let system = try JSONSerialization.data(withJSONObject: ["attributes": ["ac": ["value": 16, "details": note]]])
+        let html = try CreatureBlock.defenses(JSONValue(data: system))
+        #expect(html.contains("<strong>AC</strong> \(line); <strong>Fort</strong>"))
     }
 
     @Test func aStrikesLinkedTraitGetsAPage() throws {
