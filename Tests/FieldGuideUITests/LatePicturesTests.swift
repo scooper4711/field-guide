@@ -63,8 +63,10 @@ struct LatePicturesTests {
         #expect(try await number("document.querySelector('h1').offsetLeft - header.offsetLeft") == 0)
     }
 
-    @Test func artThatComesLateKeepsTheHeadingThePageOpenedAt() async throws {
-        try await load(anchor: "line5")
+    @Test(arguments: ["creature/goblin", "item/pf2e/Rope%3Ffallback=rope.webp"], [true, false])
+    func artThatComesLateKeepsTheHeadingThePageOpenedAt(path: String, webKitKeepsThePlace: Bool) async throws {
+        if !webKitKeepsThePlace { behaveLikeAnOlderWebKit() }
+        try await load(art: path, anchor: "line5")
         let top = try await number("line(5).getBoundingClientRect().top")
         #expect(try await number("scrollY") > 0)
         try await waitForTheRequest()
@@ -88,9 +90,9 @@ struct LatePicturesTests {
     }
 
     /// Opens the page; art far above `anchor` isn't asked for until the reader comes near it.
-    private func load(anchor: String = "") async throws {
+    private func load(art path: String = "creature/goblin", anchor: String = "") async throws {
         let lines = (0..<60).map { "<p id=\"line\($0)\">Line \($0)</p>" }.joined()
-        let header = "<header class=\"entry-header\"><img class=\"art\" src=\"fieldguide:///images/creature/goblin\""
+        let header = "<header class=\"entry-header\"><img class=\"art\" src=\"fieldguide:///images/\(path)\""
             + " alt=\"\" onerror=\"this.remove()\">"
             + "<h1>Goblin</h1></header>"
         webView.loadHTMLString(PageTemplate.document(body: header + lines, anchor: anchor),
@@ -128,7 +130,8 @@ private final class HeldArt: NSObject, WKURLSchemeHandler {
     var isAskedFor: Bool { waiting != nil }
 
     func webView(_: WKWebView, start task: any WKURLSchemeTask) {
-        if task.request.url?.path.hasPrefix(ResourceSchemeHandler.creaturePrefix) == true {
+        let path = task.request.url?.path ?? ""
+        if [ResourceSchemeHandler.creaturePrefix, ResourceSchemeHandler.itemPrefix].contains(where: path.hasPrefix) {
             waiting = task
         } else {
             let style = EntryWebView.stylesheet.flatMap { try? Data(contentsOf: $0) } ?? Data()
