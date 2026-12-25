@@ -34,8 +34,9 @@ command -v cwebp >/dev/null || echo "cwebp is not installed (brew install webp);
 echo "Copying the licenses the bundled content requires..."
 # The About screen lists every file here (Tabletop Kit's LicenseText.all(in:)), titled by its name. The import adds
 # Lorespire's, and the ORC and OGL notices, which name the books the entries come from.
-rm -rf Generated/Licenses
 mkdir -p Generated/Licenses
+# The import writes these two and stops when it can't: until then, the earlier ones stay.
+find Generated/Licenses -type f ! -name "ORC License.md" ! -name "Open Game License.md" -delete
 cp Resources/Licenses/* Generated/Licenses/
 echo "Downloading the Organized Play guides from Lorespire..."
 scripts/fetch-lorespire.sh build/lorespire
