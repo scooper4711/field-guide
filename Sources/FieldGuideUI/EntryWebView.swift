@@ -149,18 +149,19 @@ enum PageTemplate {
         url.scheme == "fieldguide" && url.fragment != nil && (url.path.isEmpty || url.path == "/")
     }
 
-    /// `body` as a page, which scrolls to the element with the id `anchor` once loaded; "" stays at the top.
+    /// `body` as a page that shows its text before its art (`LatePictures`), and scrolls to the element with the id
+    /// `anchor` once loaded; "" stays at the top.
     static func document(body: String, anchor: String = "") -> String {
         """
         <!doctype html><html><head><meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <link rel="stylesheet" href="fieldguide:///style/entry.css">\(scrolling(to: anchor))</head>
-        <body>\(body)</body></html>
+        <body>\(LatePictures.afterText(in: body))</body></html>
         """
     }
 
-    /// A script that scrolls to `anchor` once the page and its images are laid out. The id goes in percent-encoded,
-    /// so no id can break out of the script's string.
+    /// A script that scrolls to `anchor` once the page is laid out; art that comes later doesn't move it away. The id
+    /// goes in percent-encoded, so no id can break out of the script's string.
     static func scrolling(to anchor: String) -> String {
         guard !anchor.isEmpty,
               let encoded = anchor.addingPercentEncoding(withAllowedCharacters: .alphanumerics) else { return "" }
@@ -176,8 +177,9 @@ enum PageTemplate {
 final class ResourceSchemeHandler: NSObject, WKURLSchemeHandler {
     /// Creature and item art on a page is drawn this large on its long side.
     static let artPixels = 1024
-    static let creaturePrefix = "/images/creature/"
-    static let imagesPrefix = "/images/"
+    nonisolated static let creaturePrefix = "/images/creature/"
+    nonisolated static let itemPrefix = "/images/item/"
+    nonisolated static let imagesPrefix = "/images/"
 
     let data: DataLocation
     let pdfArt: ArtModel
