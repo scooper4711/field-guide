@@ -101,6 +101,7 @@ struct SearchEverythingSheet: View {
                 if store.globalQuery.text.isEmpty {
                     ContentUnavailableView("Search Everything", systemImage: "magnifyingglass",
                                            description: Text("Find spells, creatures, items and rules by name."))
+                        .skinScreen()
                 } else {
                     GlobalSearchResults(selection: $selection, opened: { close(showing: .detail) },
                                         showedAll: { close(showing: .content) })
