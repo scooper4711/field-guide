@@ -2,14 +2,22 @@
 import Testing
 import WebKit
 
-@MainActor
 struct PageTextSizeTests {
-    private let webView = WKWebView(frame: CGRect(x: 0, y: 0, width: 280, height: 400))
-
     @Test func theNormalSizeLeavesThePageAsTheStylesheetHasIt() {
         #expect(PageTextSize.style(percent: 100).isEmpty)
         #expect(PageTextSize.style(for: .large).isEmpty)
     }
+
+    @Test func anotherSizeSetsTheStylesheetsScale() {
+        #expect(PageTextSize.style(percent: 200).contains(":root{--text-scale:calc(200 / 100)}"))
+    }
+}
+
+@MainActor
+@Suite(.timeLimit(.minutes(1)),
+       .enabled(if: CGSessionCopyCurrentDictionary() != nil, "A web view needs a desktop session"))
+struct PageTextSizeOnAPageTests {
+    private let webView = WKWebView(frame: CGRect(x: 0, y: 0, width: 280, height: 400))
 
     @Test(arguments: [("p", 17.0), ("h1", 26), ("h2", 20), (".trait", 13), (".source", 14)])
     func anotherSizeScalesThePagesText(element: String, size: Double) async throws {
