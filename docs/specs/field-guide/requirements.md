@@ -231,7 +231,8 @@ device as art is. Lore the Paizo Blog published stays in the import.
   the notice Paizo's Community Use Policy requires, the Paizo Compatibility License's trademark line, credits for
   the compendium text, the religious symbols, the Rexard art and the action icon font, and a link for reaching the
   author. It also lists the full texts of the licenses the bundled content requires: the Open Game License and the
-  ORC License (the compendium text), each naming every book under it that the entries come from, the Apache License for Roboto Condensed and the SIL Open Font License for
+  ORC License (the compendium text), each naming every book under it that the entries and
+  battle cards come from, the Apache License for Roboto Condensed and the SIL Open Font License for
   Gelasio. The README carries the same notices.
 - R7.4 The Mac app is a full Mac app, not only a developer build. Its window opens at 1280 by 820 points. A Go
   menu has Search Everything (⌘F), Back (⌘[, as R5.3 says) and Pathfinder (⌘1) and

@@ -22,6 +22,9 @@ public struct ImportOptions: Sendable {
     public var lorespire: URL?
     /// The Rexard pictures for the guides' entries; none unless set.
     public var lorespireIcons = LorespireIcons()
+    /// The books the battle cards' creatures come from, with how often (`BestiaryImporter`'s report): the license
+    /// notices credit them too.
+    public var creatureBooks: [String: Int] = [:]
     /// The credits of the books for the license notices: Tabletop Kit's catalog unless set.
     public var bookCredits: @Sendable () throws -> SourceCatalog = { try SourceCatalog.bundled() }
     public var output: URL
@@ -81,7 +84,7 @@ public struct CompendiumImporter {
     /// Writes the license notices for the rows' books. It comes before the catalog, which a book without credits
     /// leaves as it was.
     private func creditBooks(of rows: [EntryRow]) throws -> SourceNotices {
-        let notices = SourceNotices(rows: rows)
+        let notices = SourceNotices(rows: rows, creatureBooks: options.creatureBooks)
         try notices.write(to: options.output, catalog: try options.bookCredits())
         return notices
     }

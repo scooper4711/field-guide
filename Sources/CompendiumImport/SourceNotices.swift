@@ -2,14 +2,16 @@ import FieldGuideKit
 import Foundation
 import SourceAttribution
 
-/// The books the imported entries come from, and the license notices that credit them.
+/// The books the imported entries and creatures come from, and the license notices that credit them.
 struct SourceNotices {
-    /// How many entries come from each book.
+    /// How many entries and battle card creatures come from each book.
     private(set) var books = SourceTally()
     /// How many entries of each category name no book, such as archetype pages: no notice can credit one for them.
     private(set) var withoutBook: [String: Int] = [:]
 
-    init(rows: [EntryRow]) {
+    /// `creatureBooks` adds what the entries' own books miss: an item a creature carries can come from another book.
+    init(rows: [EntryRow], creatureBooks: [String: Int] = [:]) {
+        for (title, count) in creatureBooks.sorted(by: { $0.key < $1.key }) { books.add(title, count: count) }
         for row in rows {
             let titles = row.facets[.source, default: []]
             titles.forEach { books.add($0) }

@@ -16,6 +16,13 @@ import Testing
         #expect(ogl.contains("* Pathfinder Blog © 2024, Paizo Inc."))
     }
 
+    @Test func aBookOnlyACreaturesItemsNameIsCreditedToo() throws {
+        let imported = try Imported { $0.creatureBooks = ["Unused Book": 4] }
+        defer { imported.repository.remove() }
+        let file = imported.repository.output.appendingPathComponent("Licenses/ORC License.md")
+        #expect(try String(contentsOf: file, encoding: .utf8).contains("* Unused Book © 2024, Paizo Inc."))
+    }
+
     @Test func aBookTheCatalogLacksStopsTheImportBeforeTheCatalogIsWritten() throws {
         let repository = try FakeRepository()
         defer { repository.remove() }
