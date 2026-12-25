@@ -59,6 +59,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On the Mac, a link's popover grows to show the linked page instead of only its heading
 - On iPhone and iPad, iOS no longer ends Field Guide while it starts in the background: a long list, such as
   feats, could take over the 10 seconds iOS allows
+- In the painted styles, the empty side of the iPad (Choose an Entry) and the empty Search Everything sheet on the
+  iPhone have the painted background too, and the iPad's clock is readable beside them
 
 ## [2.1.0] - 2026-12-08
 
