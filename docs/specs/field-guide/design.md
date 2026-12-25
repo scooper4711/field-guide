@@ -339,6 +339,10 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
   kit's `skinListRow` with the banner look), `paintedPage(_:level:)` (panel, `EntryHeading`, `SkinLevel`) and
   `PageColors`, the panel's or popover's ink as CSS variables placed before the page's HTML, so they override
   `entry.css` in light and dark mode. `EntryWebView` loads again when only that stylesheet changes.
+- **Text size**: `entry.css` multiplies its font sizes, except those in diagrams, by `--text-scale`. On iPhone and
+  iPad, `PageTextSize` sets it from the system's text size, and at other sizes than the normal one also lets a long
+  word break and a title go under its art. WebKit's own `-webkit-text-size-adjust` doesn't work on most iPads, whose
+  web views load pages as a desktop browser does.
 - `scripts/import.sh` runs the kit's `SkinArtImport --with levels` into `Generated/SkinArt`; CI's import cache key
   includes `Package.resolved`, since the kit's version decides the pieces.
 

@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The license texts in About name every book the rules come from, Starfinder's too
 
 ### Fixed
+- On iPhone and iPad, the text of a page follows the system's text size, as the lists do
 - The note after a creature's AC, such as (22 with shed scales), no longer stands in two pairs of parentheses, on its
   page and its battle card
 - On a battle card, 81 more explanations show the rules they quote from another entry. That text was missing

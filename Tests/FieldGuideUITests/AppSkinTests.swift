@@ -65,7 +65,8 @@ struct AppSkinTests {
         let style = try #require(painted.pageStyle)
         #expect(style.contains("--text:#"))
         #expect(style.contains(".entry-header h1{font-size:0;letter-spacing:0;visibility:hidden}"))
-        #expect(style.contains(".entry-header h1 .action-glyph{font-size:25px;visibility:visible}"))
+        #expect(style.contains(
+            ".entry-header h1 .action-glyph{font-size:calc(25px * var(--text-scale));visibility:visible}"))
         #expect(painted.peekStyle?.contains("h1") == false)
     }
 

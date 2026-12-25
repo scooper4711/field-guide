@@ -50,8 +50,9 @@ struct EntryWebView {
         context.coordinator.onPeek = onPeek
         context.coordinator.onHeight = onHeight
         context.coordinator.pointer = context.environment.pagePointer
-        // A new style alone is a new body too, in its colors.
-        let body = (style.map { "<style>\($0)</style>" } ?? "") + html
+        // A new style or text size alone is a new body too.
+        let styles = (style ?? "") + PageTextSize.style(for: context.environment.dynamicTypeSize)
+        let body = (styles.isEmpty ? "" : "<style>\(styles)</style>") + html
         context.coordinator.show(PageContent(id: pageID, body: body, anchor: anchor), in: webView)
     }
 
