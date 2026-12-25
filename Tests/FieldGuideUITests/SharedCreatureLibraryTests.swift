@@ -181,6 +181,32 @@ struct SharedCreatureLibraryTests {
         #expect(model.catalog.watchedFolders.count == 1)
     }
 
+    @Test("A creature has art when some is chosen or matched by name, but not when its PDF is missing", arguments: [
+        (chosen: true, isAvailable: true), (true, false), (false, true), (false, false)
+    ])
+    func hasArt(chosen: Bool, isAvailable: Bool) throws {
+        let fixture = try SharedLibraryFixture()
+        let key = "custom.\(try fixture.addCreature(SharedLibraryFixture.creature("Grizzik")).uuidString)"
+        let art = Self.art(named: chosen ? "Another Name" : "Grizzik", isAvailable: isAvailable)
+        if chosen { try fixture.library.setCreatureArt(.library(art.id), for: key) }
+        let model = ArtModel(data: data, store: nil, sharedLibrary: fixture.library)
+        model.use(ArtCatalog(art: [art]))
+        #expect(model.hasArt(forCreature: key) == isAvailable)
+    }
+
+    @Test("Chosen art counts before its image is on this device, or before the catalog knows it")
+    func hasArtThatIsAway() throws {
+        let fixture = try SharedLibraryFixture()
+        let away = try fixture.addArt(for: "pf2e.pack.goblin")
+        try FileManager.default.removeItem(at: fixture.library.customFile("\(away).png"))
+        try fixture.library.setCreatureArt(.library(UUID()), for: "pf2e.pack.orc")
+        let model = ArtModel(data: data, store: nil, sharedLibrary: fixture.library)
+        model.use(ArtCatalog())
+        #expect(model.hasArt(forCreature: "pf2e.pack.goblin"))
+        #expect(model.hasArt(forCreature: "pf2e.pack.orc"))
+        #expect(!model.hasArt(forCreature: "pf2e.pack.troll"))
+    }
+
     @Test("Art chosen from the art library needs its PDF when that is missing; art the library lacks needs none")
     func chosenLibraryArtMissingSources() throws {
         let fixture = try SharedLibraryFixture()
@@ -188,11 +214,14 @@ struct SharedCreatureLibraryTests {
         try fixture.library.setCreatureArt(.library(missing), for: "pf2e.pack.goblin")
         try fixture.library.setCreatureArt(.library(UUID()), for: "pf2e.pack.orc")
         let model = ArtModel(data: data, store: nil, sharedLibrary: fixture.library)
-        model.catalog = ArtCatalog(art: [LibraryArt(id: missing, name: "Goblin", game: .pathfinder,
-                                                    isRemastered: true, isToken: false, isAvailable: false,
-                                                    sourceTitles: ["Monster Core Pawn Box"])])
+        model.use(ArtCatalog(art: [Self.art(missing, named: "Goblin", isAvailable: false)]))
         #expect(model.missingSources(forCreature: "pf2e.pack.goblin") == ["Monster Core Pawn Box"])
         #expect(model.missingSources(forCreature: "pf2e.pack.orc").isEmpty)
+    }
+
+    private static func art(_ id: UUID = UUID(), named name: String, isAvailable: Bool) -> LibraryArt {
+        LibraryArt(id: id, name: name, game: .pathfinder, isRemastered: true, isToken: false, isAvailable: isAvailable,
+                   sourceTitles: ["Monster Core Pawn Box"])
     }
 }
 

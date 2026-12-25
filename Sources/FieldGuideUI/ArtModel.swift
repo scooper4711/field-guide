@@ -21,7 +21,7 @@ public final class ArtModel {
     public let bestiary: BestiaryStore
     /// The cards' UI art, copied from the user's Rexard packs by the import.
     public let cardArt: CardArtPieces
-    public internal(set) var catalog = ArtCatalog()
+    public private(set) var catalog = ArtCatalog()
     /// What reading PDFs is doing, while it runs.
     public private(set) var progress: String?
     /// The result of the last import, shown until dismissed.
@@ -43,7 +43,8 @@ public final class ArtModel {
     @ObservationIgnored var cloudPictureAttempts: [UUID: Date] = [:]
     @ObservationIgnored var cloudAccountObserver: NSObjectProtocol?
     @ObservationIgnored var isConnectingCloudSync = false
-    @ObservationIgnored private var matcher = LibraryArtMatcher()
+    /// Matches `catalog`'s art; observed, so what a page says about a creature's art follows it.
+    private(set) var matcher = LibraryArtMatcher()
     @ObservationIgnored private var changeObserver: LibraryChangeObserver?
     @ObservationIgnored private var changeCounter: Int64 = 0
     /// True while the app is in the background, when the shared database stays closed (R5.4).
@@ -80,9 +81,13 @@ public final class ArtModel {
             let summary = await store.addNewFiles(progress: reporter())
             if summary.pdfs > 0 { message = summary.message }
         }
-        catalog = await store.catalog()
-        matcher = LibraryArtMatcher(art: catalog.art, overrides: bestiary.artOverrides)
+        use(await store.catalog())
         progress = nil
+    }
+
+    func use(_ catalog: ArtCatalog) {
+        self.catalog = catalog
+        matcher = LibraryArtMatcher(art: catalog.art, overrides: bestiary.artOverrides)
     }
 
     /// Watches Scrollkeeper's download folder and uses the PDFs of creature art in it, where they are.
@@ -123,81 +128,6 @@ public final class ArtModel {
     /// battle card.
     public func creature(_ key: String) -> Creature? {
         CreatureLibraryContents.isCustomKey(key) ? creatureLibrary.creatures[key] : bestiary.creature(key)
-    }
-
-    /// The creature's art, at most `maxPixels` on its long side: the art chosen for it in Turnkeeper or Pawn Shop
-    /// (R3.4), else, or when that can't be drawn, the art matched by its name; nil when it has none that can be
-    /// drawn.
-    public func picture(forCreature key: String, maxPixels: Int) async -> CGImage? {
-        if let chosen = await chosenPicture(forCreature: key, maxPixels: maxPixels) { return chosen }
-        guard let id = matched(key).portrait else { return nil }
-        return await libraryPicture(id: id, maxPixels: maxPixels)
-    }
-
-    /// Names the art the creature shows now, so a view showing it draws it again when another app chooses
-    /// different art (R6.6).
-    public func artChoiceTag(forCreature key: String) -> String {
-        creatureLibrary.choices[key].map { String(describing: $0) } ?? "matched"
-    }
-
-    private func chosenPicture(forCreature key: String, maxPixels: Int) async -> CGImage? {
-        switch creatureLibrary.choices[key] {
-        case .custom(let id):
-            guard let file = creatureLibrary.customFiles[id] else { return nil }
-            return await Self.picture(in: file, maxPixels: maxPixels)
-        case .library(let id):
-            return await libraryPicture(id: id, maxPixels: maxPixels)
-        case nil:
-            return nil
-        }
-    }
-
-    /// The creature's art as PNG, for entry pages.
-    public func png(forCreature key: String, maxPixels: Int) async -> Data? {
-        await picture(forCreature: key, maxPixels: maxPixels).flatMap(Self.png(of:))
-    }
-
-    /// The item's art from the user's item decks, at most `maxPixels` on its long side; nil when it has none that
-    /// can be drawn.
-    public func picture(forItem item: ItemArtPath, maxPixels: Int) async -> CGImage? {
-        let game: Game = item.system == .starfinder ? .starfinder : .pathfinder
-        guard let id = matcher.art(forItemNamed: item.name, game: game).portrait else { return nil }
-        return await libraryPicture(id: id, maxPixels: maxPixels)
-    }
-
-    /// The item's art as PNG, for entry pages.
-    public func png(forItem item: ItemArtPath, maxPixels: Int) async -> Data? {
-        await picture(forItem: item, maxPixels: maxPixels).flatMap(Self.png(of:))
-    }
-
-    /// The missing PDFs a creature's art needs: the chosen art's, else the art matched by name's; empty when it has
-    /// art or never had any.
-    public func missingSources(forCreature key: String) -> [String] {
-        chosenArtMissingSources(key) ?? matched(key).missingSources
-    }
-
-    /// The missing PDFs the art chosen for the creature needs, empty when it can be drawn; nil when there is no
-    /// choice or the chosen art is gone, so the art matched by name stands in.
-    private func chosenArtMissingSources(_ key: String) -> [String]? {
-        switch creatureLibrary.choices[key] {
-        case .custom(let id):
-            guard let file = creatureLibrary.customFiles[id], FileManager.default.fileExists(atPath: file.path)
-            else { return nil }
-            return []
-        case .library(let id):
-            guard let art = catalog.art.first(where: { $0.id == id }) else { return nil }
-            return art.isAvailable ? [] : art.sourceTitles
-        case nil:
-            return nil
-        }
-    }
-
-    private func matched(_ key: String) -> MatchedArt {
-        if let custom = creatureLibrary.creatures[key] {
-            return matcher.art(forCreatureNamed: custom.name, game: custom.game, isRemastered: true)
-        }
-        guard let entry = bestiary.entry(key) else { return .none }
-        return matcher.art(forCreatureNamed: entry.name, game: entry.game, isRemastered: entry.source.isRemastered)
     }
 
     private func reporter() -> @Sendable (String) -> Void {

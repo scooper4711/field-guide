@@ -96,8 +96,8 @@ struct CreaturePageBar: ViewModifier {
                 }
             }
             // The card is drawn where it opens, which on the Mac is the window's host, outside this page: it takes
-            // its art and glossary with it.
-            .battleCardFullScreen(isPresented: $showsCard) {
+            // its art and glossary with it. Without art it has no back to flip to (#47).
+            .battleCardFullScreen(isPresented: $showsCard, hasBack: pdfArt.hasCardArt(forCreature: key)) {
                 BattleCard(creature: creature).cardEnvironment(pdfArt, style: style)
             } back: {
                 CardBack(name: creature.name, game: creature.game, traits: creature.traits.traits) {
@@ -161,6 +161,13 @@ extension EnvironmentValues {
 
 /// Card backs draw the art this large on its long side; the art store scales to the size asked for.
 private let cardArtPixels = 1600
+
+extension ArtModel {
+    /// Whether a card's back has art to show: the creature's, or the store screenshots'.
+    func hasCardArt(forCreature key: String) -> Bool {
+        StoreScreenshotArt.picture != nil || hasArt(forCreature: key)
+    }
+}
 
 extension View {
     /// What a battle card draws with: the style's art, the glossary for its linked words, and the creature art from
