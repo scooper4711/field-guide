@@ -46,8 +46,30 @@ final class BattleCardUITests: XCTestCase {
         // Full screen opens with its icons hidden; a tap shows the one that closes it.
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         XCTAssertTrue(app.buttons["Exit Full Screen"].waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertFalse(app.buttons["Flip Card"].exists, "Without art, the card has no back to flip to (#47).")
         app.buttons["Exit Full Screen"].tap()
         XCTAssertTrue(battleCard.waitForExistence(timeout: 5), app.debugDescription)
+    }
+
+    func testCardWithArtFlips() throws {
+        let art = FileManager.default.temporaryDirectory.appendingPathComponent("card-art.png")
+        let square = CGRect(x: 0, y: 0, width: 200, height: 200)
+        try UIGraphicsImageRenderer(bounds: square).pngData { context in
+            UIColor.systemTeal.setFill()
+            context.fill(square)
+        }.write(to: art)
+        app.launchEnvironment["FIELD_GUIDE_STORE_ART"] = art.path
+        launch(Self.granitescale)
+        showBattleCardButton().tap()
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        let flip = app.buttons["Flip Card"].firstMatch
+        XCTAssertTrue(flip.waitForExistence(timeout: 10), app.debugDescription)
+        flip.tap()
+        let picture = XCTAttachment(screenshot: app.screenshot())
+        picture.name = "Back"
+        picture.lifetime = .keepAlways
+        add(picture)
+        XCTAssertTrue(app.buttons["Exit Full Screen"].exists, app.debugDescription)
     }
 
     /// Lore comes from the user's own sourcebooks, so a Simulator without them (a clean one, as in CI) skips this.
