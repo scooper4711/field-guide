@@ -1,7 +1,7 @@
 # The unit tests on macOS 26 with Xcode 26.6, once a night on main, through the kit's shared workflow
 # (tabletop-kit#228). Pull request CI runs on our own Macs; before an upload, the test job must have passed on the very
-# commit being uploaded: run this by hand on it when the nightly tested another (team-docs/releasing-apps.md). When
-# GitHub has no usual Mac for it, the same tests run on its Intel Mac.
+# commit being uploaded: run this by hand on it when the nightly tested another (team-docs/releasing-apps.md). They run
+# on GitHub's Intel Mac: the system counts here, not the chip.
 name: Unit tests on macOS 26
 
 on:
@@ -9,8 +9,8 @@ on:
     - cron: '51 5 * * *'
   workflow_dispatch:
     inputs:
-      intel:
-        description: Run the tests on an Intel Mac too, whatever the usual Mac says
+      apple-silicon:
+        description: Use an Apple silicon Mac, which GitHub is often short of, and not an Intel one
         type: boolean
         default: false
 
@@ -24,10 +24,10 @@ concurrency:
 
 jobs:
   nightly:
-    uses: scooper4711/tabletop-kit/.github/workflows/macos-26-nightly.yml@882989e6b524abc5aee05b101c3f09c8ce170eac # main, 2026-12-25
+    uses: scooper4711/tabletop-kit/.github/workflows/macos-26-nightly.yml@edeb062efeba2dcf604a8f596e1483b59a07f7a2 # main, 2026-12-25
     with:
       # The script stops a run that hangs on fontd and tries once more. The tests make their own fixtures and need
       # neither Generated/ nor secrets.
       test-command: scripts/run-tests.sh --parallel
       timeout-minutes: 30
-      intel: ${{ inputs.intel || false }}
+      apple-silicon: ${{ inputs.apple-silicon || false }}
