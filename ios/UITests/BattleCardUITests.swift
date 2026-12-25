@@ -46,6 +46,7 @@ final class BattleCardUITests: XCTestCase {
         // Full screen opens with its icons hidden; a tap shows the one that closes it.
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         XCTAssertTrue(app.buttons["Exit Full Screen"].waitForExistence(timeout: 5), app.debugDescription)
+        keepPicture(named: "Card without art")
         XCTAssertFalse(app.buttons["Flip Card"].exists, "Without art, the card has no back to flip to (#47).")
         app.buttons["Exit Full Screen"].tap()
         XCTAssertTrue(battleCard.waitForExistence(timeout: 5), app.debugDescription)
@@ -65,11 +66,8 @@ final class BattleCardUITests: XCTestCase {
         let flip = app.buttons["Flip Card"].firstMatch
         XCTAssertTrue(flip.waitForExistence(timeout: 10), app.debugDescription)
         flip.tap()
-        let picture = XCTAttachment(screenshot: app.screenshot())
-        picture.name = "Back"
-        picture.lifetime = .keepAlways
-        add(picture)
-        XCTAssertTrue(app.buttons["Exit Full Screen"].exists, app.debugDescription)
+        XCTAssertTrue(app.buttons["Show Stat Block"].waitForExistence(timeout: 5), app.debugDescription)
+        keepPicture(named: "Card with art, turned over")
     }
 
     /// Lore comes from the user's own sourcebooks, so a Simulator without them (a clean one, as in CI) skips this.
@@ -88,6 +86,15 @@ final class BattleCardUITests: XCTestCase {
         XCTAssertTrue(statBlock.waitForExistence(timeout: 60), app.debugDescription)
         XCTAssertFalse(app.segmentedControls.buttons["Lore"].exists)
         showBattleCardButton()
+    }
+
+    /// Keeps a picture of the card for a look by eye, once its turn and its icons' fade are over.
+    private func keepPicture(named name: String) {
+        _ = XCTWaiter.wait(for: [XCTestExpectation()], timeout: 1)
+        let picture = XCTAttachment(screenshot: app.screenshot())
+        picture.name = name
+        picture.lifetime = .keepAlways
+        add(picture)
     }
 
     private func launch(_ entry: String, view: String = "card") {
