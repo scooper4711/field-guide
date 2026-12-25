@@ -210,7 +210,8 @@ device as art is. Lore the Paizo Blog published stays in the import.
   battle card (Tabletop Kit's interactive card, in the Rexard style, as in Turnkeeper) full screen. Voice Control's
   "Tap Battle Card" reaches it while hidden, and View > Show Battle Card (Shift-Command-B) does from the keyboard. There, a tap on an empty part shows its icons: one turns the card over to
   its back, the creature's art in a backdrop chosen by its traits, with its name; its close icon, a pinch in or
-  Escape closes it.
+  Escape closes it. Without art, or when its PDF is missing, the card has no back and no icon to turn it over; art
+  chosen for the creature that isn't on this device yet counts as art.
 - R8.3 Linked words and trait or condition tags on the card open their glossary entries in popovers, two
   deep, instead of showing the icons. Links on the page open their entries in popovers too (R5.3).
 - R8.4 Custom creatures from the shared creature library (shared libraries R4.3) are listed with their game's
