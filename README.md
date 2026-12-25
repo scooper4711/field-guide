@@ -20,19 +20,13 @@ decks.
 The content comes from the Foundry VTT pf2e system repository, under the ORC License and the Open Game License.
 See `docs/specs/field-guide/` for the requirements and design.
 
-## Installing a release
+## Installing
 
-On the Mac, download the disk image from the [releases page](https://github.com/scooper4711/field-guide/releases),
-open it and drag Field Guide to Applications.
+Get Field Guide from the [App Store](https://apps.apple.com/app/id6832743982), for the Mac, the iPad and the iPhone.
+Updates come from there too.
 
-Releases are signed with the Developer ID and notarized by Apple, so macOS opens them like any other app. Older
-releases aren't, and macOS blocks them the first time:
-
-1. Open Field Guide once. macOS says it cannot be opened; click Done.
-2. Open System Settings › Privacy & Security and scroll down to the message about Field Guide.
-3. Click Open Anyway and confirm.
-
-After that it opens normally. To build the iPad and iPhone app yourself, use `make ipad-install` (see Updating).
+The disk images on the [releases page](https://github.com/scooper4711/field-guide/releases) end with version 2.0.1.
+To build the iPad and iPhone app yourself, use `make ipad-install` (see Updating).
 
 ## Use
 - Pick Pathfinder or Starfinder at the top of the sidebar, then a category: Actions, Bestiary, Campaign
