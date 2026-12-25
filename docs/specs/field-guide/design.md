@@ -101,6 +101,10 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
   goes to the first path). Journal pages and area diagrams have no Foundry icon, so the importer gives them
   their category's icon (`showingCategoryIcons`). The import writes `icon-map.tsv` there (entry, Foundry icon,
   Rexard file, rule, distance) and counts per rule in `import-report.md`.
+- `SourceNotices` counts the entries of each book and has Tabletop Kit's `NoticeWriter` write the ORC and OGL notices
+  into `Generated/Licenses`, naming every one (requirements R7.3). A book the kit's source catalog lacks fails the
+  import, which lists them all and leaves `catalog.sqlite` as it was: the book is added to the kit first. Entries that
+  name no book are counted by category in `import-report.md`.
 - `ImageCollector` writes each chosen Rexard file once as a WebP of at most 256 pixels to
   `Generated/Images/rexard/<path in the packs>`. No Foundry or pf2e icon file is copied. A creature's or
   hazard's image is `creature/<system>.<pack link name>.<id>`, the bestiary key, drawn by the app; its

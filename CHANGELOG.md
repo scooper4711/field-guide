@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Sourcebooks has a search field, which finds a book by any words of its name
 - On iPhone and iPad, About shows the version and build
 - While your sourcebooks are read, Sourcebooks names the book and says how many are left, and you can add more PDFs
+- The license texts in About name every book the rules come from, Starfinder's too
 
 ### Fixed
 - On an iPad held upright, the categories show on the first launch after an install too. Only the list of spells and an

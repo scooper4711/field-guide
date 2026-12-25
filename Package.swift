@@ -26,7 +26,8 @@ let package = Package(
                           dependencies: ["SourcebookLore", "SourcebookLoreTestSupport", "FieldGuideKit"]),
         .target(name: "CompendiumImport", dependencies: [
             "FieldGuideKit", "LorespireImport", .product(name: "Bestiary", package: "tabletop-kit"),
-            .product(name: "CreatureImport", package: "tabletop-kit")
+            .product(name: "CreatureImport", package: "tabletop-kit"),
+            .product(name: "SourceAttribution", package: "tabletop-kit")
         ]),
         .executableTarget(name: "FieldGuideImport", dependencies: [
             "CompendiumImport", .product(name: "CreatureImport", package: "tabletop-kit")
@@ -58,7 +59,8 @@ let package = Package(
         .testTarget(name: "SourcebookLoreTests", dependencies: ["SourcebookLore", "SourcebookLoreTestSupport"]),
         .testTarget(name: "LoreSyncTests", dependencies: ["LoreSync", "SourcebookLore"]),
         .testTarget(name: "CompendiumImportTests", dependencies: [
-            "CompendiumImport", "LorespireImport", .product(name: "CreatureImport", package: "tabletop-kit")
+            "CompendiumImport", "LorespireImport", .product(name: "CreatureImport", package: "tabletop-kit"),
+            .product(name: "SourceAttribution", package: "tabletop-kit")
         ]),
         .testTarget(name: "LorespireImportTests", dependencies: ["LorespireImport"]),
         .testTarget(name: "FieldGuideSkinsTests", dependencies: [
