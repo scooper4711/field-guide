@@ -22,7 +22,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The license texts in About name every book the rules come from, Starfinder's too
 
 ### Fixed
-- The note after a creature's AC, such as (22 with shed scales), no longer stands in two pairs of parentheses
+- The note after a creature's AC, such as (22 with shed scales), no longer stands in two pairs of parentheses, on its
+  page and its battle card
+- On a battle card, 81 more explanations show the rules they quote from another entry. That text was missing
+- An item deck whose card names can't be read isn't counted as read anymore, and you can add it again. Reading such a
+  deck again no longer takes away its items
 - On iPhone and iPad, a creature's or item's page no longer stays empty until its picture is there, such as while a PDF
   of art is read. The text shows first, and the picture follows
 - On an iPad held upright, the categories show on the first launch after an install too. Only the list of spells and an
