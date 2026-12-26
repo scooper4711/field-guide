@@ -80,18 +80,23 @@ private final class ListWindow {
         let art = ArtModel(data: store.data, store: nil)
         window.contentView = NSHostingView(rootView: ListPage(model: model).environment(store).environment(art))
         window.orderFront(nil)
-        try await Task.sleep(for: .milliseconds(500))
+        try #require(await wait { self.tables.first?.numberOfRows ?? 0 > 0 })
     }
 
     isolated deinit {
         window.close()
     }
 
-    /// Whether the selected row comes to lie inside the list, clear of its bars.
+    /// Whether the selected row comes to lie inside the list, clear of its bars. A second first, so a list that moves
+    /// when it shouldn't has moved.
     func showsSelectedRow() async throws -> Bool {
         try await Task.sleep(for: .seconds(1))
-        let table = try table()
-        guard let scroll = table.enclosingScrollView, table.selectedRow >= 0 else { return false }
+        return try await wait { self.isSelectedRowClear }
+    }
+
+    private var isSelectedRowClear: Bool {
+        guard let table = tables.first, let scroll = table.enclosingScrollView, table.selectedRow >= 0
+        else { return false }
         let row = table.rect(ofRow: table.selectedRow)
         let bounds = scroll.contentView.bounds
         return row.minY >= bounds.minY + scroll.contentInsets.top - 1
@@ -109,9 +114,11 @@ private final class ListWindow {
         scroll.reflectScrolledClipView(scroll.contentView)
         try await Task.sleep(for: .milliseconds(500))
         let before = scroll.contentView.bounds.minY
+        let selection = model.selection
         table.selectRowIndexes([table.row(at: CGPoint(x: 10, y: before + scroll.contentInsets.top))],
                                byExtendingSelection: false)
         try await Task.sleep(for: .seconds(1))
+        _ = try await wait { self.model.selection != selection }
         return before
     }
 
@@ -121,11 +128,20 @@ private final class ListWindow {
     }
 
     private func table() throws -> NSTableView {
+        try #require(tables.first)
+    }
+
+    private var tables: [NSTableView] {
         func tables(in view: NSView) -> [NSTableView] {
             (view as? NSTableView).map { [$0] } ?? view.subviews.flatMap(tables)
         }
-        let content = try #require(window.contentView)
-        return try #require(tables(in: content).first)
+        return window.contentView.map(tables) ?? []
+    }
+
+    /// Waits until `isTrue`, for half a minute at most: a busy Mac draws a window late. False if it never is.
+    private func wait(until isTrue: () -> Bool) async throws -> Bool {
+        for _ in 0..<600 where !isTrue() { try await Task.sleep(for: .milliseconds(50)) }
+        return isTrue()
     }
 
     private static func longStore() throws -> CatalogStore {
