@@ -1,7 +1,7 @@
 # Lore sync: design
 
 ## Merge rule (`SourcebookLore`)
-`BookLore.isPreferred(over:)` decides between two records of one book: with the same digest, only a higher
+`BookRecord.isPreferred(over:)`, which a book's lore (`BookLore`) and its places (`BookPlaces`) share, decides between two records of one book: with the same digest, only a higher
 `readerVersion` wins; otherwise compare `sourceDate` (nil is oldest), then `readerVersion`, then `importedAt`. `LoreStore.merge(_:)` applies
 it to records from another device, keeps the local `location` when the digests match, saves, and returns the titles
 that changed. `readIfNew` skips a book whose stored record has a `readerVersion` above `BookReader.version`.
@@ -25,20 +25,36 @@ launch (`SourcebookModel.launch`) the stored lore is shown and syncing starts be
 their lore meanwhile and what is read at launch is queued too.
 
 ## Records (`LoreSync`)
-`LoreRecordCoder` maps a `BookLore` to a `CKRecord` of type `BookLore` in the zone `Lore` and back:
+`LoreRecordCoder` maps a `BookLore` to a `CKRecord` of type `BookLore`, and a `BookPlaces` to one of type `PlaceLore`,
+in the zone `Lore` and back. Both types have the same fields:
 
 | Field | Type | Holds |
 |---|---|---|
-| record name | | `book-` + SHA-256 of the title, so any title makes a valid name |
+| record name | | `book-` or `places-` + SHA-256 of the title, so any title makes a valid name |
+| `format` | Int64 | the layout of the fields and the JSON (`LoreRecordCoder.format`); records from before it have none, which is 1 |
 | `title` | String | the book's title |
 | `sourceDigest` | String | the PDF's SHA-256 |
 | `sourceDate` | Date | the PDF's date, when it has one |
-| `readerVersion` | Int64 | `BookReader.version` that read it |
+| `readerVersion` | Int64 | the `BookReader.version` or `PlaceReader.version` that read it |
 | `importedAt` | Date | when it was read |
 | `lore` | CKAsset | the record as JSON, without `location` |
 
 The lore is an asset because a bestiary's creature lore can pass a record's 1 MB limit. The plain fields repeat the
 provenance so a record can be judged without downloading the asset.
+
+### Later formats (#248)
+A record whose `format` is above this version's is neither merged nor saved over. Its change tag is remembered like
+any other's, so a save would be accepted: `LoreSyncState.laterRecords` keeps its name, and `record(for:)` gives no
+record for it and drops the pending save. Versions up to 2.2.0's first builds don't know the field: they can still
+save over a later format.
+
+### Fetching again
+An earlier version drops a record type it doesn't know, and this one a later format, but the engine's change token
+moves past them, so they wouldn't come again after an update. `LoreRecordCoder.fetchVersion` is raised with each
+version that reads more. While the saved state has a lower one, `LoreSync` fetches the whole zone at launch, page by
+page beside the engine, and merges it by the usual rule. The engine keeps its state: without one it would start as on
+a new device and upload every book. A fetch that breaks off starts over at the next launch. The steps are named as in
+tabletop-kit's `SyncZoneHandler`, for the move to its engine (#267).
 
 ## Engine (`LoreSync`)
 `LoreSyncEngine` wraps `CKSyncEngine` over the private database of `iCloud.io.github.scooper4711.FieldGuide`:

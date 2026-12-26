@@ -38,8 +38,9 @@ struct LoreSyncTests {
         let books = [LoreFixture.lore(title: "A"), LoreFixture.lore(title: "B")]
         let (sync, _) = try await sync(holding: books, uploadingEverything: true)
         #expect(queue.zones == 1 && Set(queue.records) == Set(["A", "B"].map(LoreRecordCoder.recordID(of:))))
-        await sync.booksChanged(["C"])
-        #expect(queue.records.last == LoreRecordCoder.recordID(of: "C"))
+        queue.forgetQueued()
+        await sync.bookRead("B")
+        #expect(queue.records == [LoreRecordCoder.recordID(of: "B")])
     }
 
     @Test("A book read here is uploaded as soon as it is saved")

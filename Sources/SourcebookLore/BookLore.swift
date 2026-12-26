@@ -3,17 +3,13 @@ import CryptoKit
 import Foundation
 import PDFKit
 
-/// A book's deity and creature lore as read from the user's PDF, and where it came from: which file (its digest) of
-/// which edition (its date), read by which version of the rules. A later sync between devices keeps the record from the
-/// newer edition, then the newer reader, then the later import.
-public struct BookLore: Codable, Equatable, Sendable {
+/// A book's deity and creature lore as read from the user's PDF, and where it came from.
+public struct BookLore: BookRecord {
     public var title: String
-    /// The PDF, for reading it again; nil once it can't be found.
     public var location: FileReference?
-    /// The PDF's SHA-256, in hexadecimal.
     public var sourceDigest: String
-    /// When the PDF was last modified, from its own metadata: a reissue with errata has a later date.
     public var sourceDate: Date?
+    /// The `BookReader.version` that read it.
     public var readerVersion: Int
     public var importedAt: Date
     /// What the book gives each deity it supplies, by entry ID.

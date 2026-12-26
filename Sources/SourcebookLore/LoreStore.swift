@@ -1,34 +1,48 @@
 import ArtExtraction
 import Foundation
-import PDFKit
 
 /// The deity and creature lore read from the user's sourcebooks, kept in `lore.json` in the store's folder, with the
-/// folders whose new PDFs are read (Scrollkeeper's downloads).
+/// folders whose new PDFs are read (Scrollkeeper's downloads), and what the books say about places, in `places.json`.
 public actor LoreStore {
     struct Stored: Codable {
         var books: [String: BookLore] = [:]
         var watchedFolders: [FileReference] = []
     }
 
-    private let file: URL
-    private let list: SourcebookList
-    private var stored: Stored
+    private let file: LoreFile<Stored>
+    private let placeFile: LoreFile<[String: BookPlaces]>
+    let list: SourcebookList
+    let worldPlaces: WorldPlaces
+    var stored: Stored
+    /// What the books say about places, by the book's title.
+    public internal(set) var places: [String: BookPlaces] {
+        didSet { placesAreSaved = false }
+    }
+    private var placesAreSaved = true
     private var onRead: @Sendable (String) -> Void = { _ in }
-    private var onReading: @Sendable (Reading) -> Void = { _ in }
+    private(set) var onReading: @Sendable (Reading) -> Void = { _ in }
     /// The titles of the books that are to be read after the one being read, as far as their names tell.
-    private var waiting: Set<String> = []
+    var waiting: Set<String> = []
     /// The books read but not saved yet.
-    private var unsaved: [String] = []
+    var unsaved: [String] = []
 
-    public init(folder: URL, list: SourcebookList = .bundled) throws {
+    public init(folder: URL, list: SourcebookList = .bundled, worldPlaces: WorldPlaces = .bundled) throws {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        file = folder.appendingPathComponent("lore.json")
+        file = LoreFile(url: folder.appendingPathComponent("lore.json"))
+        placeFile = LoreFile(url: folder.appendingPathComponent("places.json"))
         self.list = list
-        stored = (try? JSONDecoder().decode(Stored.self, from: Data(contentsOf: file))) ?? Stored()
+        self.worldPlaces = worldPlaces
+        stored = try file.load() ?? Stored()
+        places = try placeFile.load() ?? [:]
     }
 
     /// The books read, by title.
     public var books: [String: BookLore] { stored.books }
+
+    /// The books' lore and places in one call: while books are read, each call waits for the book being read.
+    public var records: (books: [BookLore], places: [BookPlaces]) {
+        (Array(stored.books.values), Array(places.values))
+    }
 
     /// Calls `onRead` with the title of each book read here from now on, once its lore is saved.
     public func reportBooksRead(to onRead: @escaping @Sendable (String) -> Void) {
@@ -129,165 +143,12 @@ public actor LoreStore {
         return "From \(book.title), written for the rules before the remaster."
     }
 
-    /// Reads the sourcebooks among `files`, which the user chose; returns the titles read. Like every reading of
-    /// books, it goes to the store once a book and then gives its thread back (`Task.yield`), so syncing and the pages
-    /// get their turn in between, also when every other thread is busy.
-    public nonisolated func addFiles(_ files: [URL], subjects: LoreSubjects) async throws -> [String] {
-        var read: [String] = []
-        let identifier = SourcebookIdentifier(list: list)
-        await wait(for: files.compactMap { identifier.book(namedBy: $0)?.title })
-        for file in files {
-            if let title = await readChosen(file, subjects: subjects) { read.append(title) }
-            await Task.yield()
-        }
-        try await save()
-        return read
-    }
-
-    /// Watches `folder` and reads the sourcebooks in it; returns the titles read.
-    public nonisolated func importFolder(_ folder: URL, subjects: LoreSubjects) async throws -> [String] {
-        let reference = try await watch(folder)
-        let read = await read(await files(in: reference), subjects: subjects)
-        try await save()
-        return read
-    }
-
-    /// Reads the sourcebooks that have appeared in the watched folders, or changed, and those an older reader read,
-    /// in a watched folder or chosen by the user.
-    public nonisolated func addNewFiles(subjects: LoreSubjects) async throws -> [String] {
-        var titles: [String] = []
-        for folder in await stored.watchedFolders {
-            titles += await read(await files(in: folder), subjects: subjects)
-        }
-        titles += await read(await outdatedBooks(), subjects: subjects)
-        try await save()
-        return titles
-    }
-
-    public func unwatch(_ path: String) throws {
-        stored.watchedFolders.removeAll { $0.path == path }
-        try save()
-    }
-
-    private func watch(_ folder: URL) throws -> FileReference {
-        let reference = try FileReference(folder)
-        if !stored.watchedFolders.contains(where: { $0.path == reference.path }) {
-            stored.watchedFolders.append(reference)
-        }
-        return reference
-    }
-
-    /// A PDF to read: `file`, in the folder `access` opens, or else the PDF `access` leads to.
-    private struct BookFile {
-        var access: FileReference
-        var file: URL?
-        var title: String?
-    }
-
-    private func files(in folder: FileReference) -> [BookFile] {
-        let files = folder.withAccess { Self.sourcebookFiles(in: $0, list: list) } ?? []
-        let identifier = SourcebookIdentifier(list: list)
-        return files.map { BookFile(access: folder, file: $0, title: identifier.book(namedBy: $0)?.title) }
-    }
-
-    /// The books an older reader read from a PDF on this device. The watched folders are read first, so these are the
-    /// PDFs the user chose one by one.
-    private func outdatedBooks() -> [BookFile] {
-        stored.books.values.filter { $0.readerVersion < BookReader.version }.sorted { $0.title < $1.title }
-            .compactMap { book in book.location.map { BookFile(access: $0, title: book.title) } }
-    }
-
-    private nonisolated func read(_ files: [BookFile], subjects: LoreSubjects) async -> [String] {
-        var titles: [String] = []
-        await wait(for: files.compactMap(\.title))
-        for file in files {
-            if let title = await read(file, subjects: subjects) { titles.append(title) }
-            await Task.yield()
-        }
-        return titles
-    }
-
-    /// Counts the books that aren't stored, or that an older reader read, as waiting. Whether a stored book's PDF has
-    /// changed shows only when its turn comes.
-    private func wait(for titles: [String]) {
-        waiting.formUnion(titles.filter { (stored.books[$0]?.readerVersion ?? 0) < BookReader.version })
-    }
-
-    private func read(_ book: BookFile, subjects: LoreSubjects) -> String? {
-        // Here, since the PDF may be out of reach.
-        if let title = book.title { waiting.remove(title) }
-        return book.access.withAccess { url in
-            readIfNew(book.file ?? url, subjects: subjects, openingToIdentify: book.file == nil)
-        } ?? nil
-    }
-
-    private func readChosen(_ file: URL, subjects: LoreSubjects) -> String? {
-        withAccess(to: file) { readIfNew(file, subjects: subjects, openingToIdentify: true) }
-    }
-
-    /// The PDFs in `folder` that are sourcebooks, by their names: for each book the largest, its single-file edition
-    /// rather than one of the chapters of a file-per-chapter download, which name the book too.
-    public static func sourcebookFiles(in folder: URL, list: SourcebookList) -> [URL] {
-        let identifier = SourcebookIdentifier(list: list)
-        let enumerator = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: [.fileSizeKey])
-        let pdfs = (enumerator?.compactMap { $0 as? URL } ?? []).filter { $0.pathExtension.lowercased() == "pdf" }
-        let named = pdfs.compactMap { file in identifier.book(namedBy: file).map { ($0.title, file) } }
-        let byBook = Dictionary(grouping: named, by: \.0)
-        return byBook.values.compactMap { files in files.map(\.1).max { size(of: $0) < size(of: $1) } }
-            .sorted { $0.path < $1.path }
-    }
-
-    private static func size(of file: URL) -> Int {
-        (try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
-    }
-
-    /// Reads the PDF when it is a sourcebook whose lore isn't stored yet from this file and reader; returns its title.
-    private func readIfNew(_ file: URL, subjects: LoreSubjects, openingToIdentify: Bool) -> String? {
-        let identifier = SourcebookIdentifier(list: list)
-        let named = identifier.book(namedBy: file)
-        if let named { waiting.remove(named.title) }
-        guard named != nil || openingToIdentify, let document = PDFDocument(url: file),
-              let book = named ?? identifier.book(of: file, document: document) else { return nil }
-        if let existing = stored.books[book.title] {
-            // A newer app's reading, from another device, is better than this app's.
-            if existing.readerVersion > BookReader.version { return nil }
-            // Another device's newer edition would win over this one again, at every sync. One read here gives way.
-            if existing.location == nil,
-               BookReader.date(of: document) ?? .distantPast < existing.sourceDate ?? .distantPast { return nil }
-            if existing.readerVersion == BookReader.version, let digest = try? BookReader.digest(of: file),
-               digest == existing.sourceDigest { return nil }
-        }
-        onReading(Reading(title: book.title, waiting: waiting.count))
-        guard let lore = try? BookReader(list: list, subjects: subjects).read(book, from: document, file: file)
-        else { return nil }
-        stored.books[book.title] = lore
-        unsaved.append(book.title)
-        // Reading many books takes minutes: the app may be closed before the last. The caller saves again at the end,
-        // and reports a failure.
-        try? save()
-        return book.title
-    }
-
-    private func withAccess<Result>(to file: URL, _ body: () -> Result) -> Result {
-        let accessing = file.startAccessingSecurityScopedResource()
-        defer { if accessing { file.stopAccessingSecurityScopedResource() } }
-        return body()
-    }
-
-    /// Keeps `record`, from another device, when it is better than the stored one; returns its title when kept.
-    func adopt(_ record: BookLore) -> String? {
-        let existing = stored.books[record.title]
-        if let existing, !record.isPreferred(over: existing) { return nil }
-        var adopted = record
-        adopted.location = existing?.sourceDigest == record.sourceDigest ? existing?.location : nil
-        stored.books[record.title] = adopted
-        return record.title
-    }
-
     func save() throws {
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = .sortedKeys
-        try encoder.encode(stored).write(to: file, options: .atomic)
+        try file.save(stored)
+        if !placesAreSaved {
+            try placeFile.save(places)
+            placesAreSaved = true
+        }
         unsaved.forEach(onRead)
         unsaved = []
     }

@@ -6,10 +6,19 @@ import SourcebookLore
 protocol LoreChangeQueue: Sendable {
     func saveZone()
     func saveRecords(_ recordIDs: [CKRecord.ID])
+    /// Forgets saves that are queued.
+    func removeSaves(_ recordIDs: [CKRecord.ID])
 }
 
-/// Syncs the books' lore in a `LoreStore` through the user's private CloudKit database (docs/specs/lore-sync): books
-/// read here are uploaded, books read on other devices are merged in, and conflicts are settled by the merge rule.
+/// Fetches a zone from the start, beside the engine.
+protocol LoreZoneFetcher: Sendable {
+    /// Hands `page` every record of `zoneID`; throws when a page can't be fetched.
+    func fetchAll(in zoneID: CKRecordZone.ID, page: @Sendable ([CKRecord]) async -> Void) async throws
+}
+
+/// Syncs the books' lore and places in a `LoreStore` through the user's private CloudKit database
+/// (docs/specs/lore-sync): books read here are uploaded, books read on other devices are merged in, and conflicts are
+/// settled by the merge rule.
 public actor LoreSync {
     private let store: LoreStore
     private let coder: LoreRecordCoder
@@ -33,40 +42,95 @@ public actor LoreSync {
     /// before they were sent, or while iCloud was off.
     func use(_ queue: any LoreChangeQueue, uploadingEverything: Bool) async {
         self.queue = queue
-        await store.reportBooksRead { [weak self] title in Task { await self?.booksChanged([title]) } }
+        await store.reportBooksRead { [weak self] title in Task { await self?.bookRead(title) } }
         if uploadingEverything {
+            // The engine fetches the zone from the start now.
+            state.fetchedVersion = LoreRecordCoder.fetchVersion
+            saveState()
             await uploadEverything()
         } else {
-            booksChanged(await store.books.values.filter { !state.isUploaded($0) }.map(\.title).sorted())
+            await uploadUnsettled()
         }
     }
 
-    /// Uploads the books whose lore was read here.
-    func booksChanged(_ titles: [String]) {
-        queue?.saveRecords(titles.map(LoreRecordCoder.recordID(of:)))
+    /// Uploads what was read here from the book.
+    func bookRead(_ title: String) async {
+        queue?.saveRecords(await localRecords().filter { $0.title == title }.map(\.recordID))
     }
 
     /// Queues the zone and every book, for a first sync or after the zone was deleted.
     func uploadEverything() async {
         queue?.saveZone()
-        booksChanged(Array(await store.books.keys))
+        queue?.saveRecords(await localRecords().map(\.recordID))
     }
 
-    /// The record to send for a book; nil when the book is no longer here.
+    /// Queues the books the server isn't known to hold as they are here.
+    private func uploadUnsettled() async {
+        queue?.saveRecords(await localRecords().filter { !state.isSettled($0) }.map(\.recordID))
+    }
+
+    /// The lore and places kept here, by title.
+    private func localRecords() async -> [any SyncedRecord] {
+        let kept = await store.records
+        return (kept.books + kept.places as [any SyncedRecord]).sorted { $0.title < $1.title }
+    }
+
+    /// The record to send for a book. Nil when the book is no longer here, or when the server holds it in a later
+    /// format: the save is forgotten then, or the engine would keep it queued forever.
     func record(for recordID: CKRecord.ID) async -> CKRecord? {
-        let books = await store.books
-        guard let lore = books.values.first(where: { LoreRecordCoder.recordID(of: $0.title) == recordID })
-        else { return nil }
-        return try? coder.record(for: lore.shared, over: state.knownRecord(recordID))
+        let local = await localRecords().first { $0.recordID == recordID }
+        guard let local, !state.isLater(recordID) else {
+            queue?.removeSaves([recordID])
+            return nil
+        }
+        return try? coder.record(for: local, over: state.knownRecord(recordID))
     }
 
     /// Merges records fetched from the server.
     func receive(_ records: [CKRecord]) async {
         records.forEach { state.remember($0) }
         saveState()
-        let lore = records.compactMap(LoreRecordCoder.lore(in:))
-        let changed = (try? await store.merge(lore)) ?? []
+        await merge(records)
+    }
+
+    private func merge(_ records: [CKRecord]) async {
+        let changed = (try? await store.merge(records.compactMap { LoreRecordCoder.content(in: $0) },
+                                              places: records.compactMap { LoreRecordCoder.content(in: $0) })) ?? []
         if !changed.isEmpty { await onChange(changed) }
+    }
+
+    // MARK: Fetching again (named as in tabletop-kit's `SyncZoneHandler`)
+
+    /// The zones whose records must all be fetched again, once: after an update taught the app records an earlier
+    /// version skipped, since the engine's change token has moved past them.
+    func zonesToRefetch() -> [CKRecordZone.ID] {
+        (state.fetchedVersion ?? 0) < LoreRecordCoder.fetchVersion ? [LoreRecordCoder.zoneID] : []
+    }
+
+    /// Fetches those zones beside the engine, which keeps its state. A missing zone holds nothing to fetch; any other
+    /// failure leaves the zone for the next start.
+    func refetchZones(using fetcher: any LoreZoneFetcher) async {
+        for zoneID in zonesToRefetch() {
+            do {
+                try await fetcher.fetchAll(in: zoneID) { await self.refetched($0) }
+            } catch let error as CKError where error.code == .zoneNotFound {
+                // Nothing was ever saved there: finished.
+            } catch {
+                continue
+            }
+            refetchFinished(zoneID)
+        }
+    }
+
+    /// Merges a page of a refetched zone, and queues what is better here than on the server.
+    func refetched(_ records: [CKRecord]) async {
+        await receive(records)
+        await uploadUnsettled()
+    }
+
+    func refetchFinished(_ zoneID: CKRecordZone.ID) {
+        state.fetchedVersion = LoreRecordCoder.fetchVersion
+        saveState()
     }
 
     /// Remembers the records the server saved.
@@ -77,19 +141,17 @@ public actor LoreSync {
 
     /// Settles saves the server refused.
     func settle(_ failures: [(record: CKRecord, error: CKError)]) async {
-        var serverLore: [BookLore] = []
+        var better: [CKRecord] = []
         for failure in failures {
             let recordID = failure.record.recordID
             switch failure.error.code {
             case .serverRecordChanged:
                 guard let server = failure.error.serverRecord else { continue }
                 state.remember(server)
-                let books = await store.books
-                let local = LoreRecordCoder.title(of: server).flatMap { books[$0] }
-                let lore = LoreRecordCoder.lore(in: server)
-                switch LoreConflict.resolve(local: local, server: lore) {
+                if state.isLater(recordID) { continue }
+                switch await resolve(server) {
                 case .keepLocal: queue?.saveRecords([recordID])
-                case .takeServer: lore.map { serverLore.append($0) }
+                case .takeServer: better.append(server)
                 }
             case .zoneNotFound:
                 queue?.saveZone()
@@ -102,8 +164,16 @@ public actor LoreSync {
             }
         }
         saveState()
-        let changed = (try? await store.merge(serverLore)) ?? []
-        if !changed.isEmpty { await onChange(changed) }
+        await merge(better)
+    }
+
+    /// Which side keeps the book of a record the server holds.
+    private func resolve(_ server: CKRecord) async -> LoreConflict {
+        let title = LoreRecordCoder.title(of: server) ?? ""
+        guard server.recordType == BookPlaces.recordType else {
+            return .resolve(local: await store.books[title], server: LoreRecordCoder.lore(in: server))
+        }
+        return .resolve(local: await store.places[title], server: LoreRecordCoder.content(in: server))
     }
 
     /// Starts over after another account signed in: the server holds none of this device's books yet.

@@ -83,11 +83,14 @@ import Testing
         let title = { (text: String, baseline: CGFloat) in
             PDFFixture.text(text, at: 60, baseline, font: "Times-Bold", size: 16)
         }
-        let document = try #require(PDFFixture(pages: [
+        let drawn = try #require(PDFFixture(pages: [
             [PDFFixture.text(region, at: 60, 700), title("Aland", 660),
              PDFFixture.text(aland, at: 60, 640)],
             [title("Beland", 700), PDFFixture.text(beland, at: 60, 680)]
         ]).document())
+        // In a new document, since one made from data is written to a file without the bookmarks added to it.
+        let document = PDFDocument()
+        for index in 0..<drawn.pageCount { document.insert(try #require(drawn.page(at: index)), at: index) }
         let root = PDFOutline()
         let lowLands = outline("Low Lands", to: document.page(at: 0))
         root.insertChild(lowLands, at: 0)
