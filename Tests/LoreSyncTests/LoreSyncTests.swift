@@ -61,21 +61,30 @@ struct LoreSyncTests {
         let titles = ["Pathfinder Bestiary", "Pathfinder Lost Omens Gods & Magic"]
         let files = try titles.map(blankBook)
         let events = EventLog()
+        let (isAsking, isWaiting, isReady) = (DispatchSemaphore(value: 0), DispatchSemaphore(value: 0),
+                                              DispatchSemaphore(value: 0))
         await store.reportBooksRead { title in
+            guard title == titles[0] else {
+                // The store is busy with the second book, so the first gets ready now only if syncing had its turn.
+                _ = isReady.wait(timeout: .now() + 30)
+                events.add("read \(title)")
+                return
+            }
             events.add("read \(title)")
-            let hasStarted = DispatchSemaphore(value: 0)
             Task {
-                hasStarted.signal()
-                if await sync.record(for: LoreRecordCoder.recordID(of: title)) != nil {
+                if await sync.record(for: LoreRecordCoder.recordID(of: title), announcedBy: isAsking) != nil {
                     events.add("ready \(title)")
                 }
+                isReady.signal()
             }
-            // The store is busy here: the task above is waiting for it when this book is done.
-            hasStarted.wait()
-            Thread.sleep(forTimeInterval: 0.2)
+            // The store is busy here. Once syncing has asked it for the book and can do something else, it is waiting
+            // for the store.
+            isAsking.wait()
+            Task { await sync.signal(isWaiting) }
+            isWaiting.wait()
         }
         #expect(try await store.addFiles(files, subjects: LoreSubjects()) == titles)
-        #expect(events.all.prefix(3) == ["read \(titles[0])", "ready \(titles[0])", "read \(titles[1])"])
+        #expect(events.all == ["read \(titles[0])", "ready \(titles[0])", "read \(titles[1])"])
     }
 
     @Test("When syncing starts, books the server isn't known to hold as they are here are uploaded")
@@ -189,5 +198,18 @@ struct LoreSyncTests {
 
     static func changed(_ server: CKRecord) -> CKError {
         CKError(.serverRecordChanged, userInfo: [CKRecordChangedErrorServerRecordKey: server])
+    }
+}
+
+private extension LoreSync {
+    /// The book's record, after a signal that syncing is about to ask the store for it.
+    func record(for recordID: CKRecord.ID, announcedBy signal: DispatchSemaphore) async -> CKRecord? {
+        signal.signal()
+        return await record(for: recordID)
+    }
+
+    /// Signals when syncing has nothing else in hand.
+    func signal(_ semaphore: DispatchSemaphore) {
+        semaphore.signal()
     }
 }
