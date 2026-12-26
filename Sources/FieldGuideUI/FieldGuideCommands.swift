@@ -1,3 +1,4 @@
+import AppNotices
 import FieldGuideKit
 import PaintedSkins
 import SwiftUI
@@ -16,10 +17,6 @@ extension FocusedValues {
 
 /// The Mac's menu commands: Sourcebooks in File, Style in View, and the Go menu.
 struct FieldGuideCommands: Commands {
-    // A literal URL that is known to parse.
-    // swiftlint:disable:next force_unwrapping
-    private static let privacyPolicy = URL(string: "https://github.com/scooper4711/field-guide/blob/main/PRIVACY.md")!
-
     let store: CatalogStore
     @FocusedValue(\.goBack) private var goBack
     @FocusedValue(\.showBattleCard) private var showBattleCard
@@ -40,7 +37,7 @@ struct FieldGuideCommands: Commands {
                 .disabled(showBattleCard == nil)
         }
         CommandGroup(after: .help) {
-            Link("Field Guide Privacy Policy", destination: Self.privacyPolicy)
+            Link("Field Guide Privacy Policy", destination: AboutInfo.fieldGuidePrivacyURL)
         }
         CommandMenu("Go") {
             Button("Search Everything") { isSearchingEverything?.wrappedValue = true }

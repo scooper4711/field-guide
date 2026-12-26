@@ -7,6 +7,13 @@ extension AboutInfo {
         fieldGuideNotices.licensed(by: DataLocation.standard.folder.appendingPathComponent("Licenses"))
     }
 
+    // A literal URL that is known to parse.
+    // swiftlint:disable force_unwrapping
+    /// The privacy policy, for About and the Mac's Help menu. The menu takes it from here, since `fieldGuide` reads
+    /// the license files each time.
+    static let fieldGuidePrivacyURL = URL(string: "https://github.com/scooper4711/field-guide/blob/main/PRIVACY.md")!
+    // swiftlint:enable force_unwrapping
+
     /// The notices and credits, which match the README's Paizo notices.
     private static let fieldGuideNotices = AboutInfo(
         appName: "Field Guide",
@@ -26,6 +33,7 @@ extension AboutInfo {
         ],
         // A literal URL that is known to parse.
         // swiftlint:disable:next force_unwrapping
-        contactURL: URL(string: "https://github.com/scooper4711/field-guide/issues")!
+        contactURL: URL(string: "https://github.com/scooper4711/field-guide/issues")!,
+        privacyURL: fieldGuidePrivacyURL
     )
 }
