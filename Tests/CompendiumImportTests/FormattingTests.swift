@@ -57,4 +57,22 @@ import Testing
         #expect(glossary.description(of: "two-hand-d8", in: .pathfinder) == nil)
         #expect(TraitGlossary.descriptionKeys(in: "const fooDescriptions = {\n  a: \"PF2E.A\",\n};") == ["a": "PF2E.A"])
     }
+
+    @Test("A renamed trait without a description opens the one that goes by the same name")
+    func renamedTrait() {
+        let localizer = Localizer(roots: [.object(["PF2E": .object([
+            "TraitDuergar": .string("Hryngar"), "TraitHryngar": .string("Hryngar"), "TraitLarge": .string("Large"),
+            "TraitDescriptionHryngar": .string("Underground dwarves.")
+        ])])])
+        let glossary = TraitGlossary(descriptionKeys: ["hryngar": "PF2E.TraitDescriptionHryngar"],
+                                     localizers: [.pathfinder: localizer])
+        #expect(glossary.describedSlug(of: "hryngar", in: .pathfinder) == "hryngar")
+        #expect(glossary.describedSlug(of: "duergar", in: .pathfinder) == "hryngar")
+        #expect(glossary.describedSlug(of: "large", in: .pathfinder) == nil)
+        #expect(glossary.describedSlug(of: "duergar", in: .starfinder) == nil)
+        let traits = TraitsHTML(glossary: glossary, system: .pathfinder)
+        #expect(traits.html(rarity: "", traits: ["duergar", "large"]) == "<div class=\"traits\">"
+            + "<a class=\"trait\" href=\"trait:hryngar\">Hryngar</a> <span class=\"trait\">Large</span></div>")
+        #expect(traits.link("duergar", text: "hryngar") == "<a href=\"trait:hryngar\">hryngar</a>")
+    }
 }

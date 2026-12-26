@@ -56,8 +56,8 @@ private struct FiltersSizing: PresentationSizing {
 
 /// The level range and each facet's values, for narrowing the list, sized to what they hold.
 struct FilterView: View {
-    static let width: CGFloat = 380
-    static let maximumHeight: CGFloat = 640
+    nonisolated static let width: CGFloat = 380
+    nonisolated static let maximumHeight: CGFloat = 640
     @Environment(CatalogStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     let presentation: FilterPresentation

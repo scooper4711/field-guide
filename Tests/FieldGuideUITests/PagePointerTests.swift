@@ -1,6 +1,7 @@
 import CoreGraphics
 @testable import FieldGuideUI
 import Foundation
+import SwiftUI
 import Testing
 import WebKit
 
@@ -42,11 +43,42 @@ struct PagePointerTests {
         #expect(try await taps(from: "await press('mouse'); await lift('mouse'); await click();") == 1)
     }
 
+    @Test("A page says once that its text is there")
+    func saysThatItOpened() async throws {
+        var opened = 0
+        _ = try await taps(from: "", opened: { opened += 1 })
+        #expect(opened == 1)
+    }
+
+    @Test("The battle card button's hint shows once a page, and ends")
+    func hintShowsOnce() async {
+        var hint = CardButtonHint.waiting
+        let binding = Binding(get: { hint }, set: { hint = $0 })
+        await binding.end(after: .zero)
+        #expect(hint == .waiting)
+        hint.pageOpened()
+        #expect(hint == .showing)
+        await binding.end(after: .zero)
+        #expect(hint == .over)
+        hint.pageOpened()
+        #expect(hint == .over)
+    }
+
+    @Test("A page covered during the hint shows it again")
+    func hintOfACoveredPage() async {
+        var hint = CardButtonHint.showing
+        let binding = Binding(get: { hint }, set: { hint = $0 })
+        let showing = Task { await binding.end(after: .seconds(600)) }
+        showing.cancel()
+        await showing.value
+        #expect(hint == .showing)
+    }
+
     /// Runs `events` on a page's text and answers how many taps the page reported.
-    private func taps(from events: String) async throws -> Int {
+    private func taps(from events: String, opened: @escaping @MainActor () -> Void = {}) async throws -> Int {
         var taps = 0
         let coordinator = EntryWebView.Coordinator { _ in }
-        coordinator.pointer = PagePointer(tapped: { taps += 1 }, hoversCorner: { _ in })
+        coordinator.pointer = PagePointer(tapped: { taps += 1 }, hoversCorner: { _ in }, opened: opened)
         let configuration = WKWebViewConfiguration()
         PagePointer.install(in: configuration.userContentController, handler: WeakHandler(coordinator))
         let webView = WKWebView(frame: CGRect(x: 0, y: 0, width: 300, height: 400), configuration: configuration)

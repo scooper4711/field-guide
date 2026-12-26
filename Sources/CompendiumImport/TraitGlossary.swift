@@ -11,10 +11,16 @@ public struct TraitGlossary: Sendable {
     private let localizers: [GameSystem: Localizer]
     /// Labels of traits Foundry doesn't have, by `<system>.<slug>`: the ones `ParenthesisTraits` makes.
     private var addedLabels: [String: String] = [:]
+    /// By label, the trait whose description goes with it (`describedSlug`).
+    private var describedSlugs: [GameSystem: [String: String]] = [:]
 
     public init(descriptionKeys: [String: String] = [:], localizers: [GameSystem: Localizer] = [:]) {
         self.descriptionKeys = descriptionKeys
         self.localizers = localizers
+        for system in localizers.keys {
+            let described = descriptionKeys.keys.sorted().filter { description(ofExactly: $0, in: system) != nil }
+            describedSlugs[system] = Dictionary(described.map { (label(of: $0, in: system), $0) }) { first, _ in first }
+        }
     }
 
     /// Reads `traits.ts` from the repository. Starfinder prefers `sf2e-overrides-en.json`.
@@ -50,6 +56,14 @@ public struct TraitGlossary: Sendable {
             }
         }
         return nil
+    }
+
+    /// The trait whose description a tap on `slug` opens: itself, else the one that goes by the same name, as
+    /// `hryngar` for the older `duergar`, which Foundry labels Hryngar too; nil when neither has a description.
+    func describedSlug(of slug: String, in system: GameSystem) -> String? {
+        if description(of: slug, in: system) != nil { return slug }
+        guard addedLabels["\(system.rawValue).\(slug)"] == nil else { return nil }
+        return describedSlugs[system]?[label(of: slug, in: system)]
     }
 
     private func description(ofExactly slug: String, in system: GameSystem) -> String? {

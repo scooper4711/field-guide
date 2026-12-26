@@ -16,7 +16,8 @@ final class BattleCardUITests: XCTestCase {
     func testPageShowsTheStatBlock() {
         launch(Self.granitescale)
         XCTAssertTrue(statBlock.waitForExistence(timeout: 60), app.debugDescription)
-        XCTAssertFalse(app.buttons["battle-card"].exists, "The button shows only after a tap")
+        // It shows for a few seconds as the page opens (#271), which a slow Mac may not catch, then after a tap.
+        XCTAssertTrue(app.buttons["battle-card"].waitForNonExistence(timeout: 30), "The button stays without a tap")
         // Voice Control's "Tap Battle Card" still finds it.
         XCTAssertTrue(app.buttons["battle-card-hidden"].exists, app.debugDescription)
         showBattleCardButton()
@@ -42,13 +43,17 @@ final class BattleCardUITests: XCTestCase {
         humanoid.tap()
         XCTAssertTrue(text(containing: "reason and act much like humans").waitForExistence(timeout: 30),
                       app.debugDescription)
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.05)).tap()
+        // Below the entry, as a person would: a tap in an iPhone's top corner, beside the clock, doesn't close it.
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.93)).tap()
+        XCTAssertTrue(text(containing: "reason and act much like humans").waitForNonExistence(timeout: 10),
+                      app.debugDescription)
         // Full screen opens with its icons hidden; a tap shows the one that closes it.
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         XCTAssertTrue(app.buttons["Exit Full Screen"].waitForExistence(timeout: 5), app.debugDescription)
         keepPicture(named: "Card without art")
         XCTAssertFalse(app.buttons["Flip Card"].exists, "Without art, the card has no back to flip to (#47).")
         app.buttons["Exit Full Screen"].tap()
+        XCTAssertTrue(app.buttons["Exit Full Screen"].waitForNonExistence(timeout: 10), app.debugDescription)
         XCTAssertTrue(battleCard.waitForExistence(timeout: 5), app.debugDescription)
     }
 

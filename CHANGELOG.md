@@ -20,9 +20,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On iPhone and iPad, About shows the version and build, and links to the privacy policy
 - While your sourcebooks are read, Sourcebooks names the book and says how many are left, and you can add more PDFs
 - The license texts in About name every book the rules come from, Starfinder's too
+- A trait you can tap for its explanation has a dotted line under it, like the links in the text
+- When a creature's page opens, the button for its battle card shows for a few seconds, so you know it's there. A tap on
+  the page still brings it back
 - Clear Filters and Done in the filters look like buttons, and so does Clear Filters beside the count
 
 ### Fixed
+- The Hryngar, Athamaru, Coatl and Ysoki traits open their explanation on every creature that has them. On 21 pages
+  they did nothing
 - On iPhone, an entry's page no longer has two identical back arrows. The second one shows only after you open a
   link, as a curved arrow that returns to the entry the link was on
 - On iOS 18 with a light screen, the titles and search fields of the painted styles are light instead of nearly black
