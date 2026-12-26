@@ -43,13 +43,17 @@ final class BattleCardUITests: XCTestCase {
         humanoid.tap()
         XCTAssertTrue(text(containing: "reason and act much like humans").waitForExistence(timeout: 30),
                       app.debugDescription)
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.05)).tap()
+        // Below the entry, as a person would: a tap in an iPhone's top corner, beside the clock, doesn't close it.
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.93)).tap()
+        XCTAssertTrue(text(containing: "reason and act much like humans").waitForNonExistence(timeout: 10),
+                      app.debugDescription)
         // Full screen opens with its icons hidden; a tap shows the one that closes it.
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         XCTAssertTrue(app.buttons["Exit Full Screen"].waitForExistence(timeout: 5), app.debugDescription)
         keepPicture(named: "Card without art")
         XCTAssertFalse(app.buttons["Flip Card"].exists, "Without art, the card has no back to flip to (#47).")
         app.buttons["Exit Full Screen"].tap()
+        XCTAssertTrue(app.buttons["Exit Full Screen"].waitForNonExistence(timeout: 10), app.debugDescription)
         XCTAssertTrue(battleCard.waitForExistence(timeout: 5), app.debugDescription)
     }
 
