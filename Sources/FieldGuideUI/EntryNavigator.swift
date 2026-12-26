@@ -7,11 +7,13 @@ import Observation
 @MainActor
 @Observable
 final class EntryNavigator {
-    /// An entry as it was left: which, opened at which tab or heading, with which pages followed from it.
+    /// An entry as it was left: which, opened at which tab or heading, with which pages followed from it, and
+    /// whether a link's Open led away from it.
     struct Visit: Equatable {
         let id: String
         let root: PageLink?
         let path: [PageLink]
+        var isLeftByLink = false
     }
 
     /// The chosen entry. Choosing another one, in the list or the search, leaves this one in the history.
@@ -41,11 +43,17 @@ final class EntryNavigator {
         !path.isEmpty || !history.isEmpty
     }
 
+    /// Whether a link's Open led to the chosen entry, so Back returns to the page the link was on.
+    var isOpenedByLink: Bool {
+        history.last?.isLeftByLink ?? false
+    }
+
     /// Shows a linked entry as if chosen in the sidebar, at the tab or heading the link names, leaving the current
     /// one in the history. False for a link that isn't to a listed entry, such as a trait's.
     func open(_ link: PageLink, in store: CatalogStore) -> Bool {
         guard let id = link.entryID else { return false }
-        let current = currentVisit
+        var current = currentVisit
+        current?.isLeftByLink = true
         guard store.reveal(id) else { return false }
         if let current { history.append(current) }
         move(to: Visit(id: id, root: link, path: []))

@@ -50,6 +50,7 @@ struct EntryDetailView: View {
     /// Back to the entry left last, for the entry's own page; nil when none was.
     var back: (() -> Void)?
     @Environment(ArtModel.self) private var pdfArt
+    @Environment(\.showsOneColumn) private var showsOneColumn
     @State private var cardRequests = BattleCardRequests()
 
     var body: some View {
@@ -82,12 +83,17 @@ struct EntryDetailView: View {
 
 extension EntryDetailView {
     /// The system shows Back on the pages followed from the entry, in place of Search Everything; the entry's own
-    /// page gets this one, back to the entry left.
+    /// page gets this one, back to the entry left. On an iPhone it stands beside the system's Back to the list, so it
+    /// has another arrow and name there.
     @ToolbarContentBuilder
     var backButton: some ToolbarContent {
         if let back {
             ToolbarItem(placement: .navigation) {
-                Button("Back", systemImage: "chevron.backward", action: back)
+                if showsOneColumn {
+                    Button("Back to Previous Entry", systemImage: "arrow.uturn.backward", action: back)
+                } else {
+                    Button("Back", systemImage: "chevron.backward", action: back)
+                }
             }
         }
     }

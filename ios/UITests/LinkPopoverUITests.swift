@@ -59,8 +59,11 @@ final class LinkPopoverUITests: XCTestCase {
         open.tap()
         XCTAssertTrue(open.waitForNonExistence(timeout: 10), app.debugDescription)
         XCTAssertFalse(app.webViews.links["Fleeing"].firstMatch.waitForExistence(timeout: 3), app.debugDescription)
-        let back = app.buttons["Back"].firstMatch
+        // An iPhone's own Back leads to the list, so the app's has another name there.
+        let isPhone = UIDevice.current.userInterfaceIdiom == .phone
+        let back = app.buttons[isPhone ? "Back to Previous Entry" : "Back"].firstMatch
         XCTAssertTrue(back.waitForExistence(timeout: 10), app.debugDescription)
+        keepScreenshot()
         back.tap()
         XCTAssertTrue(app.webViews.links["Fleeing"].firstMatch.waitForExistence(timeout: 15), app.debugDescription)
     }

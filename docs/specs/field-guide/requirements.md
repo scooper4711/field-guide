@@ -91,7 +91,8 @@ Foundry VTT's compendium browser.
   page up to 460 by 560 points; on an iPhone, in a sheet as wide as the screen. Its Open shows a listed entry as if chosen in the sidebar (its category, the row
   selected and fully visible, scrolled to if need be), at the tab or heading the link names; a trait's page is pushed onto the entry's.
   Back works like a browser's: it steps back through the pages followed, then to each entry left, however it
-  was left (Open, the list, Search Everything), as it was. Links to entries the app doesn't hold read as plain
+  was left (Open, the list, Search Everything), as it was. An iPhone's page has the system's Back, to the list, and shows this
+  one, a curved arrow, only for an entry a link's Open led to. Links to entries the app doesn't hold read as plain
   text.
 - R5.4 Creatures and hazards show their stat block like any other page, their lore (R8) and their battle card a
   button away. The stat block is a full one: traits, Perception and senses, languages, skills, attribute modifiers, items, AC, saves, HP,

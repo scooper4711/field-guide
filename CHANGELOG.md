@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Clear Filters and Done in the filters look like buttons, and so does Clear Filters beside the count
 
 ### Fixed
+- On iPhone, an entry's page no longer has two identical back arrows. The second one shows only after you open a
+  link, as a curved arrow that returns to the entry the link was on
 - On iOS 18 with a light screen, the titles and search fields of the painted styles are light instead of nearly black
   on their dark background
 - On iPad, the filters open in a sheet as tall as they are, instead of one with empty space above and below them

@@ -30,7 +30,7 @@ final class PhonePageSwitchUITests: XCTestCase {
         assertTheSwitchIsReadable(on: Self.pillarsOfKnowledge)
     }
 
-    /// An entry opened after another one has the app's own Back in the bar too.
+    /// An entry that no link led to has only the system's Back, to the list.
     private func openAnotherEntry() {
         app.buttons["Search Everything"].firstMatch.tap()
         let field = app.searchFields["Search Everything"]
@@ -39,8 +39,10 @@ final class PhonePageSwitchUITests: XCTestCase {
         let match = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", Self.pillarsOfKnowledge)).firstMatch
         XCTAssertTrue(match.waitForExistence(timeout: 10), app.debugDescription)
         match.tap()
-        XCTAssertTrue(app.buttons["Back"].firstMatch.waitForExistence(timeout: 10), app.debugDescription)
         XCTAssertTrue(field.waitForNonExistence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(app.staticTexts[Self.pillarsOfKnowledge].firstMatch.waitForExistence(timeout: 30),
+                      app.debugDescription)
+        XCTAssertFalse(app.buttons["Back to Previous Entry"].exists, app.debugDescription)
     }
 
     private func assertTheSwitchIsReadable(on name: String, file: StaticString = #filePath, line: UInt = #line) {

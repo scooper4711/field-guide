@@ -315,7 +315,8 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
   (entry, the link it was opened at, its followed pages), and the selection moves. A selection made in the list
   is recorded the same way, through `selection`'s `didSet`. `goBack` pops the path, then the history; a switch
   of system forgets the history. macOS shows the stack's own Back on followed pages, so `EntryDetailView` adds
-  a Back button to the entry's page only.
+  a Back button to the entry's page only. An iPhone's entry page already has the system's Back, to the list, so
+  there the app's shows only when a link's Open led to the entry (`isOpenedByLink`), with a curved arrow.
 - The list shows an entry chosen elsewhere: `EntryListView` scrolls to its row, no farther than it takes, and again
   while rows are laid out, since a list only estimates the heights of rows that haven't shown. A row picked in the
   list is left where it is.
