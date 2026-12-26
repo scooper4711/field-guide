@@ -63,7 +63,8 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
   ID, so links can be checked and rewritten.
 - A creature's gear in its Items line and its spells link to the compendium entry each was copied from
   (`PageContext.link(copyOf:name:)`: `_stats.compendiumSource`, else `flags.core.sourceId`). A Strike's traits link
-  to their trait pages where the glossary describes them (`TraitsHTML.link`); range text stays plain. Every
+  to their trait pages where the glossary describes them (`TraitsHTML.link`; a trait without a description takes the
+  one that goes by the same name, `TraitGlossary.describedSlug`); range text stays plain. Every
   `trait:` link on a page adds its slug to the row's `traitSlugs` (`HTML.traitLinks`), so its trait page is written.
 - `Enricher` replaces `@UUID`, `@Check`, `@Damage`, `@Template`, `@Localize`, `@Embed` and `[[/r …]]` in
   description HTML. A link to an imported entry becomes `<a href="entry:<id>">`; any other becomes its
@@ -180,7 +181,8 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
 - On a page whose id is `Compendium.<system>.<pack>.Actor.<id>` and whose creature the import wrote, or a custom
   creature's, `creaturePage` (`CreaturePageBar`) shows the stat block in the web view, like an item's page, with a
   button floating over its lower right corner (the page ends in `CreaturePageBar.pageEnd`, 48 points of room, so
-  its last line scrolls clear). The button shows after a tap on the page, which another tap undoes, or while a
+  its last line scrolls clear). The button shows for three seconds once the page's text is there
+  (`CardButtonHint`, from `PagePointer.opened`; once a page, without a fade under Reduce Motion), after a tap on the page, which another tap undoes, or while a
   pointer is over the corner, as Photos' controls do, and always with VoiceOver, Switch Control or the Mac's
   `isFullKeyboardAccessEnabled` (Voice Control and iOS's Full Keyboard Access can't be detected: while the button
   is hidden, a clear 44-point element in its place carries its label and opens the card). View > Show Battle Card

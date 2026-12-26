@@ -117,6 +117,10 @@ td, th { border: 1px solid var(--rule); padding: 4px 8px; text-align: left; }
 .trait { background: var(--trait); color: white; border: 2px solid #d9c484; border-bottom: 2px solid #d9c484;
     padding: 1px 6px; font: bold calc(13px * var(--text-scale)) "Roboto Condensed", sans-serif;
     text-transform: uppercase; }
+/* A trait that opens its description is underlined as links in the text are; the others open nothing. In
+   single properties, since an older browser drops a whole shorthand that has a thickness. */
+a.trait { text-decoration-line: underline; text-decoration-style: dotted; text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px; }
 .rarity-uncommon { background: var(--uncommon); }
 .rarity-rare { background: var(--rare); }
 .rarity-unique { background: var(--unique); }

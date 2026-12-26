@@ -23,8 +23,8 @@ struct TraitsHTML {
     /// `text` linked to the trait's page when the trait has a description, else plain: a Strike's traits, written
     /// lowercase as Paizo prints them.
     func link(_ slug: String, text: String) -> String {
-        guard glossary.description(of: slug, in: system) != nil else { return HTML.escape(text) }
-        return "<a href=\"trait:\(HTML.escape(slug))\">\(HTML.escape(text))</a>"
+        guard let described = glossary.describedSlug(of: slug, in: system) else { return HTML.escape(text) }
+        return "<a href=\"trait:\(HTML.escape(described))\">\(HTML.escape(text))</a>"
     }
 
     /// Display labels for filtering.
@@ -34,9 +34,9 @@ struct TraitsHTML {
 
     private func tag(slug: String, className: String) -> String {
         let label = HTML.escape(glossary.label(of: slug, in: system))
-        guard glossary.description(of: slug, in: system) != nil else {
+        guard let described = glossary.describedSlug(of: slug, in: system) else {
             return "<span class=\"\(className)\">\(label)</span>"
         }
-        return "<a class=\"\(className)\" href=\"trait:\(HTML.escape(slug))\">\(label)</a>"
+        return "<a class=\"\(className)\" href=\"trait:\(HTML.escape(described))\">\(label)</a>"
     }
 }

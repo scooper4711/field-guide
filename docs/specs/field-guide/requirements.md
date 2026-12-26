@@ -98,7 +98,7 @@ Foundry VTT's compendium browser.
   button away. The stat block is a full one: traits, Perception and senses, languages, skills, attribute modifiers, items, AC, saves, HP,
   immunities, resistances and weaknesses, speeds, Strikes, actions and reactions in stat-block order, and
   spellcasting by rank; then the creature's description.
-- R5.5 Tapping a trait shows its description.
+- R5.5 Tapping a trait shows its description. A trait that has one is underlined as the links in the text are.
 - R5.6 An ancestry or class switches between its overview and its Details, its page in the Ancestries or
   Classes journal, when it has one; a link to that journal page opens the entry on its Details.
 
@@ -206,7 +206,7 @@ device as art is. Lore the Paizo Blog published stays in the import.
   between [Stats | Lore], its lore from the user's books (R9.7); the choice is remembered. A creature without lore
   shows only its stats. A simple hazard has no battle card and shows only its page. On an imported page, its
   items, spells and Strike traits link to their entries and trait pages, as the battle card's did.
-- R8.2 A button at the page's lower right, shown after a tap on the page (another tap hides it) or while the
+- R8.2 A button at the page's lower right, shown for a few seconds when the page opens, after a tap on the page (another tap hides it) or while the
   pointer is over that corner, and always to VoiceOver, Switch Control and the Mac's keyboard navigation, shows the
   battle card (Tabletop Kit's interactive card, in the Rexard style, as in Turnkeeper) full screen. Voice Control's
   "Tap Battle Card" reaches it while hidden, and View > Show Battle Card (Shift-Command-B) does from the keyboard. There, a tap on an empty part shows its icons: one turns the card over to
