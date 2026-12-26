@@ -79,11 +79,10 @@ ipad-uitests:
 	swift package resolve
 	$(UITESTS) ios/FieldGuide.xcodeproj FieldGuide-iPad FieldGuideUITests CODE_SIGNING_ALLOWED=NO
 
-# The UI tests that only an iPhone can run; CI runs the UI tests on an iPad, which skips them. Run it before an upload.
-# ONLY names other tests, IPAD_SIMULATOR another iPhone.
+# Runs the UI tests on an iPhone; CI runs them on an iPad only. Run it before an upload. The tests that need an iPad's
+# columns skip themselves. ONLY names the tests to run, IPAD_SIMULATOR another iPhone.
 iphone-uitest:
-	SIMULATOR_FAMILY=iPhone RESULT_BUNDLE=ios/build/UITests-iPhone.xcresult \
-		ONLY="$${ONLY:-PhoneNavigationUITests PhonePageSwitchUITests}" $(MAKE) ipad-uitests
+	SIMULATOR_FAMILY=iPhone RESULT_BUNDLE=ios/build/UITests-iPhone.xcresult $(MAKE) ipad-uitests
 
 # Redraws the app icon from scripts/make-icon.swift.
 icon:

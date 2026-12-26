@@ -1,8 +1,7 @@
 import XCTest
 
-/// The filters open from the list's Filters button, on the iPad in a sheet in the middle of the screen: typing part
-/// of a trait suggests it, a suggestion
-/// becomes a chip, and the list narrows to it; Clear Filters lists everything again.
+/// The filters open from the list's Filters button in a sheet, on the iPad in the middle of the screen: typing part of a
+/// trait suggests it, a suggestion becomes a chip, and the list narrows to it; Clear Filters lists everything again.
 final class FilterPopoverUITests: XCTestCase {
     private var app: XCUIApplication!
 
@@ -20,6 +19,7 @@ final class FilterPopoverUITests: XCTestCase {
 
     func testATypedTraitNarrowsTheList() {
         app.launch()
+        app.openListOnPhone(of: "Equipment")
         let count = app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "[0-9,.  ]+ of [0-9,.  ]+"))
             .firstMatch
         XCTAssertTrue(count.waitForExistence(timeout: 15), app.debugDescription)
@@ -39,9 +39,10 @@ final class FilterPopoverUITests: XCTestCase {
         XCTAssertEqual(count.label, everything, app.debugDescription)
     }
 
-    /// On the iPad the filters open in a sheet sized to them, which Done closes (#152).
+    /// The filters' sheet, on the iPad sized to them, closes with Done (#152).
     func testDoneClosesTheFiltersSheet() {
         app.launch()
+        app.openListOnPhone(of: "Equipment")
         let filters = app.buttons["Filters"].firstMatch
         XCTAssertTrue(filters.waitForExistence(timeout: 15), app.debugDescription)
         filters.tap()
