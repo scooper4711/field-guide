@@ -1,4 +1,5 @@
 import FieldGuideKit
+import PaintedSkins
 import SwiftUI
 
 /// How the filters show: in a popover from their button (the Mac), in a sheet in the middle of the screen sized to
@@ -12,6 +13,8 @@ struct FiltersPresentation: ViewModifier {
     @Binding var isPresented: Bool
     let showsOneColumn: Bool
     let store: CatalogStore
+    /// The filters' height in the centered sheet, which its sizing follows.
+    @State private var sheetHeight: CGFloat?
 
     func body(content: Content) -> some View {
         #if os(macOS)
@@ -21,17 +24,35 @@ struct FiltersPresentation: ViewModifier {
             // An iPhone shows a popover as a sheet.
             content.popover(isPresented: $isPresented) { filters(.fullSheet) }
         } else {
-            content.sheet(isPresented: $isPresented) { filters(.centeredSheet).presentationSizing(.fitted) }
+            content.sheet(isPresented: $isPresented) {
+                filters(.centeredSheet) { sheetHeight = $0 }
+                    // A sheet that iOS keeps taller than the filters has its spare room under them.
+                    .frame(maxHeight: .infinity, alignment: .top)
+                    .presentationSizing(FiltersSizing(height: sheetHeight))
+            }
         }
         #endif
     }
 
-    private func filters(_ presentation: FilterPresentation) -> some View {
-        FilterView(presentation: presentation)
+    private func filters(_ presentation: FilterPresentation,
+                         heightChanged: @escaping (CGFloat) -> Void = { _ in }) -> some View {
+        FilterView(presentation: presentation, heightChanged: heightChanged)
             .environment(store)
             .skinPopover { $0 }
     }
 }
+
+#if os(iOS)
+/// The centered sheet's size: the filters' height once it is known, and again whenever it changes, as with a trait's
+/// suggestions. The system's fitted sizing kept the height it asked for first, or grew.
+private struct FiltersSizing: PresentationSizing {
+    let height: CGFloat?
+
+    func proposedSize(for root: PresentationSizingRoot, context: PresentationSizingContext) -> ProposedViewSize {
+        ProposedViewSize(width: FilterView.width, height: height.map { min($0, FilterView.maximumHeight) })
+    }
+}
+#endif
 
 /// The level range and each facet's values, for narrowing the list, sized to what they hold.
 struct FilterView: View {
@@ -40,6 +61,8 @@ struct FilterView: View {
     @Environment(CatalogStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     let presentation: FilterPresentation
+    /// Told how high the filters are, at first and whenever that changes.
+    var heightChanged: (CGFloat) -> Void = { _ in }
 
     @State private var contentHeight: CGFloat?
 
@@ -47,7 +70,10 @@ struct FilterView: View {
         // One scroll view, sized to the filters up to the limit. Switching to a scroll view only when they didn't fit
         // made a new field when the keyboard shrank the popover, and the field lost the keyboard.
         ScrollView {
-            content.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
+            content.onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
+                contentHeight = $0
+                heightChanged($0)
+            }
         }
         .scrollBounceBehavior(.basedOnSize)
         .frame(width: fillsSheet ? nil : Self.width)
@@ -77,11 +103,12 @@ struct FilterView: View {
                     store.query = EntryQuery(text: store.query.text, searchesText: store.query.searchesText)
                 }
                 .disabled(!store.query.isFiltered)
+                .skinButton(.plain) { $0.buttonStyle(.bordered) }
                 // The count bar has a Clear Filters too.
                 .accessibilityIdentifier("FilterView.clear")
                 if presentation != .popover {
                     Button("Done") { dismiss() }
-                        .bold()
+                        .skinButton(.primary) { $0.buttonStyle(.borderedProminent) }
                         .accessibilityIdentifier("FilterView.done")
                 }
             }

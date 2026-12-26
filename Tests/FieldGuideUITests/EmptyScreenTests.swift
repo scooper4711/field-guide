@@ -35,7 +35,7 @@ struct EmptyScreenTests {
         #expect(try #require(brightest) > 0.6)
     }
 
-    private static func parchment() throws -> Skin {
+    static func parchment() throws -> Skin {
         let names = try SkinArtManifest.pieces(groups: [.levels], adding: []).map(\.name)
         let art = AppSkins.art(in: try AppSkinTests.data(with: names))
         return AppSkins.catalog.skin(.painted, for: .pathfinder, art: art)
