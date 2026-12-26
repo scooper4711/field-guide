@@ -22,11 +22,6 @@ struct EntryListView: View {
         .navigationTitle(store.category?.title ?? "")
         .toolbar { toolbar }
         .safeAreaInset(edge: Self.countEdge) { countBar }
-        .overlay {
-            if store.results.isEmpty, !store.entries.isEmpty {
-                ContentUnavailableView.search
-            }
-        }
     }
 
     /// Scrolls to an entry chosen elsewhere, such as a link's Open, as far as it takes for its row to show. A list
@@ -55,6 +50,12 @@ struct EntryListView: View {
             }
         }
         .listStyle(.plain)
+        // On the list's painted background, in its colors.
+        .overlay {
+            if store.results.isEmpty, !store.entries.isEmpty {
+                ContentUnavailableView.search
+            }
+        }
         .skinScreen()
     }
 

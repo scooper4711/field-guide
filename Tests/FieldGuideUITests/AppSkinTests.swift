@@ -78,20 +78,23 @@ struct AppSkinTests {
             + "color-scheme:dark!important}")
     }
 
-    /// A data folder whose skin art has a one-pixel PNG for each name.
-    private static func data(with names: [String]) throws -> DataLocation {
+    /// A data folder whose skin art has a dark one-pixel PNG for each name.
+    static func data(with names: [String]) throws -> DataLocation {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let data = DataLocation(folder: folder)
         try write(names, in: data.skinArt)
         return data
     }
 
-    /// A one-pixel PNG for each name, in a new folder.
+    /// A dark one-pixel PNG for each name, in a new folder.
     private static func write(_ names: [String], in folder: URL) throws {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let pixel = try #require(CGContext(data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
-                                           space: CGColorSpaceCreateDeviceRGB(),
-                                           bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)?.makeImage())
+        let context = try #require(CGContext(data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+                                             space: CGColorSpaceCreateDeviceRGB(),
+                                             bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.setFillColor(CGColor(gray: 0.1, alpha: 1))
+        context.fill(CGRect(x: 0, y: 0, width: 1, height: 1))
+        let pixel = try #require(context.makeImage())
         for name in names {
             let url = folder.appendingPathComponent("\(name).png") as CFURL
             let destination = try #require(CGImageDestinationCreateWithURL(url, UTType.png.identifier as CFString,

@@ -138,7 +138,7 @@ struct RootView: View {
                 } else {
                     ContentUnavailableView("Choose an Entry", systemImage: "book",
                                            description: Text(store.errorMessage ?? "Pick something from the list."))
-                        .skinScreen()
+                        .emptySkinScreen()
                 }
             }
             // The entry's column always shows, whichever other columns are hidden.
