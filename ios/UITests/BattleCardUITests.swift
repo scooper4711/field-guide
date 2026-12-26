@@ -16,7 +16,8 @@ final class BattleCardUITests: XCTestCase {
     func testPageShowsTheStatBlock() {
         launch(Self.granitescale)
         XCTAssertTrue(statBlock.waitForExistence(timeout: 60), app.debugDescription)
-        XCTAssertFalse(app.buttons["battle-card"].exists, "The button shows only after a tap")
+        // It shows for a few seconds as the page opens (#271), which a slow Mac may not catch, then after a tap.
+        XCTAssertTrue(app.buttons["battle-card"].waitForNonExistence(timeout: 30), "The button stays without a tap")
         // Voice Control's "Tap Battle Card" still finds it.
         XCTAssertTrue(app.buttons["battle-card-hidden"].exists, app.debugDescription)
         showBattleCardButton()
