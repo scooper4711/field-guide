@@ -20,9 +20,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On iPhone and iPad, About shows the version and build, and links to the privacy policy
 - While your sourcebooks are read, Sourcebooks names the book and says how many are left, and you can add more PDFs
 - The license texts in About name every book the rules come from, Starfinder's too
-- Clear Filters and Done in the filters look like buttons, and so does Clear Filters above the list
+- Clear Filters and Done in the filters look like buttons, and so does Clear Filters beside the count
 
 ### Fixed
+- On iOS 18 with a light screen, the titles and search fields of the painted styles are light instead of nearly black
+  on their dark background
 - On iPad, the filters open in a sheet as tall as they are, instead of one with empty space above and below them
 - In the painted styles on a light screen, No Results is light on the dark list instead of nearly black, and it
   names what you searched for

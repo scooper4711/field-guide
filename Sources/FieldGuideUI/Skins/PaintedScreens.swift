@@ -13,7 +13,7 @@ enum EntryRowStyle {
 
 extension View {
     /// The skin's background behind a scrolling list or page, with the bars' text in its ink.
-    func skinScreen() -> some View { modifier(SkinScreen()) }
+    func skinScreen() -> some View { skinnedPage(bar: .clear) }
 
     /// The skin's background behind a screen that only says it is empty, filling the space it is given: on the Mac
     /// such a view is no larger than its text.
@@ -26,23 +26,6 @@ extension View {
 
     /// An entry's page on the skin's panel, under its name and level; the page alone in Flat.
     func paintedPage(_ page: EntryPage, level: Int?) -> some View { modifier(PaintedPage(page: page, level: level)) }
-}
-
-private struct SkinScreen: ViewModifier {
-    @Environment(\.skin) private var skin
-
-    func body(content: Content) -> some View {
-        if let face = skin.face(.background) {
-            content.scrollContentBackground(.hidden)
-                .background { SkinBackground { Color.clear }.ignoresSafeArea() }
-                .environment(\.colorScheme, face.colorScheme)
-                #if os(iOS)
-                .toolbarColorScheme(face.colorScheme, for: .navigationBar)
-                #endif
-        } else {
-            content
-        }
-    }
 }
 
 private struct EntryRowFace: ViewModifier {
