@@ -67,6 +67,7 @@ struct FilterControlTests {
 
 #if os(macOS)
 import AppKit
+import PaintedSkins
 import SwiftUI
 
 @Suite("The filter popover", .serialized)
@@ -90,6 +91,23 @@ struct FilterViewTests {
         #expect(hosting.fittingSize.height <= FilterView.maximumHeight + 1)
         #expect(store.results.count == 1)
         window.close()
+    }
+
+    @Test("The count bar keeps its height when Clear Filters shows, flat and painted")
+    func countBarHeight() throws {
+        let store = try Self.store()
+        for skin in [Skin.flat, try EmptyScreenTests.parchment()] {
+            store.query = EntryQuery()
+            let unfiltered = Self.countBarHeight(store: store, skin: skin)
+            store.toggle("Large", of: .size)
+            #expect(store.query.isFiltered && unfiltered > 0)
+            #expect(Self.countBarHeight(store: store, skin: skin) == unfiltered)
+        }
+    }
+
+    private static func countBarHeight(store: CatalogStore, skin: Skin) -> CGFloat {
+        let bar = CountBar().environment(store).environment(\.skin, skin).frame(width: 320)
+        return NSHostingView(rootView: bar).fittingSize.height
     }
 
     @Test("A token field with text typed shows its suggestions")

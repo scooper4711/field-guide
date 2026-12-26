@@ -1,4 +1,5 @@
 import FieldGuideKit
+import PaintedSkins
 import SwiftUI
 
 /// How the filters show: in a popover from their button (the Mac), in a sheet in the middle of the screen sized to
@@ -77,11 +78,12 @@ struct FilterView: View {
                     store.query = EntryQuery(text: store.query.text, searchesText: store.query.searchesText)
                 }
                 .disabled(!store.query.isFiltered)
+                .skinButton(.plain) { $0.buttonStyle(.bordered) }
                 // The count bar has a Clear Filters too.
                 .accessibilityIdentifier("FilterView.clear")
                 if presentation != .popover {
                     Button("Done") { dismiss() }
-                        .bold()
+                        .skinButton(.primary) { $0.buttonStyle(.borderedProminent) }
                         .accessibilityIdentifier("FilterView.done")
                 }
             }

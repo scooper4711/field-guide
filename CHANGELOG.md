@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On iPhone and iPad, About shows the version and build
 - While your sourcebooks are read, Sourcebooks names the book and says how many are left, and you can add more PDFs
 - The license texts in About name every book the rules come from, Starfinder's too
+- Clear Filters and Done in the filters look like buttons, and so does Clear Filters above the list
 
 ### Fixed
 - In the painted styles on a light screen, No Results is light on the dark list instead of nearly black, and it

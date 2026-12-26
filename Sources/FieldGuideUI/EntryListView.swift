@@ -21,7 +21,7 @@ struct EntryListView: View {
         .searchable(text: $store.query.text, prompt: store.query.searchesText ? "Search text" : "Search names")
         .navigationTitle(store.category?.title ?? "")
         .toolbar { toolbar }
-        .safeAreaInset(edge: Self.countEdge) { countBar }
+        .safeAreaInset(edge: Self.countEdge) { CountBar() }
     }
 
     /// Scrolls to an entry chosen elsewhere, such as a link's Open, as far as it takes for its row to show. A list
@@ -116,19 +116,28 @@ struct EntryListView: View {
         .bottom
         #endif
     }
+}
 
-    private var countBar: some View {
+/// How many entries the list shows, with Clear Filters while filters narrow it.
+struct CountBar: View {
+    @Environment(CatalogStore.self) private var store
+
+    var body: some View {
         HStack {
             Text("\(store.results.count.formatted()) of \(store.entries.count.formatted())")
+                .foregroundStyle(.secondary)
             Spacer()
-            if store.query.isFiltered {
-                Button("Clear Filters") { store.query = EntryQuery() }
-            }
+            // Keeps its room while hidden, so the list doesn't move when a filter is set or cleared.
+            Button("Clear Filters") { store.query = EntryQuery() }
+                .skinButton(.plain) { $0.buttonStyle(.bordered) }
+                .controlSize(.small)
+                .opacity(store.query.isFiltered ? 1 : 0)
+                .disabled(!store.query.isFiltered)
+                .accessibilityHidden(!store.query.isFiltered)
         }
         .font(.footnote)
-        .foregroundStyle(.secondary)
         .padding(.horizontal)
-        .padding(.vertical, 6)
+        .padding(.vertical, 4)
         // Kept to the bar: reaching into the safe area, at the top it would cover the category's title.
         .skinBar { $0.background(.bar, ignoresSafeAreaEdges: []) }
         // A painted bar runs its face under the safe area, which would cover the title too.
