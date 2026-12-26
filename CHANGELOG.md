@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Clear Filters and Done in the filters look like buttons, and so does Clear Filters above the list
 
 ### Fixed
+- On iPad, the filters open in a sheet as tall as they are, instead of one with empty space above and below them
 - In the painted styles on a light screen, No Results is light on the dark list instead of nearly black, and it
   names what you searched for
 - The battle card of a creature without art has no flip button anymore, which only led to an empty back
