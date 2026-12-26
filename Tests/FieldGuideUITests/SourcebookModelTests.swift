@@ -77,7 +77,7 @@ struct SourcebookModelTests {
         await model.addFiles([file], subjects: Self.subjects)
         #expect(model.message == "Processed Pathfinder Lost Omens Test Gods.")
         #expect(model.rows.map(\.isRead) == [true, false])
-        #expect(model.lore(of: "id.abadar")?.paragraphs == ["Abadar keeps the First Vault."])
+        #expect(model.lore(of: "id.abadar")?.lore.paragraphs == ["Abadar keeps the First Vault."])
         #expect(model.lore(of: "id.arazni") == nil)
         await model.addFiles([file], subjects: Self.subjects)
         #expect(model.message == "No new sourcebooks found.")
@@ -122,8 +122,8 @@ struct SourcebookModelTests {
                                     list: list)
         await model.addFiles([file], subjects: LoreSubjects(deityNames: ["id.abadar": "Abadar",
                                                                          "id.abadar.other": "Abadar"]))
-        #expect(model.lore(of: "id.abadar")?.paragraphs == ["Abadar keeps the First Vault."])
-        #expect(model.lore(of: "id.abadar.other")?.paragraphs == ["Abadar keeps the First Vault."])
+        #expect(model.lore(of: "id.abadar")?.lore.paragraphs == ["Abadar keeps the First Vault."])
+        #expect(model.lore(of: "id.abadar.other")?.lore.paragraphs == ["Abadar keeps the First Vault."])
     }
 
     @Test("Processing says which book it processes")
@@ -153,11 +153,13 @@ struct SourcebookModelTests {
         #expect(model.detailsHTML(of: Sample.wizard.id) == "<p class=\"note\"><em>\(note)</em></p>")
         #expect(model.detailsHTML(of: "id.other") == nil)
         #expect(model.message == "Processed 2 sourcebooks.")
-        #expect(model.creatureLore(of: Sample.warrior.id)?.family == "Goblin")
-        #expect(model.creatureLore(of: Sample.warrior.id)?.paragraphs.first?.hasPrefix(SampleSourcebook.marker) == true)
-        #expect(model.creatureLore(of: Sample.hunter.id)?.family == "Kholo")
-        #expect(model.creatureLore(of: Sample.alloid.id)?.family == "Alloid")
-        #expect(model.lore(of: Sample.pathfinderAbadar)?.statLines.contains { $0.label == "Edicts" } == true)
+        #expect(model.creatureLore(of: Sample.warrior.id)?.lore.family == "Goblin")
+        #expect(model.creatureLore(of: Sample.warrior.id)?.lore.paragraphs.first?
+            .hasPrefix(SampleSourcebook.marker) == true)
+        #expect(model.creatureLore(of: Sample.hunter.id)?.lore.family == "Kholo")
+        #expect(model.creatureLore(of: Sample.alloid.id)?.lore.family == "Alloid")
+        #expect(model.lore(of: Sample.pathfinderAbadar)?.lore.statLines.contains { $0.label == "Edicts" } == true)
+        #expect(model.lore(of: Sample.pathfinderAbadar)?.books == [SampleSourcebook.pathfinder.title])
         #expect(model.rows.allSatisfy { $0.supplies == "Placeholder lore for trying Field Guide" })
     }
 
@@ -165,17 +167,18 @@ struct SourcebookModelTests {
     func eachSampleGivesLoreToItsOwnGame() async throws {
         let (model, folder) = try await Self.modelReadingTheSamples()
         defer { try? FileManager.default.removeItem(at: folder) }
-        let pathfinder = try #require(model.lore(of: Sample.pathfinderAbadar)?.paragraphs)
-        let starfinder = try #require(model.lore(of: Sample.starfinderAbadar)?.paragraphs)
+        let pathfinder = try #require(model.lore(of: Sample.pathfinderAbadar)?.lore.paragraphs)
+        let starfinder = try #require(model.lore(of: Sample.starfinderAbadar)?.lore.paragraphs)
         #expect(pathfinder != starfinder)
         #expect(pathfinder.first?.hasPrefix(SampleSourcebook.marker) == true)
         #expect(starfinder.first?.hasPrefix(SampleSourcebook.marker) == true)
-        #expect(model.lore(of: Sample.aakriti)?.paragraphs.isEmpty == false)
+        #expect(model.lore(of: Sample.aakriti)?.lore.paragraphs.isEmpty == false)
         // Angradd is only in the Starfinder sample, and Aakriti only in the Pathfinder one.
-        #expect(model.lore(of: Sample.starfinderAngradd)?.paragraphs.isEmpty == false)
+        #expect(model.lore(of: Sample.starfinderAngradd)?.lore.paragraphs.isEmpty == false)
         #expect(model.lore(of: Sample.pathfinderAngradd) == nil)
         #expect(model.creatureLore(of: Sample.pathfinderTroll.id) == nil)
-        #expect(model.creatureLore(of: Sample.troll.id)?.paragraphs.first?.hasPrefix(SampleSourcebook.marker) == true)
+        #expect(model.creatureLore(of: Sample.troll.id)?.lore.paragraphs.first?
+            .hasPrefix(SampleSourcebook.marker) == true)
         #expect(model.detailsHTML(of: Sample.android.id)?.contains(SampleSourcebook.marker) == true)
     }
 

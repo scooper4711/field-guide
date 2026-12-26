@@ -34,9 +34,9 @@ public final class SourcebookModel {
     /// Whether the store tells which book it reads.
     @ObservationIgnored private var isFollowingStore = false
     // Observed, so a page that is open when its lore arrives or is read again shows it.
-    private var lore: [String: DeityLore] = [:]
-    private var creatureLore: [String: CreatureLore] = [:]
-    private var detailsLore: [String: DetailsLore] = [:]
+    private var lore: [String: SourcedLore<DeityLore>] = [:]
+    private var creatureLore: [String: SourcedLore<CreatureLore>] = [:]
+    private var detailsLore: [String: SourcedLore<DetailsLore>] = [:]
     /// Each ancestry and class, with the book it is credited to, by entry ID, to name both when the book hasn't been
     /// read.
     private var detailsEntries: [String: EntryReference] = [:]
@@ -66,12 +66,12 @@ public final class SourcebookModel {
     }
 
     /// The deity's lore from the user's books; nil when none of its books has been read.
-    public func lore(of entryID: String) -> DeityLore? {
+    public func lore(of entryID: String) -> SourcedLore<DeityLore>? {
         lore[entryID]
     }
 
     /// The creature's lore from the user's books; nil when none of its books has been read.
-    public func creatureLore(of entryID: String) -> CreatureLore? {
+    public func creatureLore(of entryID: String) -> SourcedLore<CreatureLore>? {
         creatureLore[entryID]
     }
 

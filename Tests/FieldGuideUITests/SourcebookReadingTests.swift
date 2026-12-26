@@ -36,7 +36,7 @@ struct SourcebookReadingTests {
         await store.reportBooksRead { _ in
             // The model waits for the store here, so the main actor is free.
             let lore = DispatchQueue.main.sync { MainActor.assumeIsolated { model.lore(of: "id.abadar") } }
-            shown.withLock { $0 = lore?.paragraphs ?? [] }
+            shown.withLock { $0 = lore?.lore.paragraphs ?? [] }
         }
         await model.launch(subjects: Fixture.subjects, containerIdentifier: "")
         #expect(shown.withLock { $0 } == ["Abadar keeps the First Vault."])

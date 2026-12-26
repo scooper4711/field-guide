@@ -25,7 +25,7 @@ public struct CreatureLore: Codable, Equatable, Sendable {
                 .filter { $0.caseInsensitiveCompare("Spellcaster") != .orderedSame }
             keys += [TextRepair.matchKey((qualifiers + [base]).joined(separator: " ")), TextRepair.matchKey(base)]
         }
-        return keys.reduce(into: []) { unique, key in if !unique.contains(key) { unique.append(key) } }
+        return keys.uniqued()
     }
 
     public var isEmpty: Bool { paragraphs.isEmpty && familyParagraphs.isEmpty }

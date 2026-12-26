@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A trait you can tap for its explanation has a dotted line under it, like the links in the text
 - When a creature's page opens, the button for its battle card shows for a few seconds, so you know it's there. A tap on
   the page still brings it back
+- Lore from your sourcebooks names the book it was read from. A deity's edicts and other lines, and its boons and curses,
+  stand apart from the text, as the stats on its Overview do
 - Clear Filters and Done in the filters look like buttons, and so does Clear Filters beside the count
 
 ### Fixed
