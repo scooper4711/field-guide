@@ -133,7 +133,7 @@ struct RootView: View {
             Group {
                 if let selection = navigator.selection {
                     EntryDetailView(rootID: selection, root: navigator.root, path: $navigator.path,
-                                    back: navigator.history.isEmpty ? nil : { navigator.goBack(in: store) })
+                                    back: showsBack ? { navigator.goBack(in: store) } : nil)
                         .id("\(selection) \(navigator.root.map { "\($0)" } ?? "")")
                 } else {
                     ContentUnavailableView("Choose an Entry", systemImage: "book",
@@ -179,6 +179,12 @@ struct RootView: View {
         .appSkin()
         // On the Mac, battle cards shown full screen fill this window.
         .battleCardFullScreenHost()
+    }
+
+    /// Whether the entry's own page has the app's Back. An iPhone has the system's too, to the list, so there it is
+    /// only for an entry a link led to.
+    private var showsBack: Bool {
+        isCompact ? navigator.isOpenedByLink : !navigator.history.isEmpty
     }
 
     private var isCompact: Bool {

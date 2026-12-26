@@ -42,6 +42,23 @@ struct EntryNavigatorTests {
         #expect(!navigator.canGoBack)
     }
 
+    @Test("Only an entry that a link's Open led to counts as opened by a link")
+    func openedByLink() throws {
+        let store = try CatalogStoreTests.store()
+        let navigator = EntryNavigator(selection: "Goblin")
+        #expect(!navigator.isOpenedByLink)
+        #expect(navigator.open(.entry("Ogre"), in: store))
+        #expect(navigator.isOpenedByLink)
+        // An iPhone's list, shown by the system's Back, clears the selection before the next one.
+        navigator.selection = nil
+        navigator.selection = "Goblin"
+        #expect(!navigator.isOpenedByLink && navigator.canGoBack)
+        navigator.goBack(in: store)
+        #expect(navigator.selection == "Ogre" && navigator.isOpenedByLink)
+        navigator.goBack(in: store)
+        #expect(navigator.selection == "Goblin" && !navigator.isOpenedByLink)
+    }
+
     @Test("An entry left at a heading comes back at it")
     func keepsTheHeading() throws {
         let store = try CatalogStoreTests.store()
