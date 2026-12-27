@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the page still brings it back
 - Lore from your sourcebooks names the book it was read from. A deity's edicts and other lines, and its boons and curses,
   stand apart from the text, as the stats on its Overview do
+- On the iPad and the Mac, the Pathfinder and Starfinder switch shows once: in the sidebar, or above the list while the
+  sidebar is hidden
 - Clear Filters and Done in the filters look like buttons, and so does Clear Filters beside the count
 
 ### Fixed

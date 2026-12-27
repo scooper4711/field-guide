@@ -45,6 +45,15 @@ struct ColumnChoiceTests {
         #expect(columns.visibility == .detailOnly)
     }
 
+    @Test("The sidebar is hidden with the list and the entry, or the entry alone", arguments: [
+        (NavigationSplitViewVisibility.all, false), (.doubleColumn, true), (.detailOnly, true)
+    ])
+    func hidingTheSidebar(visibility: NavigationSplitViewVisibility, isHidden: Bool) {
+        var columns = ColumnChoice(selection: "entry")
+        columns.visibility = visibility
+        #expect(columns.hidesSidebar == isHidden)
+    }
+
     @Test("Columns the system hid at launch show again, but not once an entry is chosen")
     func hiddenAtLaunch() {
         var columns = ColumnChoice(selection: nil)
