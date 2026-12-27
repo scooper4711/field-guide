@@ -39,6 +39,28 @@ final class FilterPopoverUITests: XCTestCase {
         XCTAssertEqual(count.label, everything, app.debugDescription)
     }
 
+    /// The deities' last filter opens its suggestions above the keyboard (#256). Held sideways, both an iPad (A16) and an
+    /// iPhone SE had them behind it. A simulator with a hardware keyboard shows none, and that fails here.
+    func testSuggestionsStayAboveTheKeyboard() {
+        app.launchArguments = ["-system", "pf2e", "-category", "deities"]
+        app.launch()
+        app.openListOnPhone(of: "Deities")
+        let filters = app.buttons["Filters"].firstMatch
+        XCTAssertTrue(filters.waitForExistence(timeout: 15), app.debugDescription)
+        filters.tap()
+        let field = app.textFields["Favored Weapon Field"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10), app.debugDescription)
+        field.tap()
+        let keyboard = app.keyboards.firstMatch
+        XCTAssertTrue(keyboard.waitForExistence(timeout: 10), "No keyboard on the screen: \(app.debugDescription)")
+        field.typeText("spear")
+        let lowest = app.buttons["Longspear"].firstMatch
+        XCTAssertTrue(lowest.waitForExistence(timeout: 5), app.debugDescription)
+        let deadline = Date(timeIntervalSinceNow: 5)
+        while lowest.frame.maxY > keyboard.frame.minY, Date() < deadline { Thread.sleep(forTimeInterval: 0.2) }
+        XCTAssertLessThanOrEqual(lowest.frame.maxY, keyboard.frame.minY, "The keyboard covers the suggestions")
+    }
+
     /// The filters' sheet, on the iPad sized to them, closes with Done (#152).
     func testDoneClosesTheFiltersSheet() {
         app.launch()
