@@ -31,6 +31,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On the iPad and the Mac, the Pathfinder and Starfinder switch shows once: in the sidebar, or above the list while the
   sidebar is hidden
 - Clear Filters and Done in the filters look like buttons, and so does Clear Filters beside the count
+- Filters with up to 16 values are menus, where more than 12 used to be a field to type in: Source for Pathfinder's
+  ancestries and Starfinder's feats, Traits for Starfinder's hazards, and Casting Time for Starfinder's spells
 
 ### Fixed
 - The Hryngar, Athamaru, Coatl and Ysoki traits open their explanation on every creature that has them. On 21 pages
