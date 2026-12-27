@@ -119,7 +119,8 @@ struct RootView: View {
                         showList: { compactColumn = .content })
                 .navigationSplitViewColumnWidth(min: 220, ideal: 250)
         } content: {
-            EntryListView(selection: $navigator.selection)
+            // An iPhone, short of room, has the system switch on the categories screen only.
+            EntryListView(selection: $navigator.selection, hasSystemSwitch: columns.hidesSidebar && !isCompact)
                 .navigationSplitViewColumnWidth(min: 280, ideal: 340)
                 // The entry column with its button isn't on screen with the list on an iPhone.
                 .toolbar {

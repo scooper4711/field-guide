@@ -1,7 +1,7 @@
 import XCTest
 
-/// On an iPad the columns get a compact width of their own, yet the app keeps its iPad layout: in landscape, where
-/// the list shows from the start, it has the system switch.
+/// On an iPad the columns get a compact width of their own, yet the app keeps its iPad layout: with the sidebar hidden,
+/// the list has the system switch.
 final class TabletLayoutUITests: XCTestCase {
     private var app: XCUIApplication!
 
@@ -18,9 +18,20 @@ final class TabletLayoutUITests: XCTestCase {
         super.tearDown()
     }
 
-    func testTheListHasTheSystemSwitch() {
-        let system = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "System")).firstMatch
-        XCTAssertTrue(system.waitForExistence(timeout: 15), app.debugDescription)
+    /// The switch shows once: above the list while the sidebar is hidden, and in the sidebar while it shows (#48). An
+    /// entry opened at launch hides the sidebar. Without one, the app may still be bringing the sidebar out.
+    func testTheListHasTheSystemSwitchWhileTheSidebarIsHidden() {
+        app.terminate()
+        app.launchEnvironment["FIELD_GUIDE_SELECT"] = "Compendium.pf2e.ancestries.Item.PgKmsA2aKdbLU6O0"
+        app.launch()
+        let inList = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "System")).firstMatch
+        XCTAssertTrue(inList.waitForExistence(timeout: 30), app.debugDescription)
+
+        // iOS 18 names the button for neither.
+        app.buttons.matching(NSPredicate(format: "label IN %@", ["Show Sidebar", "ToggleSidebar"])).firstMatch.tap()
+        let inSidebar = app.collectionViews["Sidebar"].buttons["Starfinder"]
+        XCTAssertTrue(inSidebar.waitForExistence(timeout: 15), app.debugDescription)
+        XCTAssertTrue(inList.waitForNonExistence(timeout: 15), "The switch shows twice.")
     }
 
     /// In portrait the side columns are hidden by default, which with nothing chosen left only an empty page (#42).

@@ -6,6 +6,8 @@ import SwiftUI
 struct EntryListView: View {
     @Environment(CatalogStore.self) private var store
     @Binding var selection: String?
+    /// Whether the system can be switched here: the sidebar has the switch while it shows.
+    var hasSystemSwitch = false
     private static let scrollPasses = 6
     @State private var showsFilters = false
     /// The entry last picked in the list itself.
@@ -76,9 +78,7 @@ struct EntryListView: View {
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         @Bindable var store = store
-        // The sidebar is hidden in portrait, so the system switch is here too; an iPhone, short of room, has it on
-        // the categories screen only.
-        if !showsOneColumn {
+        if hasSystemSwitch {
             ToolbarItem(placement: .navigation) {
                 Picker("System", selection: $store.system) {
                     ForEach(GameSystem.allCases) { Text($0.title).tag($0) }

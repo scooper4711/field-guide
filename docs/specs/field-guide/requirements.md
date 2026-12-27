@@ -20,7 +20,8 @@ Foundry VTT's compendium browser.
 
 ## R2 Systems
 - R2.1 One app holds both systems. A Pathfinder / Starfinder switch at the top changes everything shown,
-  and the app remembers the choice.
+  and the app remembers the choice. It shows once: over the categories, or, with the sidebar hidden, in the list's
+  toolbar. An iPhone has it on the categories screen only.
 - R2.2 Each system shows only its own packs.
 
 ## R3 Categories

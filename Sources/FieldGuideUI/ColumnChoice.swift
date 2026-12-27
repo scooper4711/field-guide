@@ -8,6 +8,10 @@ struct ColumnChoice: Equatable {
     /// Whether no entry being chosen is what showed every column, so choosing one hands the layout back.
     private var showedForNoEntry: Bool
 
+    /// Whether the sidebar with the categories is out of sight. The split view replaces `.automatic` with what it
+    /// shows, also when an iPad is turned.
+    var hidesSidebar: Bool { visibility == .doubleColumn || visibility == .detailOnly }
+
     init(selection: String?) {
         visibility = selection == nil ? .all : .automatic
         showedForNoEntry = selection == nil

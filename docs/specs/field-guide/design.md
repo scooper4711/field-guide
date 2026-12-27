@@ -127,7 +127,8 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
 
 ## App
 - `NavigationSplitView`: categories in the sidebar under the system switch, the entry list in the middle,
-  the entry on the right. The list loads every summary of the category once and filters in memory; text
+  the entry on the right. While the sidebar is hidden (`ColumnChoice.hidesSidebar`), the list's toolbar has the
+  switch. The list loads every summary of the category once and filters in memory; text
   search uses the FTS table.
 - `EntryView` shows an entry's HTML in a `WKWebView` with the app's stylesheet. A `WKURLSchemeHandler` for
   `fieldguide:` serves images from `Generated/Images`; `images/creature/<key>` as PNG drawn from the
