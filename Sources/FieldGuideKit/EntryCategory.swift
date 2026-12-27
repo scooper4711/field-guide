@@ -81,6 +81,7 @@ public enum EntryCategory: String, CaseIterable, Codable, Sendable, Identifiable
         case .actions: [.actionType]
         case .bestiary: [.size]
         case .campaignFeatures, .feats: [.featCategory]
+        case .deities: [.sanctification, .divineAttribute, .divineSkill, .favoredWeapon]
         case .equipment: [.itemType]
         case .hazards: [.complexity]
         case .spells: [.rank, .spellKind, .tradition, .castingTime]

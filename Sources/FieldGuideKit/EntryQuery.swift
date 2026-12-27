@@ -57,7 +57,7 @@ public struct EntryQuery: Equatable, Sendable {
 
     /// Whether an entry must have every chosen value of `facet`. Only a facet that holds several can require all.
     public func requiresAll(_ facet: Facet) -> Bool {
-        facet.holdsSeveral && (requiresAll[facet] ?? facet.requiresAllAtFirst)
+        facet.offersAllOrAny && (requiresAll[facet] ?? facet.requiresAllAtFirst)
     }
 
     /// Lowest level first, entries without a level last, then by name (`SortName`).

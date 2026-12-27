@@ -55,6 +55,7 @@ enum FacetExtractor {
         case .equipment: return [.itemType: [itemType(document.type)]]
         case .hazards: return [.complexity: [system[path: "details.isComplex"].bool ? "Complex" : "Simple"]]
         case .spells: return SpellFacets.values(system)
+        case .deities: return DeityFacets.values(system)
         default: return [:]
         }
     }
@@ -87,6 +88,20 @@ enum FacetExtractor {
             return kind.isEmpty ? document.category.singularTitle : Words.title(kind)
         default: return document.category.singularTitle
         }
+    }
+}
+
+/// A deity's sanctification, divine attributes and skills, and favored weapons, named as its page names them.
+enum DeityFacets {
+    static func values(_ system: JSONValue) -> [Facet: [String]] {
+        let sanctification = system[path: "sanctification.what"].strings.map(Words.title)
+        return [
+            // Whether a deity can or must be holy is on its page; one that can be either is found under both.
+            .sanctification: sanctification.isEmpty ? ["None"] : sanctification,
+            .divineAttribute: system["attribute"].strings.compactMap { Formatting.attributes[$0] },
+            .divineSkill: system["skill"].strings.map(Words.title),
+            .favoredWeapon: system["weapons"].strings.map(Words.title)
+        ]
     }
 }
 

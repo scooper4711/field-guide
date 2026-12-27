@@ -62,15 +62,19 @@ Foundry VTT's compendium browser.
   entries' text.
 - R4.3 Filters: level range, rarity, traits and source in every category that has them, plus each
   category's own: action type; creature size; equipment type; feat category; hazard complexity; spell
-  rank, kind (cantrip, focus, ritual), tradition and casting time.
+  rank, kind (cantrip, focus, ritual), tradition and casting time; a deity's sanctification, divine
+  attribute, divine skill and favored weapon. Sanctification is Holy, Unholy or None, and a deity that can be either
+  is found under both; whether it can or must be is on its page.
   The filters open in a popover sized to what they hold (on an iPhone, a sheet). A facet with up to 5 values
-  shows them as pills with their counts, one with 6 to 12 as a menu, and one with more as a field: typing part
+  shows them as pills with their counts, one with 6 to 16 as a menu, and one with more as a field: typing part
   of a value suggests the values containing it, and chosen values show as chips with an ✕. The fields come last.
+  While typing, the filters scroll to keep the suggestions above the keyboard, and the field too where both fit.
   The level range reads as two menus, lowest and highest ("5 – 8"); each grays out the levels that would put the
   lower above the higher, so both may be the same level but the range can't be reversed. Switching between Pathfinder and
-  Starfinder clears the filters, whose values belong to the other system, and keeps the search text. Where an entry can
-  hold several values (traits, tradition) the user chooses whether it must have all the chosen values or any of
-  them: all for traits, any for tradition at first. Other facets match any chosen value, as an entry holds only one.
+  Starfinder clears the filters, whose values belong to the other system, and keeps the search text. For
+  traits, tradition and divine attribute the user chooses whether an entry must have all the chosen values or any of
+  them: all for traits, any for the other two at first. Every other facet matches any chosen value, also where an entry
+  has two, such as a deity's sanctification or favored weapons.
 - R4.4 Sort by name or by level.
 - R4.5 The number of matching entries is shown.
 - R4.6 Search Everything, in the sidebar and from a button beside the entry, searches every category of the

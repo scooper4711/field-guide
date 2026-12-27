@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Deities can be filtered by sanctification, divine attribute, divine skill and favored weapon
+
 ### Changed
 - A new app icon: a closed book with a ribbon, on the same red
 - Actions named for a creature or option, such as (Horned Dragon) Apex Dominance, are named Apex Dominance
@@ -28,8 +31,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On the iPad and the Mac, the Pathfinder and Starfinder switch shows once: in the sidebar, or above the list while the
   sidebar is hidden
 - Clear Filters and Done in the filters look like buttons, and so does Clear Filters beside the count
+- Filters with up to 16 values are menus, where more than 12 used to be a field to type in: Source for Pathfinder's
+  ancestries and Starfinder's feats, Traits for Starfinder's hazards, and Casting Time for Starfinder's spells
 
 ### Fixed
+- On iPhone and iPad, the suggestions of a filter you type in, such as Traits, no longer open behind the keyboard
 - The Hryngar, Athamaru, Coatl and Ysoki traits open their explanation on every creature that has them. On 21 pages
   they did nothing
 - On iPhone, an entry's page no longer has two identical back arrows. The second one shows only after you open a

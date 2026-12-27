@@ -69,10 +69,12 @@ struct FilterView: View {
     var body: some View {
         // One scroll view, sized to the filters up to the limit. Switching to a scroll view only when they didn't fit
         // made a new field when the keyboard shrank the popover, and the field lost the keyboard.
-        ScrollView {
-            content.onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
-                contentHeight = $0
-                heightChanged($0)
+        ScrollViewReader { scroller in
+            ScrollView {
+                content(scroller).onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
+                    contentHeight = $0
+                    heightChanged($0)
+                }
             }
         }
         .scrollBounceBehavior(.basedOnSize)
@@ -88,14 +90,16 @@ struct FilterView: View {
         min(contentHeight ?? Self.maximumHeight, Self.maximumHeight)
     }
 
-    private var content: some View {
+    private func content(_ scroller: ScrollViewProxy) -> some View {
         @Bindable var store = store
         return VStack(alignment: .leading, spacing: 18) {
             if let range = store.levelRange {
                 LevelRange(range: range, minimum: $store.query.minimumLevel, maximum: $store.query.maximumLevel)
             }
             ForEach(FacetControl.ordered(store.facets, options: store.options)) { facet in
-                FacetFilter(facet: facet)
+                // The keyboard would cover the suggestions of a field low in the filters.
+                FacetFilter(facet: facet) { withAnimation { scroller.scrollTo(facet) } }
+                    .id(facet)
             }
             HStack {
                 Spacer()
@@ -212,6 +216,8 @@ private struct LevelMenu: View {
 struct FacetFilter: View {
     @Environment(CatalogStore.self) private var store
     let facet: Facet
+    /// Called when typing makes the facet higher.
+    var grewWhileTyping: () -> Void = {}
 
     var body: some View {
         let values = store.options.values(of: facet)
@@ -229,10 +235,10 @@ struct FacetFilter: View {
                 if kind == .pills {
                     FacetPills(facet: facet, values: values)
                 } else {
-                    FacetTokenField(facet: facet, values: values)
+                    FacetTokenField(facet: facet, values: values, grewWhileTyping: grewWhileTyping)
                 }
             }
-            if facet.holdsSeveral {
+            if facet.offersAllOrAny {
                 AllOrAny(facet: facet)
             }
         }
@@ -244,7 +250,7 @@ enum FacetControl: Equatable {
     case pills, menu, tokenField
 
     static let pillLimit = 5
-    static let menuLimit = 12
+    static let menuLimit = 16
 
     /// The facets that have values, those with a token field last, each group in its own order.
     static func ordered(_ facets: [Facet], options: FacetOptions) -> [Facet] {

@@ -5,8 +5,8 @@ import Testing
 @Suite("Filter controls")
 @MainActor
 struct FilterControlTests {
-    @Test("Up to 5 values are pills, 6 to 12 a menu, more a token field", arguments: [
-        (0, FacetControl.pills), (5, .pills), (6, .menu), (12, .menu), (13, .tokenField), (245, .tokenField)
+    @Test("Up to 5 values are pills, 6 to 16 a menu, more a token field", arguments: [
+        (0, FacetControl.pills), (5, .pills), (6, .menu), (16, .menu), (17, .tokenField), (245, .tokenField)
     ])
     func kinds(count: Int, kind: FacetControl) {
         #expect(FacetControl.kind(valueCount: count) == kind)
@@ -34,7 +34,7 @@ struct FilterControlTests {
     @Test("Facets with a token field come last; the rest keep their order")
     func order() throws {
         let store = try FilterViewTests.store()
-        // Rarity has 4 values (pills), size 8 (a menu), traits 16 (a field); source has none.
+        // Rarity has 4 values (pills), size 8 (a menu), traits 21 (a field); source has none.
         #expect(FacetControl.ordered([.rarity, .traits, .source, .size], options: store.options) ==
                 [.rarity, .size, .traits])
     }
@@ -119,7 +119,7 @@ struct FilterViewTests {
         let hosting = NSHostingView(rootView: field)
         let empty = NSHostingView(rootView: FacetTokenField(facet: .traits, values: store.options.values(of: .traits))
             .environment(store).frame(width: 340))
-        // Trait 10 to 14 are suggested under the field, so it grows.
+        // Trait 10 to 15 are suggested under the field, so it grows.
         #expect(hosting.fittingSize.height > empty.fittingSize.height + 60)
     }
 
@@ -135,14 +135,14 @@ struct FilterViewTests {
         #expect(measured.width <= 300 && measured.width > 200)
     }
 
-    /// Fifteen bestiary creatures: four rarities, eight sizes and fifteen traits, one each and Common for all.
+    /// Twenty bestiary creatures: four rarities, eight sizes and twenty traits, one each and Common for all.
     static func store() throws -> CatalogStore {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("Catalog-\(UUID())")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let data = DataLocation(folder: folder)
         let database = try SQLiteDatabase(url: data.catalog, readOnly: false)
         let sizes = ["Tiny", "Small", "Medium", "Large", "Huge", "Gargantuan", "Colossal", "Vast"]
-        let rows = (0..<15).map { index in
+        let rows = (0..<20).map { index in
             let facets = #"{"rarity":["\#(["Common", "Uncommon", "Rare", "Unique"][index % 4])"],"#
                 + #""size":["\#(sizes[index % 8])"],"traits":["Trait \#(index)","Common"]}"#
             return "('c\(index)', 'pf2e', 'bestiary', 'Creature \(index)', \(index), 'Creature', '', '\(facets)', "
