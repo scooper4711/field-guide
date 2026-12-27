@@ -35,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   ancestries and Starfinder's feats, Traits for Starfinder's hazards, and Casting Time for Starfinder's spells
 
 ### Fixed
+- On iPhone and iPad, the suggestions of a filter you type in, such as Traits, no longer open behind the keyboard
 - The Hryngar, Athamaru, Coatl and Ysoki traits open their explanation on every creature that has them. On 21 pages
   they did nothing
 - On iPhone, an entry's page no longer has two identical back arrows. The second one shows only after you open a

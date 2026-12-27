@@ -68,6 +68,7 @@ Foundry VTT's compendium browser.
   The filters open in a popover sized to what they hold (on an iPhone, a sheet). A facet with up to 5 values
   shows them as pills with their counts, one with 6 to 16 as a menu, and one with more as a field: typing part
   of a value suggests the values containing it, and chosen values show as chips with an ✕. The fields come last.
+  While typing, the filters scroll to keep the suggestions above the keyboard, and the field too where both fit.
   The level range reads as two menus, lowest and highest ("5 – 8"); each grays out the levels that would put the
   lower above the higher, so both may be the same level but the range can't be reversed. Switching between Pathfinder and
   Starfinder clears the filters, whose values belong to the other system, and keeps the search text. For

@@ -8,13 +8,16 @@ struct FacetTokenField: View {
     @Environment(CatalogStore.self) private var store
     let facet: Facet
     let values: [String]
+    /// Called when more suggestions show, or a chip starts a new row, while the field has the keyboard.
+    let grewWhileTyping: () -> Void
     @State private var typed: String
     @FocusState private var isTyping: Bool
 
     /// `typed` starts the field with text in it, for tests.
-    init(facet: Facet, values: [String], typed: String = "") {
+    init(facet: Facet, values: [String], typed: String = "", grewWhileTyping: @escaping () -> Void = {}) {
         self.facet = facet
         self.values = values
+        self.grewWhileTyping = grewWhileTyping
         _typed = State(initialValue: typed)
     }
 
@@ -44,6 +47,9 @@ struct FacetTokenField: View {
                 .padding(.horizontal, 8)
                 .padding(.vertical, 3)
             }
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { old, new in
+            if isTyping, new > old { grewWhileTyping() }
         }
     }
 
