@@ -6,7 +6,7 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
 - `FieldGuideKit` (iOS, macOS): the catalog model and its SQLite store. `GameSystem` (pf2e, sf2e),
   `EntryCategory` (not `Category`, which clashes with an Objective-C type), `EntrySummary` (what lists and filters need), `Catalog` (reads the database), `EntryQuery`
   (search text, filters and sort, applied in memory), `FacetValues` (the filter options of a list). A facet's
-  `holdsSeveral` says whether All/Any applies; `EntryQuery.requiresAll(_:)` reads the user's choice, else the
+  `offersAllOrAny` says whether All/Any applies; `EntryQuery.requiresAll(_:)` reads the user's choice, else the
   facet's default. `FacetControl.kind(valueCount:)` picks pills, a menu or a token field (`ordered` puts the fields last;
   `LevelBounds` gives each end of the level range the levels it may take), the field being `FacetTokenField`, whose
   `suggestions` put values starting with the typed text before those containing it).
@@ -83,8 +83,9 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
   `StatBlockBuilder`, which follows Turnkeeper's parsers for senses, skills, defenses, Strikes and
   spellcasting.
 - `FacetExtractor` records each entry's filter values: level, rarity, traits, source title and the
-  category's own facets as a JSON object. A deity's subtitle is its kind: Deity, Pantheon, Covenant or
-  Philosophy.
+  category's own facets as a JSON object. A deity without a sanctification gets the value None; one without an
+  attribute, skill or favored weapon (mostly philosophies) has no value for it. A deity's subtitle is its
+  kind: Deity, Pantheon, Covenant or Philosophy.
 - `FoundryPaths` resolves Foundry paths (`systems/<system>/…` → the repository's `static/`, `icons/…` →
   the Foundry app's `public/icons`); module paths are not resolved, since module art is Paizo's.
 - `RexardIcons` hashes every PNG in the Rexard packs (256-bit difference hash, gray, over black, whole and

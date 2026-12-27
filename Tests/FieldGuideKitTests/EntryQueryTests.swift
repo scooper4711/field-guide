@@ -66,6 +66,29 @@ func summary(_ name: String, level: Int? = 1, facets: [Facet: [String]] = [:]) -
         #expect(!query.requiresAll(.rarity) && query.apply(to: entries).count == 3)
     }
 
+    @Test("A deity is found under each of its values; All of These asks for both attributes")
+    func deities() {
+        let deities = [
+            summary("Either", facets: [.sanctification: ["Holy", "Unholy"], .divineAttribute: ["Wisdom", "Strength"],
+                                       .favoredWeapon: ["Dagger", "Staff"]]),
+            summary("Unholy", facets: [.sanctification: ["Unholy"], .divineAttribute: ["Wisdom", "Charisma"],
+                                       .favoredWeapon: ["Whip"]]),
+            summary("Philosophy", facets: [.sanctification: ["None"]])
+        ]
+        func found(_ facet: Facet, _ values: Set<String>, all: Bool? = nil) -> [String] {
+            var query = EntryQuery()
+            query.chosen[facet] = values
+            query.requiresAll[facet] = all
+            return query.apply(to: deities).map(\.name)
+        }
+        #expect(found(.sanctification, ["Holy"]) == ["Either"])
+        #expect(found(.sanctification, ["Unholy"]) == ["Either", "Unholy"])
+        #expect(found(.sanctification, ["None"]) == ["Philosophy"])
+        #expect(found(.favoredWeapon, ["Staff", "Whip"]) == ["Either", "Unholy"])
+        #expect(found(.divineAttribute, ["Wisdom", "Strength"]) == ["Either", "Unholy"])
+        #expect(found(.divineAttribute, ["Wisdom", "Strength"], all: true) == ["Either"])
+    }
+
     @Test func sortsByLevelThenNameWithUnleveledLast() {
         var query = EntryQuery()
         query.sort = .level
@@ -91,6 +114,8 @@ func summary(_ name: String, level: Int? = 1, facets: [Facet: [String]] = [:]) -
     }
 
     @Test func sizesAndActionsFollowTheirOrder() {
+        #expect(Facet.divineAttribute.sorted(["Charisma", "Wisdom", "Strength"]) == ["Strength", "Wisdom", "Charisma"])
+        #expect(Facet.sanctification.sorted(["None", "Unholy", "Holy"]) == ["Holy", "Unholy", "None"])
         #expect(Facet.size.sorted(["Large", "Tiny", "Odd", "Medium"]) == ["Tiny", "Medium", "Large", "Odd"])
         #expect(Facet.actionType.sorted(["Passive", "Reaction", "One Action"]) == ["One Action", "Reaction", "Passive"])
     }
@@ -115,7 +140,8 @@ func summary(_ name: String, level: Int? = 1, facets: [Facet: [String]] = [:]) -
         #expect(EntryCategory.feats.facets == [.featCategory]
             && EntryCategory.campaignFeatures.facets == [.featCategory])
         #expect(EntryCategory.equipment.facets == [.itemType] && EntryCategory.hazards.facets == [.complexity])
-        #expect(EntryCategory.deities.facets.isEmpty && EntryCategory.gmScreen.facets == [.section])
+        #expect(EntryCategory.deities.facets == [.sanctification, .divineAttribute, .divineSkill, .favoredWeapon])
+        #expect(EntryCategory.gmScreen.facets == [.section])
         #expect(EntryCategory.gmScreen.title == "GM Screen" && EntryCategory.gmScreen.singularTitle == "GM Screen")
         #expect(!EntryCategory.gmScreen.hasLevels)
         #expect(EntryCategory.organizedPlay.title == "Organized Play")
@@ -123,7 +149,8 @@ func summary(_ name: String, level: Int? = 1, facets: [Facet: [String]] = [:]) -
         #expect(EntryCategory.organizedPlay.singularTitle == "Organized Play" && !EntryCategory.organizedPlay.hasLevels)
         #expect(EntryCategory.organizedPlay.facets == [.section])
         #expect(Facet.allCases.allSatisfy { !$0.title.isEmpty })
-        #expect(Facet.traits.requiresAllAtFirst && !Facet.rarity.holdsSeveral)
+        #expect(Facet.traits.requiresAllAtFirst && !Facet.rarity.offersAllOrAny)
+        #expect(Facet.allCases.filter(\.offersAllOrAny) == [.traits, .tradition, .divineAttribute])
         #expect(GameSystem.pathfinder.title == "Pathfinder" && GameSystem.starfinder.title == "Starfinder")
     }
 }

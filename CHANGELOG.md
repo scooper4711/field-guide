@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Deities can be filtered by sanctification, divine attribute, divine skill and favored weapon
+
 ### Changed
 - A new app icon: a closed book with a ribbon, on the same red
 - Actions named for a creature or option, such as (Horned Dragon) Apex Dominance, are named Apex Dominance

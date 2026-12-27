@@ -90,6 +90,27 @@ import Testing
         #expect(abadar.contains("<p class=\"subtitle\">Deity</p>") && !abadar.contains(">Category<"))
     }
 
+    @Test("A deity's filters hold its sanctification, attributes, skills and weapons, each under its own name")
+    func deityFilters() throws {
+        func values(_ system: [String: Any]) -> [Facet: [String]] {
+            let document = IconFixture.document("d1", "Gods", type: "deity", category: .deities, system: system)
+            return FacetExtractor.facets(of: document, traitLabels: []).values
+        }
+        let either = values(["sanctification": ["modal": "can", "what": ["holy", "unholy"]],
+                             "attribute": ["con", "wis"], "skill": ["arcana", "society"],
+                             "weapons": ["light-hammer", "staff"]])
+        #expect(either[.sanctification] == ["Holy", "Unholy"])
+        #expect(either[.divineAttribute] == ["Constitution", "Wisdom"])
+        #expect(either[.divineSkill] == ["Arcana", "Society"])
+        #expect(either[.favoredWeapon] == ["Light Hammer", "Staff"])
+        #expect(values(["sanctification": ["modal": "must", "what": ["unholy"]]])[.sanctification] == ["Unholy"])
+        // A philosophy has none of them: only its lack of a sanctification can be chosen.
+        let philosophy = values(["sanctification": NSNull(), "attribute": [String](), "skill": [String](),
+                                 "weapons": [String]()])
+        #expect(philosophy[.sanctification] == ["None"])
+        #expect([Facet.divineAttribute, .divineSkill, .favoredWeapon].allSatisfy { philosophy[$0] == nil })
+    }
+
     @Test func creaturesAndDeitiesKeepOnlyTheirRules() throws {
         let imported = try Imported()
         defer { imported.repository.remove() }

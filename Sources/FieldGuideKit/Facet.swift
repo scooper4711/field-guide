@@ -5,6 +5,7 @@ import Foundation
 public enum Facet: String, CaseIterable, Codable, Sendable, Identifiable {
     case rarity, traits, source
     case actionType, size, featCategory, itemType, complexity, rank, spellKind, tradition, castingTime, section
+    case sanctification, divineAttribute, divineSkill, favoredWeapon
 
     public var id: String { rawValue }
 
@@ -23,11 +24,16 @@ public enum Facet: String, CaseIterable, Codable, Sendable, Identifiable {
         case .tradition: "Tradition"
         case .castingTime: "Casting Time"
         case .section: "Section"
+        case .sanctification: "Sanctification"
+        case .divineAttribute: "Divine Attribute"
+        case .divineSkill: "Divine Skill"
+        case .favoredWeapon: "Favored Weapon"
         }
     }
 
-    /// True when an entry can hold several of this facet's values, so the user can ask for all chosen ones or any.
-    public var holdsSeveral: Bool { self == .traits || self == .tradition }
+    /// Whether the user can ask for entries with all the chosen values or with any: for the facets most entries hold
+    /// several values of. The others match any, also where an entry has two, as a deity can have favored weapons.
+    public var offersAllOrAny: Bool { [.traits, .tradition, .divineAttribute].contains(self) }
 
     /// Whether an entry must have every chosen value until the user says otherwise: so for traits, any one of the
     /// rest.
@@ -44,6 +50,8 @@ public enum Facet: String, CaseIterable, Codable, Sendable, Identifiable {
 
     private static let orders: [Facet: [String]] = [
         .rarity: ["Common", "Uncommon", "Rare", "Unique"],
+        .sanctification: ["Holy", "Unholy", "None"],
+        .divineAttribute: ["Strength", "Dexterity", "Constitution", "Intelligence", "Wisdom", "Charisma"],
         .size: ["Tiny", "Small", "Medium", "Large", "Huge", "Gargantuan"],
         .rank: ["Cantrip", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"],
         .actionType: ["One Action", "Two Actions", "Three Actions", "Reaction", "Free Action", "Passive"]

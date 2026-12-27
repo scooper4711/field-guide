@@ -232,7 +232,7 @@ struct FacetFilter: View {
                     FacetTokenField(facet: facet, values: values)
                 }
             }
-            if facet.holdsSeveral {
+            if facet.offersAllOrAny {
                 AllOrAny(facet: facet)
             }
         }
@@ -244,7 +244,7 @@ enum FacetControl: Equatable {
     case pills, menu, tokenField
 
     static let pillLimit = 5
-    static let menuLimit = 12
+    static let menuLimit = 16
 
     /// The facets that have values, those with a token field last, each group in its own order.
     static func ordered(_ facets: [Facet], options: FacetOptions) -> [Facet] {
