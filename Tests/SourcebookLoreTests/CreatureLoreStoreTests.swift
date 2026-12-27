@@ -51,7 +51,7 @@ import SourcebookLoreTestSupport
         for file in monsterCoreFirst ? [core, old] : [old, core] {
             _ = try await store.addFiles([file], subjects: LoreSubjects())
         }
-        #expect(await store.lore(of: Self.warrior)?.paragraphs == ["From Monster Core."])
+        #expect(await store.lore(of: Self.warrior)?.lore.paragraphs == ["From Monster Core."])
     }
 
     @Test func aBestiaryCreatureTakesItsNewEditionsLoreAndAnAdventureCreatureItsBestiarys() async throws {
@@ -61,9 +61,10 @@ import SourcebookLoreTestSupport
         let store = try LoreStore(folder: folder.appendingPathComponent("Store"), list: Self.list)
         #expect(await store.lore(of: Self.warrior) == nil)
         #expect(try await store.addFiles([core], subjects: LoreSubjects()) == [Self.monsterCore.title])
-        #expect(await store.lore(of: Self.warrior)?.paragraphs == ["From Monster Core."])
+        #expect(await store.lore(of: Self.warrior)?.lore.paragraphs == ["From Monster Core."])
         let hydra = EntryReference(id: "id.hydra", name: "Hooktongue Hydra", credited: Self.adventure)
-        #expect(await store.lore(of: hydra)?.paragraphs == ["Hydras regrow heads."])
+        #expect(await store.lore(of: hydra)?.lore.paragraphs == ["Hydras regrow heads."])
+        #expect(await store.lore(of: hydra)?.books == [Self.monsterCore.title])
         let unknown = EntryReference(id: "id.other", name: "Goblin Warrior", credited: Self.adventure)
         #expect(await store.lore(of: unknown) == nil)
     }
@@ -83,7 +84,8 @@ import SourcebookLoreTestSupport
                                            credited: "Starfinder Player Core")
         #expect(await store.details(of: elf) == nil)
         _ = try await store.addFiles([file], subjects: LoreSubjects(details: [elf, starfinderElf]))
-        #expect(await store.details(of: elf)?.sections.map(\.heading).contains("Society") == true)
+        #expect(await store.details(of: elf)?.lore.sections.map(\.heading).contains("Society") == true)
+        #expect(await store.details(of: elf)?.books == [sample.title])
         #expect(await store.details(of: starfinderElf) == nil)
         let goblin = EntryReference(id: "Compendium.pf2e.ancestries.Item.goblin", name: "Goblin",
                                     credited: "Pathfinder Player Core")

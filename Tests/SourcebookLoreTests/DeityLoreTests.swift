@@ -8,10 +8,11 @@ import Testing
             StatLine(label: "Favored Weapon", text: "crossbow"),
             StatLine(label: "Title", text: "Master of the First Vault")
         ], paragraphs: ["Abadar keeps the First Vault.", "Taxes & tithes <both>."])
-        #expect(lore.html == "<section class=\"description\">"
+        #expect(lore.html == "<section class=\"details\">"
             + "<p><strong>Title</strong> Master of the First Vault</p>"
-            + "<p><strong>Edicts</strong> follow the rule of law</p>"
-            + "<p>Abadar keeps the First Vault.</p><p>Taxes &amp; tithes &lt;both&gt;.</p></section>")
+            + "<p><strong>Edicts</strong> follow the rule of law</p></section><hr>"
+            + "<section class=\"description\"><p>Abadar keeps the First Vault.</p>"
+            + "<p>Taxes &amp; tithes &lt;both&gt;.</p></section>")
     }
 
     @Test func showsTheDivineIntercessionLastWithItsNote() {
@@ -19,8 +20,17 @@ import Testing
                                                         effects: [StatLine(label: "Minor Boon", text: "Luck.")]),
                              intercessionNote: "From an older book.")
         #expect(lore.html == "<section class=\"description\"><h3>Divine Intercession</h3><p>Gifts of riches.</p>"
-            + "<p><strong>Minor Boon</strong> Luck.</p><p class=\"note\"><em>From an older book.</em></p></section>")
+            + "<section class=\"details\"><p><strong>Minor Boon</strong> Luck.</p></section>"
+            + "<p class=\"note\"><em>From an older book.</em></p></section>")
         #expect(!lore.isEmpty)
+    }
+
+    @Test func leavesOutAnEmptyPanelAndAnEmptyWriteUp() {
+        let rules = StatLine(label: "Favored Weapon", text: "crossbow")
+        #expect(DeityLore(statLines: [rules], paragraphs: ["Prose."]).html
+            == "<section class=\"description\"><p>Prose.</p></section>")
+        #expect(DeityLore(statLines: [StatLine(label: "Title", text: "T")]).html
+            == "<section class=\"details\"><p><strong>Title</strong> T</p></section>")
     }
 
     @Test func isEmptyWithoutStatLinesOrProse() {

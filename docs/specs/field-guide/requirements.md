@@ -151,7 +151,8 @@ Details; `docs/lore.md` lists it), so deities' and creatures' lore comes from th
 device as art is. Lore the Paizo Blog published stays in the import.
 - R9.1 A deity's page has a Lore tab when the user's books give it any lore: its setting lines (title, areas of
   concern, edicts, anathema, religious symbol, sacred animal and colors), the introduction of its write-up, and
-  its divine intercession (boons and curses). A Paizo Blog deity's write-up moves from its overview to the tab.
+  its divine intercession (boons and curses). The setting lines and the boons and curses stand in the panel of an
+  entry's own details. A Paizo Blog deity's write-up moves from its overview to the tab.
 - R9.2 Each part has one source, chosen once for every user (`sourcebooks.json`): the setting lines from Paizo's
   free Divine Mysteries Web Supplement where it lists the deity, else the book with its write-up; the prose from
   the book Foundry credits, else the book whose text opens as Foundry's does; the intercession from the credited
@@ -183,6 +184,9 @@ device as art is. Lore the Paizo Blog published stays in the import.
   any of them takes its lore from the first of them read that prints it (Monster Core, Monster Core 2, the book
   Foundry credits, the other Bestiaries), whichever order the books were read in. An adventure's creature whose
   lore is a bestiary creature's (`sourcebooks.json`) takes that creature's.
+- R9.7a Lore from the user's books ends by naming the book it was read from; a deity's with parts from several
+  books names each, except one the note about the older rules names already. An ancestry's or class's says so
+  before the rules part of its Details.
 - R9.8 A sample sourcebook for each game (placeholder text under real creatures', deities', ancestries' and classes'
   names, laid out as Paizo's books are) lets App Review and anyone without the books try it: Field Guide Sample
   Monster Core for Pathfinder, Field Guide Sample Alien Core for Starfinder. Each covers entries at the top of its

@@ -36,22 +36,31 @@ public struct DeityLore: Codable, Equatable, Sendable {
 
     public var isEmpty: Bool { statLines.isEmpty && paragraphs.isEmpty && intercession == nil }
 
-    /// The lore as the Lore tab's HTML: the stat lines, the write-up, then the divine intercession.
+    /// The stat lines the Lore tab shows, in its order.
+    var shownLines: [StatLine] {
+        Self.shownLabels.compactMap { label in statLines.first { $0.label == label } }
+    }
+
+    /// The lore as the Lore tab's HTML, laid out as an entry's page: the stat lines in the panel of an entry's
+    /// details, a rule, then the write-up and the divine intercession.
     public var html: String {
-        let lines = Self.shownLabels.compactMap { label in statLines.first { $0.label == label } }.map(line)
-        let prose = paragraphs.map { "<p>\(escape($0))</p>" }
-        return "<section class=\"description\">" + (lines + prose).joined() + intercessionHTML + "</section>"
+        let text = paragraphs.map { "<p>\(escape($0))</p>" }.joined() + intercessionHTML
+        let description = text.isEmpty ? "" : "<section class=\"description\">\(text)</section>"
+        let lines = panel(of: shownLines)
+        return lines + (lines.isEmpty || description.isEmpty ? "" : "<hr>") + description
     }
 
     private var intercessionHTML: String {
         guard let intercession else { return "" }
         let note = intercessionNote.map { "<p class=\"note\"><em>\(escape($0))</em></p>" } ?? ""
         return "<h3>Divine Intercession</h3>" + intercession.introduction.map { "<p>\(escape($0))</p>" }.joined()
-            + intercession.effects.map(line).joined() + note
+            + panel(of: intercession.effects) + note
     }
 
-    private func line(_ line: StatLine) -> String {
-        "<p><strong>\(escape(line.label))</strong> \(escape(line.text))</p>"
+    private func panel(of lines: [StatLine]) -> String {
+        guard !lines.isEmpty else { return "" }
+        let rows = lines.map { "<p><strong>\(escape($0.label))</strong> \(escape($0.text))</p>" }
+        return "<section class=\"details\">\(rows.joined())</section>"
     }
 
     private func escape(_ text: String) -> String { HTMLText.escape(text) }

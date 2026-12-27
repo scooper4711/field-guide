@@ -229,7 +229,9 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
   `FieldGuideLoreSurvey` reads a whole library once, `LoreSourceChooser` picks each deity's sources, and the
   result ships as `sourcebooks.json`. On the device, `LoreStore` (an actor) reads the books the user adds or
   Scrollkeeper's folder holds (`SourcebookIdentifier`, `BookReader`) into `lore.json`, and `SourcebookModel` gives
-  `PageView` the lore for its tabs (`PageTabs`). The store gives way after each book, so a PDF added while others
+  `PageView` the lore for its tabs (`PageTabs`). The store gives a page its lore as `SourcedLore`, with the titles
+  of the books it is from, which its HTML ends with; it isn't stored or synced, since the records keep each book's
+  lore under its title. The store gives way after each book, so a PDF added while others
   are read has its turn then. It tells which book it reads and how many wait (`LoreStore.Reading`): those not stored
   yet, or read by an older reader. A stored book whose PDF changed is found only at its turn, so it isn't counted.
   `SourcebookList` keeps its books by every name they go by, since each creature in the catalog asks for its book.

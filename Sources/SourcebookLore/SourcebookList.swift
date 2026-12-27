@@ -60,9 +60,7 @@ public struct LoreSources: Codable, Equatable, Sendable {
 
     /// The books named, without repeats.
     public var books: [String] {
-        [stats, prose, intercession].compactMap { $0 }.reduce(into: []) { books, book in
-            if !books.contains(book) { books.append(book) }
-        }
+        [stats, prose, intercession].compactMap(\.self).uniqued()
     }
 }
 

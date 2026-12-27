@@ -56,9 +56,9 @@ public actor LoreStore {
     /// What the store gives each of the entries, all from the same moment.
     public struct Snapshot: Sendable {
         public var books: [String: BookLore] = [:]
-        public var deities: [String: DeityLore] = [:]
-        public var creatures: [String: CreatureLore] = [:]
-        public var details: [String: DetailsLore] = [:]
+        public var deities: [String: SourcedLore<DeityLore>] = [:]
+        public var creatures: [String: SourcedLore<CreatureLore>] = [:]
+        public var details: [String: SourcedLore<DetailsLore>] = [:]
     }
 
     /// The books and the lore of `subjects`, and of every deity in the list, in one call: while books are read, each
@@ -72,27 +72,33 @@ public actor LoreStore {
     }
 
     /// What the user's books give the deity: its stat lines from one book and its prose from another, as
-    /// `sourcebooks.json` assigns them; nil when none of its books has been read.
-    public func lore(of entryID: String) -> DeityLore? {
+    /// `sourcebooks.json` assigns them; nil when none of its books has been read. Its books are those whose lore shows,
+    /// but not one that only its intercession's note names.
+    public func lore(of entryID: String) -> SourcedLore<DeityLore>? {
         guard let sources = list.deities[entryID] else { return sampleLore(of: entryID) }
         let stats = sources.stats.flatMap { stored.books[$0]?.deities[entryID]?.statLines } ?? []
         let prose = sources.prose.flatMap { stored.books[$0]?.deities[entryID]?.paragraphs } ?? []
         let intercession = sources.intercession.flatMap { stored.books[$0]?.deities[entryID]?.intercession }
         let lore = DeityLore(statLines: stats, paragraphs: prose, intercession: intercession,
                              intercessionNote: intercession == nil ? nil : legacyNote(for: sources.intercession))
-        return lore.isEmpty ? sampleLore(of: entryID) : lore
+        if lore.isEmpty { return sampleLore(of: entryID) }
+        let books = [lore.shownLines.isEmpty ? nil : sources.stats, prose.isEmpty ? nil : sources.prose,
+                     intercession == nil || lore.intercessionNote != nil ? nil : sources.intercession]
+        return SourcedLore(lore, from: books.compactMap(\.self))
     }
 
     /// The deity's lore from its game's sample sourcebook, which stands in for books the user hasn't read.
-    private func sampleLore(of entryID: String) -> DeityLore? {
-        SourcebookList.sample(forEntry: entryID).flatMap { stored.books[$0.title]?.deities[entryID] }
+    private func sampleLore(of entryID: String) -> SourcedLore<DeityLore>? {
+        guard let title = SourcebookList.sample(forEntry: entryID)?.title,
+              let lore = stored.books[title]?.deities[entryID] else { return nil }
+        return SourcedLore(lore, from: [title])
     }
 
     /// What the user's books give the creature: for an adventure's creature whose lore is a bestiary creature's
     /// (`SourcebookList.creatures`), that creature's; else from the first of its books
     /// (`SourcebookList.creatureBooks(for:)`, then its game's sample) that has been read and prints it, so Monster
     /// Core's lore is used over a Bestiary's whichever was read first; nil when none has.
-    public func lore(of creature: EntryReference) -> CreatureLore? {
+    public func lore(of creature: EntryReference) -> SourcedLore<CreatureLore>? {
         if let source = list.creatures[creature.id],
            let lore = printedLore(of: EntryReference(id: creature.id, name: source.name, credited: source.book)) {
             return lore
@@ -102,10 +108,10 @@ public actor LoreStore {
 
     /// What the user's books give the ancestry or class for its Details: from the book Foundry credits, else the
     /// sample of its game; nil when neither has been read.
-    public func details(of entry: EntryReference) -> DetailsLore? {
+    public func details(of entry: EntryReference) -> SourcedLore<DetailsLore>? {
         let key = TextRepair.matchKey(entry.name)
         return ([list.title(of: entry.credited)] + Self.sampleTitles(for: entry.id)).lazy
-            .compactMap { self.stored.books[$0]?.details[key] }
+            .compactMap { title in self.stored.books[title]?.details[key].map { SourcedLore($0, from: [title]) } }
             .first
     }
 
@@ -114,11 +120,11 @@ public actor LoreStore {
         SourcebookList.sample(forEntry: entryID).map { [$0.title] } ?? []
     }
 
-    private func printedLore(of creature: EntryReference) -> CreatureLore? {
+    private func printedLore(of creature: EntryReference) -> SourcedLore<CreatureLore>? {
         let keys = CreatureLore.keys(for: creature.name)
         for title in list.creatureBookTitles(for: creature.credited) + Self.sampleTitles(for: creature.id) {
             guard let creatures = stored.books[title]?.creatures else { continue }
-            if let lore = keys.lazy.compactMap({ creatures[$0] }).first { return lore }
+            if let lore = keys.lazy.compactMap({ creatures[$0] }).first { return SourcedLore(lore, from: [title]) }
         }
         return nil
     }
@@ -126,7 +132,7 @@ public actor LoreStore {
     /// The note an intercession from a book written for the rules before the remaster carries.
     private func legacyNote(for title: String?) -> String? {
         guard let book = list.books.first(where: { $0.title == title }), book.isLegacy == true else { return nil }
-        return "From \(book.title), written for the rules before the remaster."
+        return "Intercession from \(book.title), written for the rules before the remaster."
     }
 
     /// Reads the sourcebooks among `files`, which the user chose; returns the titles read. Like every reading of

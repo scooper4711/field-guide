@@ -100,7 +100,7 @@ struct ReadingAgainTests {
         try FileManager.default.removeItem(at: library.file)
         let store = try library.store()
         #expect(try await store.addNewFiles(subjects: Books.subjects).isEmpty)
-        #expect(await store.lore(of: "id.abadar")?.paragraphs.isEmpty == false)
+        #expect(await store.lore(of: "id.abadar")?.lore.paragraphs.isEmpty == false)
     }
 
     @Test("An older edition isn't read over another device's newer one, but is over one read here",
