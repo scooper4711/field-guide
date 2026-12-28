@@ -13,7 +13,7 @@ let package = Package(
         .executable(name: "FieldGuideLorespire", targets: ["FieldGuideLorespire"])
     ],
     dependencies: [
-        .package(url: "https://github.com/scooper4711/tabletop-kit.git", from: "1.67.1")
+        .package(url: "https://github.com/scooper4711/tabletop-kit.git", from: "1.71.0")
     ],
     targets: [
         .target(name: "FieldGuideKit"),

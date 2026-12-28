@@ -42,6 +42,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   link, as a curved arrow that returns to the entry the link was on
 - On iOS 18 with a light screen, the titles and search fields of the painted styles are light instead of nearly black
   on their dark background
+- On iOS 18 with a light screen, the title of a painted page stays light when you go back to it. It turned black
+- The text of creatures' abilities and of the actions, spells and other rules they link to no longer says "save" or
+  "check" twice, as in "a Will save against class DC save against your class DC"
 - On iPad, the filters open in a sheet as tall as they are, instead of one with empty space above and below them
 - In the painted styles on a light screen, No Results is light on the dark list instead of nearly black, and it
   names what you searched for
