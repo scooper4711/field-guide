@@ -1,6 +1,6 @@
 # Field Guide Privacy Policy
 
-Effective December 26, 2026. This policy covers Field Guide for iPhone, iPad and Mac.
+Effective December 29, 2026. This policy covers Field Guide for iPhone, iPad and Mac.
 
 **Field Guide collects no data.** It has no account, no analytics, no advertising, no tracking and no
 third-party code that reports anything. Nothing you do in the app is sent to the developer or anyone else.
@@ -28,14 +28,18 @@ Library folder. What is in iCloud stays there (see below).
 When iCloud is on, the lore Field Guide reads from your sourcebooks (deities' and creatures' write-ups, and
 ancestries' and classes' details), with which book and edition it came from, is kept in your private iCloud
 database, so your other devices signed into the same Apple Account show it too. Only you can read it: the
-developer can't see it, and Apple stores it under its own privacy policy.
+developer can't see it, and Apple stores it under its own privacy policy. In the current version this isn't
+working yet: Field Guide sends the lore to your iCloud, but iCloud doesn't keep it, so your other devices
+don't show it. A later version fixes that.
 
 The art library Field Guide shares with Pawn Shop and Turnkeeper is kept in your private iCloud database the
 same way: which PDFs were read and the art found in them, as pictures, your custom creatures and art, and
 which art you chose for a creature. Another device downloads a picture when it first shows it. The PDFs
 themselves and your settings are never synced. To stop syncing, turn iCloud off for Field Guide in your
-device's settings; to remove the data from iCloud, delete it in iCloud's storage settings. The custom
-creatures and artwork there are the ones Pawn Shop and Turnkeeper use too.
+device's settings. To remove the data from iCloud, delete it under iCloud storage in your Apple Account
+settings. The list may show two entries named Field Guide: one for the lore, one for the art library. The
+art library's entry is also where Turnkeeper and Pawn Shop keep their data in iCloud, so deleting it removes
+Turnkeeper's campaigns and Pawn Shop's library from iCloud too.
 
 ## Network
 
