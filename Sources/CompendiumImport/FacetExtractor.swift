@@ -1,3 +1,4 @@
+import Bestiary
 import CreatureImport
 import FieldGuideKit
 import Foundation
@@ -50,7 +51,9 @@ enum FacetExtractor {
         case .actions:
             return [.actionType: [Formatting.actionTypeName(type: system[path: "actionType.value"].string,
                                                             count: system[path: "actions.value"].optionalInt)]]
-        case .bestiary: return [.size: [Formatting.sizes[system[path: "traits.size.value"].string] ?? ""]]
+        case .bestiary:
+            return [.size: [Formatting.sizes[system[path: "traits.size.value"].string] ?? ""],
+                    .creatureFamily: CreatureFamily.names(forTraits: traitsJSON(of: document)["value"].strings)]
         case .feats, .campaignFeatures: return [.featCategory: [featCategory(system["category"].string)]]
         case .equipment: return [.itemType: [itemType(document.type)]]
         case .hazards: return [.complexity: [system[path: "details.isComplex"].bool ? "Complex" : "Simple"]]

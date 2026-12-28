@@ -84,7 +84,10 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
   spellcasting.
 - `FacetExtractor` records each entry's filter values: level, rarity, traits, source title and the
   category's own facets as a JSON object. A deity without a sanctification gets the value None; one without an
-  attribute, skill or favored weapon (mostly philosophies) has no value for it. A deity's subtitle is its
+  attribute, skill or favored weapon (mostly philosophies) has no value for it. A creature's `creatureFamily` is no
+  filter: it holds Tabletop Kit's `CreatureFamily` names from narrow to broad (`["troll", "humanoid"]`), worked out
+  from the trait slugs, and is left out when no trait says what the creature is. A reader takes the first name it
+  knows; the import report counts the creatures without one. A deity's subtitle is its
   kind: Deity, Pantheon, Covenant or Philosophy.
 - `FoundryPaths` resolves Foundry paths (`systems/<system>/…` → the repository's `static/`, `icons/…` →
   the Foundry app's `public/icons`); module paths are not resolved, since module art is Paizo's.

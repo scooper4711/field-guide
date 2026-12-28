@@ -210,6 +210,8 @@ public struct ImportReport {
     public let unresolvedIcons: [String: Int]
     /// How many entries of each category name no book, so the license notices credit none for them.
     public let withoutBook: [String: Int]
+    /// How many creatures of each system have no family, so their icon is the paw.
+    public let withoutFamily: [String: Int]
     public let withImages: Int
     public let total: Int
 
@@ -222,6 +224,8 @@ public struct ImportReport {
         unresolvedLinks = enricher.unresolvedLinks
         iconRules = Dictionary(uniqueKeysWithValues: images.icons.counts.map { ($0.key.rawValue, $0.value) })
         unresolvedIcons = images.icons.unresolved
+        let strangers = rows.filter { $0.category == .bestiary && $0.facets[.creatureFamily, default: []].isEmpty }
+        withoutFamily = Dictionary(grouping: strangers, by: \.system.title).mapValues(\.count)
         withImages = rows.filter { !$0.image.isEmpty }.count
         total = rows.count
     }
@@ -240,6 +244,7 @@ public struct ImportReport {
         var lines = ["# Import report", "", summary, "", "## Entries", ""]
         lines += counts.sorted { $0.key < $1.key }.map { "- \($0.key): \($0.value)" }
         lines += ["", "## Entries that name no book", ""] + Self.top(withoutBook)
+        lines += ["", "## Creatures without a family", ""] + Self.top(withoutFamily)
         lines += ["", "## Unconverted enrichers", ""] + Self.top(unconverted)
         lines += ["", "## Unresolved links (most frequent)", ""] + Self.top(unresolvedLinks)
         lines += ["", "## Journals no rule places (left out)", ""] + Self.top(unplacedJournals)

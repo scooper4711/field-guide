@@ -6,6 +6,9 @@ public enum Facet: String, CaseIterable, Codable, Sendable, Identifiable {
     case rarity, traits, source
     case actionType, size, featCategory, itemType, complexity, rank, spellKind, tradition, castingTime, section
     case sanctification, divineAttribute, divineSkill, favoredWeapon
+    /// Not a filter, and no category lists it: a creature's kit family for its icon, from narrow to broad
+    /// (`CreatureFamily.names(forTraits:)`), in the order the import wrote.
+    case creatureFamily
 
     public var id: String { rawValue }
 
@@ -28,6 +31,7 @@ public enum Facet: String, CaseIterable, Codable, Sendable, Identifiable {
         case .divineAttribute: "Divine Attribute"
         case .divineSkill: "Divine Skill"
         case .favoredWeapon: "Favored Weapon"
+        case .creatureFamily: "Creature Family"
         }
     }
 

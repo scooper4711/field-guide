@@ -1,3 +1,4 @@
+import Bestiary
 import FieldGuideKit
 import Foundation
 import Testing
@@ -38,6 +39,15 @@ import Testing
         guide.sortKey = " 0 Índex"
         #expect(CatalogWriter.sortName(of: guide) == " 0 Index")
         #expect(CatalogWriter.sortName(of: row("Ōmukade")) == "Omukade")
+    }
+
+    /// The order is what the names mean: a reader takes the first it knows. By letters it would be the other way round.
+    @Test func keepsACreaturesFamiliesFromNarrowToBroad() throws {
+        var troll = row("Troll King")
+        troll.facets[.creatureFamily] = CreatureFamily.names(forTraits: ["chaotic", "giant", "troll"])
+        let entry = try #require(try written([troll]).summaries(of: .bestiary, in: .pathfinder).first)
+        #expect(entry.values(of: .creatureFamily) == ["troll", "humanoid"])
+        #expect(entry.creatureFamily == .troll)
     }
 
     private func row(_ name: String) -> EntryRow {

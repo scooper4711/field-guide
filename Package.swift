@@ -16,7 +16,7 @@ let package = Package(
         .package(url: "https://github.com/scooper4711/tabletop-kit.git", from: "1.71.0")
     ],
     targets: [
-        .target(name: "FieldGuideKit"),
+        .target(name: "FieldGuideKit", dependencies: [.product(name: "Bestiary", package: "tabletop-kit")]),
         .target(name: "SourcebookLore", dependencies: [
             .product(name: "ArtExtraction", package: "tabletop-kit"),
             .product(name: "PDFKitSafety", package: "tabletop-kit"),
@@ -43,6 +43,7 @@ let package = Package(
             "FieldGuideKit", "FieldGuideSkins", "SourcebookLore", "LoreSync",
             .product(name: "BattleCards", package: "tabletop-kit"),
             .product(name: "Bestiary", package: "tabletop-kit"), .product(name: "CreatureArt", package: "tabletop-kit"),
+            .product(name: "CreatureIcons", package: "tabletop-kit"),
             .product(name: "AppNotices", package: "tabletop-kit"),
             .product(name: "PaintedSkins", package: "tabletop-kit"),
             .product(name: "ArtPieces", package: "tabletop-kit"),
@@ -52,14 +53,17 @@ let package = Package(
             .product(name: "TablesideSyncUI", package: "tabletop-kit")
         ], resources: [.process("Resources")]),
         .executableTarget(name: "FieldGuide", dependencies: ["FieldGuideUI"]),
-        .testTarget(name: "FieldGuideKitTests", dependencies: ["FieldGuideKit"]),
+        .testTarget(name: "FieldGuideKitTests", dependencies: [
+            "FieldGuideKit", .product(name: "Bestiary", package: "tabletop-kit")
+        ]),
         .target(name: "SourcebookLoreTestSupport", dependencies: [
             "SourcebookLore", .product(name: "ArtExtractionTestSupport", package: "tabletop-kit")
         ]),
         .testTarget(name: "SourcebookLoreTests", dependencies: ["SourcebookLore", "SourcebookLoreTestSupport"]),
         .testTarget(name: "LoreSyncTests", dependencies: ["LoreSync", "SourcebookLore"]),
         .testTarget(name: "CompendiumImportTests", dependencies: [
-            "CompendiumImport", "LorespireImport", .product(name: "CreatureImport", package: "tabletop-kit"),
+            "CompendiumImport", "LorespireImport", .product(name: "Bestiary", package: "tabletop-kit"),
+            .product(name: "CreatureImport", package: "tabletop-kit"),
             .product(name: "SourceAttribution", package: "tabletop-kit")
         ]),
         .testTarget(name: "LorespireImportTests", dependencies: ["LorespireImport"]),
@@ -69,6 +73,7 @@ let package = Package(
         .testTarget(name: "FieldGuideUITests", dependencies: [
             "FieldGuideUI", "FieldGuideKit", "SourcebookLore", "SourcebookLoreTestSupport",
             .product(name: "Bestiary", package: "tabletop-kit"), .product(name: "CreatureArt", package: "tabletop-kit"),
+            .product(name: "CreatureIcons", package: "tabletop-kit"),
             .product(name: "SharedLibraries", package: "tabletop-kit"),
             .product(name: "TablesideShared", package: "tabletop-kit"),
             .product(name: "ArtExtractionTestSupport", package: "tabletop-kit")

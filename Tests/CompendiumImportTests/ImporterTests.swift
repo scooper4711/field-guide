@@ -72,8 +72,11 @@ struct Imported {
         let creature = try #require(try imported.catalog.summaries(of: .bestiary, in: .pathfinder).first)
         #expect(creature.subtitle == "Creature -1" && creature.values(of: .size) == ["Small"])
         #expect(creature.image == "creature/pf2e.pathfinder-monster-core.goblin1")
+        #expect(creature.values(of: .creatureFamily) == ["goblin", "humanoid"])
+        #expect(imported.report.withoutFamily.isEmpty)
         let hazard = try #require(try imported.catalog.summaries(of: .hazards, in: .pathfinder).first)
         #expect(hazard.values(of: .complexity) == ["Complex"] && hazard.subtitle == "Hazard 2")
+        #expect(hazard.values(of: .creatureFamily).isEmpty)
         let equipment = try imported.catalog.summaries(of: .equipment, in: .pathfinder)
         #expect(Set(equipment.flatMap { $0.values(of: .itemType) }) == ["Weapon", "Armor", "Shield", "Consumable",
                                                                         "Container"])
