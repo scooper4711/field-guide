@@ -38,6 +38,7 @@ jobs:
       BUNDLE_ID: io.github.scooper4711.FieldGuide
       PACKAGER: .store-tools/scripts/package-appstore.sh
       REQUIRE_ICLOUD: "1"
+      ANDROID_BUNDLE_REPOSITORY: scooper4711/field-guide-bundle
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -71,27 +72,14 @@ jobs:
           fi
           .store-tools/scripts/check-store-release.sh source
 
+      # Before anything goes to Apple: an expired or revoked token stops the run here, not after the upload (#203). It
+      # only reads, so a run that only validates checks the token too.
       - name: Check the Android bundle token
-        if: inputs.upload
-        # Before anything goes to Apple: an expired or revoked token stops the upload here, not after it (#203).
         env:
           GH_TOKEN: ${{ secrets.FIELD_GUIDE_BUNDLE_TOKEN }}
-          BUNDLE_REPO: scooper4711/field-guide-bundle
-        run: |
-          renew="Renew FIELD_GUIDE_BUNDLE_TOKEN (environment app-store) with Contents write on $BUNDLE_REPO."
-          if ! headers="$(gh api --include "repos/$BUNDLE_REPO" 2>&1)"; then
-            # gh's own reason holds the HTTP status (no secret): a 401 is the token, a 5xx is GitHub.
-            reason="$(grep -o 'gh: .*' <<< "$headers" | tail -n 1)"
-            reason="${reason:-$(tail -n 1 <<< "$headers")}"
-            echo "::error::FIELD_GUIDE_BUNDLE_TOKEN can't read $BUNDLE_REPO ($reason). $renew"
-            exit 1
-          fi
-          # A personal access token's expiry comes back in this header; warn a month ahead.
-          expires="$(sed -n 's/^github-authentication-token-expiration: //Ip' <<< "$headers" | tr -d '\r')"
-          # "2027-12-08 00:00:00 UTC": its date part compares as text.
-          if [[ -n "$expires" && "${expires:0:10}" < "$(date -u -v+30d +%F)" ]]; then
-            echo "::warning::FIELD_GUIDE_BUNDLE_TOKEN expires $expires. $renew"
-          fi
+        run: >-
+          .store-tools/scripts/check-android-bundle-token.sh "$ANDROID_BUNDLE_REPOSITORY"
+          FIELD_GUIDE_BUNDLE_TOKEN
 
       - name: Fetch artwork
         env:
@@ -111,6 +99,14 @@ jobs:
 
       - name: Test
         run: scripts/coverage.sh
+
+      # Field Guide for Android's data, from this run's import, also in a run that only validates. Before the signing
+      # material is there, and before the upload, so that a missing part stops the run in time. The archive holds
+      # licensed art: never upload it as an artifact.
+      - name: Pack the Android bundle
+        run: |
+          tag="$(scripts/make-android-bundle.sh "${RUNNER_TEMP:?}/android-bundle")"
+          echo "ANDROID_BUNDLE_TAG=$tag" >> "$GITHUB_ENV"
 
       - name: Add the signing material
         env:
@@ -180,42 +176,20 @@ jobs:
             echo "- Internal testers: $INTERNAL_TESTERS"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      # Field Guide for Android's data, from this run's import, into the private field-guide-bundle repository. It
-      # runs only after an upload, and a failure turns the run red (#203: no silent failures). The builds are then
-      # with Apple but untagged: publish the bundle by hand from the uploaded commit (scripts/make-android-bundle.sh,
-      # then gh release create), and, before anything else merges, run `scripts/train field-guide upload` again: it
-      # only tags a build Apple already has.
+      # Field Guide for Android's data, into its private repository. It runs only after an upload, and a failure turns
+      # the run red (#203: no silent failures). The builds are then with Apple but untagged. A failed "Deliver to
+      # internal testers" leaves them so too, and this step then didn't run. Finish by hand from the uploaded commit,
+      # before anything else merges:
+      # 1. If the delivery failed, give the build to the internal testers with that step's commands.
+      # 2. Import, run the command of "Pack the Android bundle", then the one below with a token that may write there.
+      # 3. Run `scripts/train field-guide upload` again, which only tags a build Apple already has.
       - name: Publish the Android bundle
         if: inputs.upload
         env:
           GH_TOKEN: ${{ secrets.FIELD_GUIDE_BUNDLE_TOKEN }}
-          BUNDLE_REPO: scooper4711/field-guide-bundle
-        run: |
-          tag="$(scripts/make-android-bundle.sh "${RUNNER_TEMP:?}/bundle")"
-          archive="${RUNNER_TEMP:?}/bundle/field-guide-bundle.tar.gz"
-          sha="$(shasum -a 256 "$archive" | cut -d' ' -f1)"
-          # A rerun packs an archive with another checksum: leave a published one, and its pinned checksum, alone.
-          assets="$(gh release view "$tag" --repo "$BUNDLE_REPO" --json assets --jq '.assets[].name' 2>/dev/null || true)"
-          if grep -qxF field-guide-bundle.tar.gz <<< "$assets"; then
-            echo "::warning::$tag is already published in $BUNDLE_REPO; leaving it as it is."
-            echo "- Android bundle: $tag was already published; left as it is" >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          elif gh release view "$tag" --repo "$BUNDLE_REPO" > /dev/null 2>&1; then
-            # A release without its archive: an earlier run stopped while sending it.
-            gh release upload "$tag" "$archive" --repo "$BUNDLE_REPO"
-          else
-            manifest="$(tar -xzOf "$archive" manifest.json)"
-            {
-              echo "Field Guide $GITHUB_SHA"
-              echo
-              echo "SHA-256: $sha"
-              echo
-              echo "$manifest"
-            } > "${RUNNER_TEMP:?}/bundle/notes.md"
-            gh release create "$tag" "$archive" --repo "$BUNDLE_REPO" --title "$tag" \
-              --notes-file "${RUNNER_TEMP:?}/bundle/notes.md"
-          fi
-          echo "- Android bundle: $tag, SHA-256 $sha" >> "$GITHUB_STEP_SUMMARY"
+        run: >-
+          .store-tools/scripts/publish-android-bundle.sh "$ANDROID_BUNDLE_REPOSITORY" "$ANDROID_BUNDLE_TAG"
+          "${RUNNER_TEMP:?}/android-bundle/field-guide-bundle.tar.gz" "Field Guide" "$GITHUB_SHA"
 
       - name: Remove the signing material
         if: always()
