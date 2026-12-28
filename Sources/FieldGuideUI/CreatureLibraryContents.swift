@@ -64,6 +64,7 @@ struct CreatureLibraryContents: Equatable {
         let traits = creature.traits
         let isHazard = creature.kind == .hazard
         let facets: [Facet: [String]] = [
+            .creatureFamily: isHazard ? [] : CreatureFamily.names(forTraits: traits.traits),
             .rarity: [traits.rarity.capitalized], .traits: traits.traits.map(\.capitalized),
             .source: [customSource], isHazard ? .complexity : .size: [isHazard ? "Complex" : traits.size.capitalized]
         ]

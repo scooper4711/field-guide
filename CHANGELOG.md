@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Deities can be filtered by sanctification, divine attribute, divine skill and favored weapon
+- In the Bestiary, a creature without art has an icon for what it is, such as a dragon, a troll or a ghost.
+  The paw print is left for beasts and for the few creatures whose traits don't say
 
 ### Changed
 - A new app icon: a closed book with a ribbon, on the same red
@@ -45,6 +47,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On iOS 18 with a light screen, the title of a painted page stays light when you go back to it. It turned black
 - The text of creatures' abilities and of the actions, spells and other rules they link to no longer says "save" or
   "check" twice, as in "a Will save against class DC save against your class DC"
+- Sourcebooks says so when iCloud refuses part of your library. It said that everything was up to date
+- An item deck sold as pictures that is read again keeps an item whose name can't be read this time
 - On iPad, the filters open in a sheet as tall as they are, instead of one with empty space above and below them
 - In the painted styles on a light screen, No Results is light on the dark list instead of nearly black, and it
   names what you searched for

@@ -1,4 +1,5 @@
 import AppNotices
+import CreatureIcons
 import Testing
 @testable import FieldGuideUI
 
@@ -9,5 +10,10 @@ import Testing
         #expect(AboutInfo.fieldGuide.privacyURL == AboutInfo.fieldGuidePrivacyURL)
         #expect(AboutInfo.fieldGuidePrivacyURL.absoluteString
             == "https://github.com/scooper4711/field-guide/blob/main/PRIVACY.md")
+    }
+
+    /// The icons' license asks for their authors' names.
+    @Test func aboutCreditsTheCreatureIcons() {
+        #expect(AboutInfo.fieldGuide.credits.contains(CreatureIcon.credit))
     }
 }

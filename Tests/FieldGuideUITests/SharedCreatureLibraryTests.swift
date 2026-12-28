@@ -59,6 +59,7 @@ struct SharedCreatureLibraryTests {
         #expect(summary.values(of: .size) == (example.kind == .hazard ? [] : ["Medium"]))
         #expect(summary.values(of: .complexity) == (example.kind == .hazard ? ["Complex"] : []))
         #expect(summary.values(of: .traits) == ["Goblin", "Humanoid"] && summary.values(of: .source) == ["Custom"])
+        #expect(summary.values(of: .creatureFamily) == (example.kind == .hazard ? [] : ["goblin", "humanoid"]))
     }
 
     @Test("Empty values aren't filter options")
