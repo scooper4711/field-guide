@@ -62,6 +62,12 @@ for bundle in "$(dirname "$BINARY")"/*.bundle; do
     case "$bundle" in *_SourceAttribution.bundle) continue ;; esac
     [ -d "$bundle" ] && ditto "$bundle" "$APP/Contents/Resources/$(basename "$bundle")"
 done
+# Without it a creature without art would have no icon but the category's.
+ICONS="$APP/Contents/Resources/TabletopKit_CreatureIcons.bundle"
+[ -n "$(find "$ICONS" -name 'creature-*.png' 2>/dev/null | head -n 1)" ] || {
+    echo "The creature icons are missing: $ICONS" >&2
+    exit 1
+}
 # The iPad's icon, as a Mac icon.
 ICONSET="build/AppIcon.iconset"
 rm -rf "$ICONSET"

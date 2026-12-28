@@ -152,7 +152,7 @@ struct EntryRow: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Thumbnail(path: entry.image, images: images, placeholder: entry.category.symbol)
+            Thumbnail(path: entry.image, images: images, standIn: StandIn(for: entry))
                 .frame(width: 40, height: 40)
             VStack(alignment: .leading, spacing: 2) {
                 Text(entry.name).font(.body)
@@ -162,38 +162,36 @@ struct EntryRow: View {
     }
 }
 
-/// A stored image, a creature's or item's art from the user's PDFs, or a symbol when there is none.
+/// A stored image, a creature's or item's art from the user's PDFs, or an icon when there is none.
 struct Thumbnail: View {
     nonisolated static let creaturePrefix = "creature/"
     let path: String
     let images: URL
-    let placeholder: String
+    let standIn: StandIn
 
     var body: some View {
         if path.hasPrefix(Self.creaturePrefix) {
-            CreatureThumbnail(key: String(path.dropFirst(Self.creaturePrefix.count)), placeholder: placeholder)
+            CreatureThumbnail(key: String(path.dropFirst(Self.creaturePrefix.count)), standIn: standIn)
         } else if let item = ItemArtPath(path: path) {
-            ItemThumbnail(item: item, images: images, placeholder: placeholder)
+            ItemThumbnail(item: item, images: images, standIn: standIn)
         } else {
-            StoredThumbnail(path: path, images: images, placeholder: placeholder)
+            StoredThumbnail(path: path, images: images, standIn: standIn)
         }
     }
 }
 
-/// A stored image, or a symbol when there is none.
+/// A stored image, or an icon when there is none.
 struct StoredThumbnail: View {
     let path: String
     let images: URL
-    let placeholder: String
+    let standIn: StandIn
 
     var body: some View {
         let file = images.appendingPathComponent(path, isDirectory: false) // no file-system check per row (#205)
         if let image = ImageCache.shared.image(at: file, isEmpty: path.isEmpty) {
             image.resizable().scaledToFit()
         } else {
-            Image(systemName: placeholder)
-                .font(.title3)
-                .foregroundStyle(.secondary)
+            StandInIcon(standIn: standIn)
         }
     }
 }
@@ -202,7 +200,7 @@ struct StoredThumbnail: View {
 struct ItemThumbnail: View {
     let item: ItemArtPath
     let images: URL
-    let placeholder: String
+    let standIn: StandIn
     @Environment(ArtModel.self) private var pdfArt
     @Environment(\.displayScale) private var displayScale
     @State private var image: CGImage?
@@ -212,7 +210,7 @@ struct ItemThumbnail: View {
             if let image {
                 Image(decorative: image, scale: displayScale).resizable().scaledToFit()
             } else {
-                StoredThumbnail(path: item.fallback, images: images, placeholder: placeholder)
+                StoredThumbnail(path: item.fallback, images: images, standIn: standIn)
             }
         }
         .task(id: "\(item.path)#\(pdfArt.catalog.art.count)") {
@@ -221,10 +219,10 @@ struct ItemThumbnail: View {
     }
 }
 
-/// A creature's art from the user's PDFs, drawn small; its category's symbol until then, or without art.
+/// A creature's art from the user's PDFs, drawn small; its family's icon until then, or without art.
 struct CreatureThumbnail: View {
     let key: String
-    let placeholder: String
+    let standIn: StandIn
     @Environment(ArtModel.self) private var pdfArt
     @Environment(\.displayScale) private var displayScale
     @State private var image: CGImage?
@@ -234,7 +232,7 @@ struct CreatureThumbnail: View {
             if let image {
                 Image(decorative: image, scale: displayScale).resizable().scaledToFit()
             } else {
-                Image(systemName: placeholder).font(.title3).foregroundStyle(.secondary)
+                StandInIcon(standIn: standIn)
             }
         }
         .task(id: "\(key)#\(pdfArt.catalog.art.count)#\(pdfArt.artChoiceTag(forCreature: key))") {

@@ -120,8 +120,10 @@ Foundry VTT's compendium browser.
   category's icon. `icon-matches.tsv` keeps each Foundry icon's match, so an import without the Foundry app (on
   GitHub) picks the same icons.
 - R6.2 Creatures and hazards show their art, read on the device from the user's own Paizo pawn, token and
-  Battle Cards PDFs (Tabletop Kit's `CreatureArt`); without art the page shows none and the list shows the
-  category's symbol. No Paizo or Foundry module art is imported or bundled.
+  Battle Cards PDFs (Tabletop Kit's `CreatureArt`); without art the page shows none. The list then shows a
+  creature's icon by its family (Tabletop Kit's `CreatureIcons`, the same as Turnkeeper's: a troll, a dragon, a ghost;
+  the paw when its traits don't say what it is), and a hazard's category symbol. No Paizo or Foundry
+  module art is imported or bundled.
 - R6.2a Equipment shows its art from the user's own item decks (Tabletop Kit's item art) when a card names it,
   in any grade ("Healing Potion (Minor)" shows the Healing Potion card); else its Rexard icon (R6.1).
 - R6.2b Deities show their religious symbol from Paizo's Community Use Package (Religious Symbols; for
