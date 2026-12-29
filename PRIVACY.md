@@ -32,8 +32,8 @@ developer can't see it, and Apple stores it under its own privacy policy. In the
 working yet: Field Guide sends the lore to your iCloud, but iCloud doesn't keep it, so your other devices
 don't show it. A later version fixes that.
 
-The art library Field Guide shares with Pawn Shop and Turnkeeper is kept in your private iCloud database the
-same way: which PDFs were read and the art found in them, as pictures, your custom creatures and art, and
+The art library Field Guide shares with Pawn Shop and Turnkeeper is kept in your private iCloud database:
+which PDFs were read and the art found in them, as pictures, your custom creatures and art, and
 which art you chose for a creature. Another device downloads a picture when it first shows it. The PDFs
 themselves and your settings are never synced. To stop syncing, turn iCloud off for Field Guide in your
 device's settings. To remove the data from iCloud, delete it under iCloud storage in your Apple Account
