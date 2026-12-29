@@ -159,8 +159,8 @@ public struct SourcebookList: Codable, Equatable, Sendable {
     /// the creature's game comes after these (`LoreStore`).
     public static func creatureBooks(for credited: String) -> [String] {
         guard pathfinderBestiaries.contains(credited) else { return [credited] }
-        let others = pathfinderBestiaries.filter { $0 != credited }
-        return others.filter(newEditions.contains) + [credited] + others.filter { !newEditions.contains($0) }
+        let newest = pathfinderBestiaries.filter(newEditions.contains)
+        return (newest + [credited] + pathfinderBestiaries).uniqued()
     }
 
     /// The list shipped with the app, with the sample sourcebooks after its books; empty when the file is missing.
