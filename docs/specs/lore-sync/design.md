@@ -41,7 +41,7 @@ The lore is an asset because a bestiary's creature lore can pass a record's 1 MB
 provenance so a record can be judged without downloading the asset.
 
 ## Engine (`LoreSync`)
-`LoreSyncEngine` wraps `CKSyncEngine` over the private database of `iCloud.io.github.scooper4711.FieldGuide`:
+`LoreSync` wraps `CKSyncEngine` over the private database of `iCloud.io.github.scooper4711.FieldGuide`:
 
 - Its state serialization is saved to `lore-sync-state.plist` next to `lore.json` after each state update.
 - The first start saves the `Lore` zone.

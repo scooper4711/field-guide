@@ -5,7 +5,7 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
 ## Targets
 - `FieldGuideKit` (iOS, macOS): the catalog model and its SQLite store. `GameSystem` (pf2e, sf2e),
   `EntryCategory` (not `Category`, which clashes with an Objective-C type), `EntrySummary` (what lists and filters need), `Catalog` (reads the database), `EntryQuery`
-  (search text, filters and sort, applied in memory), `FacetValues` (the filter options of a list). A facet's
+  (search text, filters and sort, applied in memory), `FacetOptions` (the filter options of a list). A facet's
   `offersAllOrAny` says whether All/Any applies; `EntryQuery.requiresAll(_:)` reads the user's choice, else the
   facet's default. `FacetControl.kind(valueCount:)` picks pills, a menu or a token field (`ordered` puts the fields last;
   `LevelBounds` gives each end of the level range the levels it may take), the field being `FacetTokenField`, whose
@@ -80,7 +80,7 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
   below the baseline, matching the pf2e action font it replaced.
 - `PageBuilder` writes each entry's HTML body: a header (name, type and level), traits, a details block
   for the entry's kind (`DetailLines`), then the enriched description. Creatures and hazards use
-  `StatBlockBuilder`, which follows Turnkeeper's parsers for senses, skills, defenses, Strikes and
+  `CreatureBlock` and `HazardBlock`, which follow Turnkeeper's parsers for senses, skills, defenses, Strikes and
   spellcasting.
 - `FacetExtractor` records each entry's filter values: level, rarity, traits, source title and the
   category's own facets as a JSON object. A deity without a sanctification gets the value None; one without an
@@ -125,7 +125,7 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
 - `FieldGuideImport` also runs Tabletop Kit's `BestiaryImporter` into `Generated/Creatures`, and
   `scripts/import.sh` runs `CardArtImport` to copy the Rexard card pieces into `Generated/CardArt`.
 - `CatalogWriter` writes `Generated/catalog.sqlite`: table `entries` (id, system, category, name, level,
-  rarity, traits, source, image, subtitle, facets JSON, html) and an FTS5 table over name and text.
+  subtitle, image, facets JSON, html, details, sort_name), table `traits` and an FTS5 table over name and text.
 - Trait descriptions come from the language files through `traits.ts`, as in Turnkeeper, and are stored
   in table `traits` (system, slug, label, html).
 
@@ -134,7 +134,7 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
   the entry on the right. While the sidebar is hidden (`ColumnChoice.hidesSidebar`), the list's toolbar has the
   switch. The list loads every summary of the category once and filters in memory; text
   search uses the FTS table.
-- `EntryView` shows an entry's HTML in a `WKWebView` with the app's stylesheet. A `WKURLSchemeHandler` for
+- `EntryWebView` shows an entry's HTML in a `WKWebView` with the app's stylesheet. A `WKURLSchemeHandler` for
   `fieldguide:` serves images from `Generated/Images`; `images/creature/<key>` as PNG drawn from the
   art store; and `images/item/…` (`ItemArtPath`: `item/<system>/<name>?fallback=<icon>`, the image the import
   gives equipment) as the item's art when the user's decks have it, else the icon file; both answered

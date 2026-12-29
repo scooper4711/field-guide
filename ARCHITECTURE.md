@@ -385,13 +385,17 @@ The borders between the modules are sound. What has grown without a plan is insi
 | --- | --- |
 | Models and screens are in one module | `CreatureLibraryContents`, a model, takes a constant from `Thumbnail`, a view. The compiler can't object. |
 | Lore and art each read the user's PDFs on their own | Six places in the app start both: launch, books that arrive, an opened PDF, Check Again and the two import buttons. Each reader keeps its own list of watched folders, and Stop Watching ends only the art's. |
-| `SourcebookLore` reads PDFs and also stores lore | Syncing and showing lore need no PDF code, but get it. The World category will add more readers. |
+| `SourcebookLore` reads PDFs and also stores lore | Syncing and showing lore need no PDF code, but get it. |
 | `DataLocation` is in `CatalogStore.swift` | The art, the looks and the pages all need it, so all depend on the catalog's file. |
 | `creature/`, the path of a creature's picture, is written out in four files | `ItemArtPath` does the same for items in one. |
 | A stat block's page is written twice | `CreatureBlock` in the import and `CreaturePageHTML` in the app must look the same, and only `entry.css` and care keep them so. |
 | `LoreSync` is a second sync engine | The kit has one now, with the cases this one lacks. |
 
-### Step 1: a module for the models
+### Step 1: the kit's sync engine
+
+`LoreSync` would keep only what a lore record looks like and what to do when two disagree. Sending, retrying and pausing would be the kit's ([#267](https://github.com/scooper4711/field-guide/issues/267)). It goes first because it is cheapest before the first version in which lore syncing works: until then no device holds synced lore that a change of engine would have to carry over.
+
+### Step 2: a module for the models
 
 `FieldGuideLibrary` would hold the state, without SwiftUI. **An arrow means "depends on".**
 
@@ -406,7 +410,7 @@ flowchart TB
 
 `CatalogStore`, `SourcebookModel`, `ArtModel`, `ScrollkeeperLink` and their helpers move there. They import no SwiftUI today, so this is mostly moving files. `DataLocation` gets a file of its own, and the picture path goes to `FieldGuideKit`, beside `ItemArtPath`.
 
-### Step 2: one way in for the user's PDFs
+### Step 3: one way in for the user's PDFs
 
 One type would take every PDF and folder, and give it to both readers. **An arrow is the way a PDF goes.**
 
@@ -421,28 +425,10 @@ flowchart TB
 
 It would own the one list of watched folders, so Stop Watching means both.
 
-### Step 3: readers apart from the store
-
-`SourcebookLore` would keep what lore is and where it is stored, and the PDF readers would move out. **An arrow means "depends on".**
-
-```mermaid
-flowchart TB
-    Reading["BookReading (new)"] --> Lore["SourcebookLore"]
-    Sync["LoreSync"] --> Lore
-    Library["FieldGuideLibrary"] --> Reading
-    Library --> Sync
-    Library --> Lore
-```
-
-`LoreStore` calls `BookReader` itself today. It would get the reader from outside, as `LoreSync` already gets its queue. This is best done before the World category adds a second kind of reading.
-
-### Step 4: the kit's sync engine
-
-`LoreSync` would keep only what a lore record looks like and what to do when two disagree. Sending, retrying and pausing would be the kit's ([#267](https://github.com/scooper4711/field-guide/issues/267)). This is cheapest before the first version in which lore syncing works: until then no device holds synced lore that a change of engine would have to carry over. So it needn't wait for steps 1 to 3.
-
 ### Later, if it still hurts
 
-- **A module for the pages.** `EntryWebView` and its helpers are a clear group. They use the looks and the models, so they can only move after step 1.
+- **The PDF readers apart from the lore store**, when the World category ([#215](https://github.com/scooper4711/field-guide/issues/215)) brings a second kind of reading. `LoreStore` calls `BookReader` itself today, and would get its reader from outside.
+- **A module for the pages.** `EntryWebView` and its helpers are a clear group. They use the looks and the models, so they can only move after step 2.
 - **The importer's own copies of the kit's code** ([#41](https://github.com/scooper4711/field-guide/issues/41)). With them, one description of a stat block could serve both pages.
 
 ### What should stay
