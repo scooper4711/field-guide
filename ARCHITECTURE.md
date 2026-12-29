@@ -55,11 +55,11 @@ Four modules stand under the user interface, and none of them knows it.
 ```mermaid
 flowchart TB
     Entry["FieldGuide, iOS app"] --> UI["FieldGuideUI"]
+    UI --> Lore["SourcebookLore"]
+    UI --> Sync["LoreSync"]
     UI --> Kit["FieldGuideKit"]
     UI --> Skins["FieldGuideSkins"]
-    UI --> Sync["LoreSync"]
-    Sync --> Lore["SourcebookLore"]
-    UI --> Lore
+    Sync --> Lore
 ```
 
 `FieldGuide` (the Mac app) and the iOS app are entry points of a few lines each.
@@ -231,11 +231,11 @@ flowchart TB
 An entry's page is HTML in a web view, and everything it needs comes from the app. **An arrow means "uses".**
 
 ```mermaid
-flowchart LR
-    Page["PageView"] --> Tabs["PageTabs"]
-    Page --> Creature["CreaturePageHTML"]
-    Page --> Web["EntryWebView"]
+flowchart TB
+    Page["PageView"] --> Web["EntryWebView"]
     Page --> Peek["PeekView"]
+    Page --> Tabs["PageTabs"]
+    Page --> Creature["CreaturePageHTML"]
     Peek --> Web
     Web --> Handler["ResourceSchemeHandler"]
 ```
