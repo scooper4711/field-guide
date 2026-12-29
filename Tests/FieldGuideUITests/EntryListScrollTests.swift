@@ -45,6 +45,32 @@ struct EntryListScrollTests {
         #expect(list.model.selection != "feat-300")
         #expect(try list.offset() == offset)
     }
+
+    // Moving the rows of one list from a few matches to thousands of entries froze the Mac app for a minute (#307). It
+    // doesn't where nobody is logged in, as on the CI Macs, so this looks at what prevents it, not at the time.
+    @Test("A list that grows or is sorted anew is a new one, and a shorter one stays, with its rows' pictures")
+    func newListWhenItGrows() async throws {
+        let list = try await ListWindow()
+        let store = list.store
+        try await list.expectSameTable(rows: 1) { store.query.text = "Entry 450" }
+        try await list.expectNewTable(rows: 16) { store.query.text = "Entry 45" }
+        try await list.expectNewTable(rows: 600) { store.query.text = "" }
+        try await list.expectSameTable(rows: 0) { store.query.minimumLevel = 2 }
+        try await list.expectNewTable(rows: 600) { store.query.minimumLevel = nil }
+        try await list.expectNewTable(rows: 600) { store.query.sort = .level }
+    }
+
+    @Test("The chosen entry shows again when the search that found it is cleared")
+    func chosenEntryAfterASearch() async throws {
+        let list = try await ListWindow()
+        list.store.query.text = "Entry 450"
+        #expect(try await list.shows(rows: 1))
+        try list.pick(row: 0)
+        #expect(try await list.selects("feat-450"))
+        list.store.query.text = ""
+        #expect(try await list.shows(rows: 600))
+        #expect(try await list.showsSelectedRow())
+    }
 }
 
 @MainActor @Observable
@@ -120,6 +146,33 @@ private final class ListWindow {
         try await Task.sleep(for: .seconds(1))
         _ = try await wait { self.model.selection != selection }
         return before
+    }
+
+    func shows(rows: Int) async throws -> Bool {
+        try await wait { self.tables.first?.numberOfRows == rows }
+    }
+
+    func expectSameTable(rows: Int, at step: SourceLocation = #_sourceLocation, after change: () -> Void) async throws {
+        let before = try table()
+        change()
+        #expect(try await shows(rows: rows), sourceLocation: step)
+        #expect(try table() === before, sourceLocation: step)
+    }
+
+    func expectNewTable(rows: Int, at step: SourceLocation = #_sourceLocation, after change: () -> Void) async throws {
+        let before = try table()
+        change()
+        let isNew = try await wait { self.tables.contains { $0.numberOfRows == rows && $0 !== before } }
+        #expect(isNew, sourceLocation: step)
+    }
+
+    /// Picks a row, as a click does.
+    func pick(row: Int) throws {
+        try table().selectRowIndexes([row], byExtendingSelection: false)
+    }
+
+    func selects(_ id: String) async throws -> Bool {
+        try await wait { self.model.selection == id }
     }
 
     func offset() throws -> CGFloat {
