@@ -53,7 +53,7 @@ flowchart TB
 | Shared library | Art, custom creatures, and the art chosen for a creature. Turnkeeper and Pawn Shop use the same one, in the App Group's folder. |
 | The user's iCloud | The shared library, through the kit. Lore is sent there too, but isn't kept yet ([#299](https://github.com/scooper4711/field-guide/issues/299)). |
 
-Apart from iCloud, the app makes no network requests. A web link opens in the browser. The formats and links the apps agree on belong to the kit's own documents, not to this one.
+Apart from iCloud, the app makes no network requests. A web link opens in the browser. What the apps agree on is written down once, in the kit's [COOPERATION.md](https://github.com/scooper4711/tabletop-kit/blob/main/COOPERATION.md): [Scrollkeeper's shared folder](https://github.com/scooper4711/tabletop-kit/blob/main/COOPERATION.md#scrollkeepers-shared-folder), [Scrollkeeper's links](https://github.com/scooper4711/tabletop-kit/blob/main/COOPERATION.md#scrollkeepers-links), [the shared library](https://github.com/scooper4711/tabletop-kit/blob/main/COOPERATION.md#the-shared-library), [iCloud](https://github.com/scooper4711/tabletop-kit/blob/main/COOPERATION.md#icloud) and [the Android apps](https://github.com/scooper4711/tabletop-kit/blob/main/COOPERATION.md#the-android-apps).
 
 ## Dependency graph
 
