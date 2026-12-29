@@ -12,18 +12,35 @@ struct EntryListView: View {
     @State private var showsFilters = false
     /// The entry last picked in the list itself.
     @State private var chosenInList: String?
+    /// How often a search or filter was cleared, or the whole list sorted anew.
+    @State private var returns = 0
     @Environment(\.showsOneColumn) private var showsOneColumn
 
     var body: some View {
         @Bindable var store = store
         ScrollViewReader { reader in
             list(store: store)
-                .task(id: selection) { await showSelection(with: reader) }
+                // A new list for each search, filter and order. The Mac's list would move from the old rows to the new
+                // ones, making a view for every row between those that show: most of a minute for the Bestiary (#307).
+                .id(store.query)
+                .task(id: Showing(selection: selection, returns: returns)) { await showSelection(with: reader) }
+        }
+        .onChange(of: store.query) { _, query in
+            // Back to all entries, the list starts at its top: the chosen entry is looked up again.
+            guard query.matchesEverything else { return }
+            chosenInList = nil
+            returns += 1
         }
         .searchable(text: $store.query.text, prompt: store.query.searchesText ? "Search text" : "Search names")
         .navigationTitle(store.category?.title ?? "")
         .toolbar { toolbar }
         .safeAreaInset(edge: Self.countEdge) { CountBar() }
+    }
+
+    /// What the list scrolls for: another entry, or the way back from a search.
+    private struct Showing: Equatable {
+        let selection: String?
+        let returns: Int
     }
 
     /// Scrolls to an entry chosen elsewhere, such as a link's Open, as far as it takes for its row to show. A list

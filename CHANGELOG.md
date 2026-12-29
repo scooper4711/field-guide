@@ -37,6 +37,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   ancestries and Starfinder's feats, Traits for Starfinder's hazards, and Casting Time for Starfinder's spells
 
 ### Fixed
+- On the Mac, clearing a search in a long list, such as the Bestiary or Feats, no longer freezes the app for about
+  a minute. The entry you had chosen stays in view
 - On iPhone and iPad, the suggestions of a filter you type in, such as Traits, no longer open behind the keyboard
 - The Hryngar, Athamaru, Coatl and Ysoki traits open their explanation on every creature that has them. On 21 pages
   they did nothing
