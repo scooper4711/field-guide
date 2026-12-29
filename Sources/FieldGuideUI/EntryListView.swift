@@ -10,8 +10,8 @@ struct EntryListView: View {
     var hasSystemSwitch = false
     private static let scrollPasses = 6
     @State private var showsFilters = false
-    /// The entry last picked in the list itself.
-    @State private var chosenInList: String?
+    /// The entry last picked in the list itself, and in which list: a new one starts at its top, so it scrolls to it.
+    @State private var chosenInList: Showing?
     @Environment(\.showsOneColumn) private var showsOneColumn
 
     var body: some View {
@@ -19,28 +19,28 @@ struct EntryListView: View {
         ScrollViewReader { reader in
             list(store: store)
                 .id(store.listNumber)
-                .task(id: Showing(selection: selection, list: store.listNumber)) { await showSelection(with: reader) }
+                .task(id: showing) { await showSelection(with: reader) }
         }
-        // A new list starts at its top, so it scrolls to the chosen entry, though that was picked in the list.
-        .onChange(of: store.listNumber) { chosenInList = nil }
         .searchable(text: $store.query.text, prompt: store.query.searchesText ? "Search text" : "Search names")
         .navigationTitle(store.category?.title ?? "")
         .toolbar { toolbar }
         .safeAreaInset(edge: Self.countEdge) { CountBar() }
     }
 
-    /// What the list scrolls for: another entry, or a new list.
+    /// The chosen entry in one list. The list scrolls when either changes.
     private struct Showing: Equatable {
         let selection: String?
         let list: Int
     }
+
+    private var showing: Showing { Showing(selection: selection, list: store.listNumber) }
 
     /// Scrolls to an entry chosen elsewhere, such as a link's Open, as far as it takes for its row to show. A list
     /// only estimates the heights of rows that haven't shown, so the row can move as the rows around it are laid
     /// out: it is scrolled to again until they have settled. It also happens when the list appears again, as after Back
     /// on an iPhone, where the list was covered when the entry was opened.
     private func showSelection(with reader: ScrollViewProxy) async {
-        guard selection != chosenInList else { return }
+        guard showing != chosenInList else { return }
         chosenInList = nil
         guard let selection else { return }
         for _ in 0..<Self.scrollPasses {
@@ -72,7 +72,7 @@ struct EntryListView: View {
 
     /// A row the reader picks is already showing, so the list stays where it is.
     private func choose(_ id: String?) {
-        chosenInList = id
+        chosenInList = Showing(selection: id, list: store.listNumber)
         selection = id
     }
 
