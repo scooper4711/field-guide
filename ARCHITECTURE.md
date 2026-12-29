@@ -1,17 +1,6 @@
 # Field Guide: architecture
 
-Written from the code at commit `5545d12`. It shows the parts and how they fit. How each part works in detail is in the [design documents](docs/specs).
-
-- [In short](#in-short)
-- [Components](#components)
-- [Dependency graph](#dependency-graph)
-- [Subsystems](#subsystems)
-- [How data moves](#how-data-moves)
-- [Rules that hold it together](#rules-that-hold-it-together)
-- [What is stored where](#what-is-stored-where)
-- [Where it should go](#where-it-should-go)
-
-Each diagram says what its arrows mean. "The kit" is [Tabletop Kit](https://github.com/scooper4711/tabletop-kit), the code the Tableside Toolkit apps share.
+Read from the code at commit `5545d12`. How each part works in detail is in the [design documents](docs/specs). "The kit" is [Tabletop Kit](https://github.com/scooper4711/tabletop-kit), the code the Tableside Toolkit apps share.
 
 ## In short
 
@@ -21,7 +10,7 @@ Field Guide is two programs that never run at the same time. A **build tool** re
 
 ### Two programs, one folder
 
-The app and the build tool meet only in `Generated`. Arrows: the way the data goes.
+The app and the build tool meet only in `Generated`. **An arrow is the way the data goes.**
 
 ```mermaid
 flowchart TB
@@ -31,11 +20,11 @@ flowchart TB
     Generated -->|an archive| Android["Field Guide for Android"]
 ```
 
-"Open rules data" is the pf2e system's repository and Paizo's Organized Play guides. The build tool also adds the icons, fonts and license texts. Field Guide for Android is an app of its own, which gets most of `Generated`, and the pages' stylesheet, as an archive (`scripts/make-android-bundle.sh`).
+"Open rules data" is the pf2e system's repository and Paizo's Organized Play guides. Field Guide for Android is an [app of its own](https://github.com/scooper4711/field-guide-android); `scripts/make-android-bundle.sh` packs the archive.
 
 ### What the app talks to
 
-Everything outside the app is on the user's device or in the user's own iCloud. Arrows: the way the data goes.
+Everything outside the app is on the user's device or in the user's own iCloud. **An arrow is the way the data goes.**
 
 ```mermaid
 flowchart TB
@@ -46,18 +35,18 @@ flowchart TB
     Library <--> Cloud["Art in iCloud"]
 ```
 
-| Outside | What passes |
-| --- | --- |
-| The user's PDFs | Read for lore and for art. Never uploaded. |
-| Scrollkeeper | Which books the user owns, and a request to download one. |
-| Shared library | Art, custom creatures, and the art chosen for a creature. Turnkeeper and Pawn Shop use the same one, in the App Group's folder. |
-| The user's iCloud | The shared library, through the kit. Lore is sent there too, but isn't kept yet ([#299](https://github.com/scooper4711/field-guide/issues/299)). |
+| Outside | What passes | Agreed in |
+| --- | --- | --- |
+| The user's PDFs | Read for lore and for art. Never uploaded. | |
+| Scrollkeeper | Which books the user owns, and a request to download one | [Its shared folder](https://github.com/scooper4711/tabletop-kit/blob/main/COOPERATION.md#scrollkeepers-shared-folder), [its links](https://github.com/scooper4711/tabletop-kit/blob/main/COOPERATION.md#scrollkeepers-links) |
+| Shared library | Art, custom creatures, and the art chosen for a creature, shared with Turnkeeper and Pawn Shop | [The shared library](https://github.com/scooper4711/tabletop-kit/blob/main/COOPERATION.md#the-shared-library) |
+| The user's iCloud | The shared library, through the kit. Lore is sent too, but isn't kept yet ([#299](https://github.com/scooper4711/field-guide/issues/299)). | [iCloud](https://github.com/scooper4711/tabletop-kit/blob/main/COOPERATION.md#icloud) |
 
-Apart from iCloud, the app makes no network requests. A web link opens in the browser. What the apps agree on is written down once, in the kit's [COOPERATION.md](https://github.com/scooper4711/tabletop-kit/blob/main/COOPERATION.md): [Scrollkeeper's shared folder](https://github.com/scooper4711/tabletop-kit/blob/main/COOPERATION.md#scrollkeepers-shared-folder), [Scrollkeeper's links](https://github.com/scooper4711/tabletop-kit/blob/main/COOPERATION.md#scrollkeepers-links), [the shared library](https://github.com/scooper4711/tabletop-kit/blob/main/COOPERATION.md#the-shared-library), [iCloud](https://github.com/scooper4711/tabletop-kit/blob/main/COOPERATION.md#icloud) and [the Android apps](https://github.com/scooper4711/tabletop-kit/blob/main/COOPERATION.md#the-android-apps).
+Apart from iCloud, the app makes no network requests. A web link opens in the browser.
 
 ## Dependency graph
 
-From `swift package dump-package`: each target's dependencies, without the test targets. In all three diagrams an arrow means "depends on".
+From `swift package dump-package`, without the test targets. **In all three diagrams an arrow means "depends on".**
 
 ### The app's modules
 
@@ -73,7 +62,7 @@ flowchart TB
     UI --> Lore
 ```
 
-`FieldGuide` (the Mac app) and the iOS app are entry points of a few lines each. Everything they show is in `FieldGuideUI`.
+`FieldGuide` (the Mac app) and the iOS app are entry points of a few lines each.
 
 ### The importer's modules
 
@@ -109,31 +98,38 @@ flowchart TB
 | `FieldGuideKit` | Bestiary |
 | `FieldGuideSkins` | PaintedSkins |
 | `SourcebookLore` | ArtExtraction, PageFonts, PDFKitSafety |
-| `LoreSync` | none |
 | `CompendiumImport` | Bestiary, CreatureImport, SourceAttribution |
 | `FieldGuideImport` | CreatureImport |
 | `SourcebookLoreTestSupport` | ArtExtractionTestSupport |
-| `LorespireImport` | none |
 | `FieldGuideUI`, for creatures and art | Bestiary, BattleCards, CreatureArt, CreatureIcons, ArtPieces |
 | `FieldGuideUI`, for the shared library | SharedLibraries, TablesideSync, TablesideSyncUI, TablesideShared |
 | `FieldGuideUI`, for its looks and About | PaintedSkins, AppNotices |
 
-The remaining targets use the kit only through these.
+The other targets name no kit product.
 
 ## Subsystems
 
-| Subsystem | Responsible for | Not responsible for | Owns | Called by | Runs |
-| --- | --- | --- | --- | --- | --- |
-| Import (`CompendiumImport`, `LorespireImport`) | Turning rules data into finished pages | Lore and creature art: it leaves them out | `Generated` | `scripts/import.sh` | In a tool of its own, one step after the other |
-| Catalog (`FieldGuideKit`) | Reading, searching and filtering entries | Showing them, and anything of the user's | Nothing: it reads `catalog.sqlite` | `CatalogStore`, the importer | On the main actor; text search across everything on an actor with its own connection |
-| Lore (`SourcebookLore`) | Reading books, and choosing which book's lore an entry gets | Art, and moving lore between devices | `lore.json` | `SourcebookModel`, `LoreSync`, the survey tool | On the actor `LoreStore`, one book at a time |
-| Lore syncing (`LoreSync`) | Sending and merging whole books' lore | What is in it | Its sync state | `SourcebookModel` | On the actor `LoreSync` |
-| User interface (`FieldGuideUI`) | Everything on the screen, the user's art, and the app's state | Reading PDFs itself | The settings | The two apps | On the main actor |
-| Looks (`FieldGuideSkins`) | Field Guide's additions to the kit's painted looks | Drawing them | Nothing | `FieldGuideUI`, the export tool | Anywhere: constant data |
+| Subsystem | Module | Responsible for | Not responsible for |
+| --- | --- | --- | --- |
+| Import | `CompendiumImport`, `LorespireImport` | Turning rules data into finished pages | Lore and creature art: it leaves them out |
+| Catalog | `FieldGuideKit`; its model in `FieldGuideUI` | Reading, searching and filtering entries | Showing them, and anything of the user's |
+| Lore | `SourcebookLore`; its model in `FieldGuideUI` | Reading books, and choosing which book's lore an entry gets | Art, and moving lore between devices |
+| Lore syncing | `LoreSync` | Sending and merging whole books' lore | What is in it |
+| User interface | `FieldGuideUI` | The screens, the user's art, and the app's state | Reading PDFs itself |
+| Looks | `FieldGuideSkins`; the views in `FieldGuideUI` | Field Guide's additions to the kit's painted looks | The painted faces: the kit draws them |
+
+| Subsystem | Owns | Called by | Runs |
+| --- | --- | --- | --- |
+| Import | `Generated` | `scripts/import.sh` | In a tool of its own, one step after the other |
+| Catalog | Nothing: it reads `catalog.sqlite` | The screens | On the main actor; the search across all texts on the actor `TextSearcher`, with its own connection |
+| Lore | `lore.json` | The screens, Lore syncing, the survey tool | On the actor `LoreStore`, one book at a time |
+| Lore syncing | Its sync state | Lore's model | On the actor `LoreSync` |
+| User interface | The settings | The two apps | On the main actor |
+| Looks | Nothing | The screens, the export tool | Its data anywhere, its views on the main actor |
 
 ### Import
 
-A document becomes a finished HTML page in the import, so the app has little rules knowledge to keep. Arrows: the way the data goes.
+A document becomes a finished HTML page in the import, so the app has little rules knowledge to keep. **An arrow is the way the data goes.**
 
 ```mermaid
 flowchart TB
@@ -144,23 +140,19 @@ flowchart TB
     Write --> File["catalog.sqlite"]
 ```
 
-`CompendiumImporter` runs it all.
+`CompendiumImporter` runs it all, and the kit's `CreatureImport` writes the battle cards' creatures beside it.
 
 | Part | What it does |
 | --- | --- |
 | `PackScanner` | Reads the rules data's documents |
 | `Enricher` | Turns Foundry's markup into links, checks and damage |
-| `PageBuilder` | Writes an entry's page, with `CreatureBlock`, `HazardBlock` and `DetailLines` for each kind |
-| `FacetExtractor` | Works out what an entry can be filtered by |
-| `IconMap`, `ImageCollector` | Choose each entry's picture, and copy it |
+| `PageBuilder` | Writes an entry's page, its filters (`FacetExtractor`) and its picture (`IconMap`) |
 | `LorespireLibrary` | Gives the Organized Play guides' entries |
 | `CatalogWriter` | Writes the entries, the search index and the traits |
 
-The creatures for the battle cards are written beside it by the kit's `CreatureImport`.
-
 ### Catalog
 
-`Catalog` is the only code in the app that knows the database's tables. Arrows: calls or reads.
+`Catalog` is the only code in the app that knows the database's tables. **An arrow means "calls" or "reads".**
 
 ```mermaid
 flowchart TB
@@ -171,13 +163,13 @@ flowchart TB
     Catalog --> File["catalog.sqlite"]
 ```
 
-`CatalogStore` is in `FieldGuideUI`, the rest in `FieldGuideKit`. A category's entries are read once, and `EntryQuery` filters and sorts them in memory. A search in the entries' text goes to the database.
+A category's entries are read once, and `EntryQuery` filters and sorts them in memory. A search in the entries' text goes to the database.
 
 `FieldGuideKit` also holds the small agreements between the import and the app: `EntryLink` (how a link names an entry), `ItemArtPath` (how a page asks for an item's art), `PageDescription` and `DetailsPage` (where lore goes in a page).
 
 ### Lore
 
-One actor, `LoreStore`, stands between the books and everybody who wants lore. Arrows: calls or reads.
+One actor, `LoreStore`, stands between the books and everybody who wants lore. **An arrow means "calls" or "reads".**
 
 ```mermaid
 flowchart TB
@@ -191,7 +183,7 @@ flowchart TB
 | Part | What it does |
 | --- | --- |
 | `SourcebookList` | The shipped list, `sourcebooks.json`: the known books, and which one supplies which deity |
-| `BookReader` | Reads one PDF into a `BookLore`, with its reader version |
+| `BookReader` | Reads one PDF into a `BookLore` |
 | Write-up readers | `DeityWriteups`, `DeityTable`, `CreatureWriteups`, `DetailsWriteups`: find an entry's text by the page's layout |
 | `PageText`, `TextRepair` | Lines with their fonts and sizes, put together as sentences again |
 
@@ -201,21 +193,20 @@ Lore is kept by book, not by entry. Which book an entry's lore comes from is cho
 
 ### Lore syncing
 
-`LoreSync` moves books' lore between a `LoreStore` and the user's private iCloud database. Arrows: calls.
+`LoreSync` moves books' lore between a `LoreStore` and the user's private iCloud database. **An arrow means "calls".**
 
 ```mermaid
-flowchart TB
+flowchart LR
     Sync["LoreSync"] --> Store["LoreStore"]
-    Sync --> Coder["LoreRecordCoder"]
     Sync --> State["LoreSyncState"]
     Sync --> Engine["Apple's CKSyncEngine"]
 ```
 
-It is Field Guide's own engine, older than the kit's, and doesn't carry lore to another device yet ([#299](https://github.com/scooper4711/field-guide/issues/299)). The shared library syncs apart from it, through the kit's `TablesideSync`.
+It is Field Guide's own engine, older than the kit's. The shared library syncs apart from it, through the kit's `TablesideSync`.
 
 ### User interface
 
-`FieldGuideUI` holds four groups that could each be a subsystem. The painted looks (`AppSkins`, `PaintedScreens`) are used by most screens and are left out here; so is the app creating the models at launch. Arrows: uses.
+`FieldGuideUI` holds five groups. Left out here: most screens use Looks, and the app creates the models at launch. **An arrow means "uses".**
 
 ```mermaid
 flowchart TB
@@ -237,10 +228,10 @@ flowchart TB
 
 #### Pages
 
-An entry's page is HTML in a web view, and everything it needs comes from the app. Arrows: uses.
+An entry's page is HTML in a web view, and everything it needs comes from the app. **An arrow means "uses".**
 
 ```mermaid
-flowchart TB
+flowchart LR
     Page["PageView"] --> Tabs["PageTabs"]
     Page --> Creature["CreaturePageHTML"]
     Page --> Web["EntryWebView"]
@@ -259,10 +250,10 @@ flowchart TB
 
 #### The user's art
 
-`ArtModel` is the one place that knows where a creature's or an item's picture comes from. Arrows: calls.
+`ArtModel` is the one place that knows where a creature's or an item's picture comes from. **An arrow means "calls".**
 
 ```mermaid
-flowchart TB
+flowchart LR
     Art["ArtModel"] --> Opening["SharedLibraryOpening"]
     Art --> Contents["CreatureLibraryContents"]
     Art --> Store["CreatureArtStore (kit)"]
@@ -275,10 +266,10 @@ It takes the art chosen in Turnkeeper or Pawn Shop first, then art matched by na
 
 #### The user's books
 
-`SourcebookModel` shows what `LoreStore` holds, and `ScrollkeeperLink` knows which books the user owns. Arrows: calls.
+`SourcebookModel` shows what `LoreStore` holds, and `ScrollkeeperLink` knows which books the user owns. **An arrow means "calls".**
 
 ```mermaid
-flowchart TB
+flowchart LR
     Screen["SourcebooksView"] --> Model["SourcebookModel"]
     Screen --> Link["ScrollkeeperLink"]
     Screen --> Downloads["ScrollkeeperDownloads"]
@@ -287,6 +278,8 @@ flowchart TB
 ```
 
 ## How data moves
+
+In these diagrams a dotted arrow is an answer.
 
 ### From rules data to the app
 
@@ -372,11 +365,11 @@ A refactoring must not break any of these.
 | Lore by book, and the folders watched for it | `lore.json` in the app's own storage | Lore | Older and newer versions of the app |
 | Lore on its way to other devices | iCloud, record type `BookLore`, zone `Lore`, Field Guide's own container. Not kept yet ([#299](https://github.com/scooper4711/field-guide/issues/299)) | Lore syncing | Field Guide on other devices |
 | What was synced | `lore-sync-state.plist`, beside `lore.json` | Lore syncing | Older and newer versions of the app |
-| Art, custom creatures, chosen art, and the folders watched for art | The shared library, in the App Group's folder. It has its own iCloud container. | The kit's `SharedLibraries` and `TablesideSync` | Turnkeeper, Pawn Shop |
+| Art, custom creatures, chosen art, and the folders watched for art | The shared library, in the App Group's folder, with an iCloud container of its own | The kit's `SharedLibraries` and `TablesideSync` | Turnkeeper, Pawn Shop |
 | Scrollkeeper's list and downloads | Scrollkeeper's folder in the App Group | Scrollkeeper | Field Guide only reads them |
 | Game system, category, look, Stats or Lore, the Sourcebooks filter | The device's settings (user defaults) | User interface | Nobody |
 
-Field Guide for Android also relies on the words of the links inside pages (`entry:` and `trait:`), the keys of categories and filters, and the format of `skins.json`.
+Field Guide for Android also relies on the words of the links inside pages (`entry:` and `trait:`), the keys of categories and filters, and the format of `skins.json` ([the Android apps](https://github.com/scooper4711/tabletop-kit/blob/main/COOPERATION.md#the-android-apps)).
 
 There is nothing in the Keychain. Lore and art can be read again from the PDFs. **Custom creatures can't be made again:** Field Guide shows them and never changes them, since they are Turnkeeper's.
 
@@ -384,14 +377,14 @@ There is nothing in the Keychain. Lore and art can be read again from the PDFs. 
 
 This part is a proposal, without a date or a promise.
 
-The modules' borders are sound: no module knows one above it, and the importer and the app are well apart. What has grown without a plan is inside two modules. `FieldGuideUI` has 47 files, and nothing stops any of them from using any other. `SourcebookLore` has 32, for two different jobs.
+The borders between the modules are sound. What has grown without a plan is inside two of them. `FieldGuideUI` has 47 files, and nothing stops any of them from using any other. `SourcebookLore` has 32, for two different jobs.
 
 ### What is untidy today
 
 | What | Why it matters |
 | --- | --- |
 | Models and screens are in one module | `CreatureLibraryContents`, a model, takes a constant from `Thumbnail`, a view. The compiler can't object. |
-| Lore and art each read the user's PDFs on their own | Six places in the app start both, one after the other or side by side: launch, books that arrive, an opened PDF, Check Again and the two import buttons. Each keeps its own list of watched folders, and Stop Watching ends only the art's. |
+| Lore and art each read the user's PDFs on their own | Six places in the app start both: launch, books that arrive, an opened PDF, Check Again and the two import buttons. Each reader keeps its own list of watched folders, and Stop Watching ends only the art's. |
 | `SourcebookLore` reads PDFs and also stores lore | Syncing and showing lore need no PDF code, but get it. The World category will add more readers. |
 | `DataLocation` is in `CatalogStore.swift` | The art, the looks and the pages all need it, so all depend on the catalog's file. |
 | `creature/`, the path of a creature's picture, is written out in four files | `ItemArtPath` does the same for items in one. |
@@ -400,7 +393,7 @@ The modules' borders are sound: no module knows one above it, and the importer a
 
 ### Step 1: a module for the models
 
-`FieldGuideLibrary` would hold the state, without SwiftUI. Arrows: depends on.
+`FieldGuideLibrary` would hold the state, without SwiftUI. **An arrow means "depends on".**
 
 ```mermaid
 flowchart TB
@@ -408,13 +401,14 @@ flowchart TB
     Library --> Kit["FieldGuideKit"]
     Library --> Lore["SourcebookLore"]
     Library --> Sync["LoreSync"]
+    UI --> Kit
 ```
 
 `CatalogStore`, `SourcebookModel`, `ArtModel`, `ScrollkeeperLink` and their helpers move there. They import no SwiftUI today, so this is mostly moving files. `DataLocation` gets a file of its own, and the picture path goes to `FieldGuideKit`, beside `ItemArtPath`.
 
 ### Step 2: one way in for the user's PDFs
 
-One type would take every PDF and folder, and give it to both readers. Arrows: the way a PDF goes.
+One type would take every PDF and folder, and give it to both readers. **An arrow is the way a PDF goes.**
 
 ```mermaid
 flowchart TB
@@ -429,7 +423,7 @@ It would own the one list of watched folders, so Stop Watching means both.
 
 ### Step 3: readers apart from the store
 
-`SourcebookLore` would keep what lore is and where it is stored, and the PDF readers would move out. Arrows: depends on.
+`SourcebookLore` would keep what lore is and where it is stored, and the PDF readers would move out. **An arrow means "depends on".**
 
 ```mermaid
 flowchart TB
@@ -437,6 +431,7 @@ flowchart TB
     Sync["LoreSync"] --> Lore
     Library["FieldGuideLibrary"] --> Reading
     Library --> Sync
+    Library --> Lore
 ```
 
 `LoreStore` calls `BookReader` itself today. It would get the reader from outside, as `LoreSync` already gets its queue. This is best done before the World category adds a second kind of reading.
