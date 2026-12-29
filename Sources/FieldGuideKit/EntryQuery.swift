@@ -1,7 +1,7 @@
 import Foundation
 
 /// How a list is narrowed and ordered: name search, level range, chosen facet values and sort.
-public struct EntryQuery: Equatable, Sendable {
+public struct EntryQuery: Hashable, Sendable {
     public enum Sort: String, CaseIterable, Sendable {
         case name, level
     }
@@ -24,6 +24,9 @@ public struct EntryQuery: Equatable, Sendable {
     public var isFiltered: Bool {
         minimumLevel != nil || maximumLevel != nil || chosen.values.contains { !$0.isEmpty }
     }
+
+    /// True when every entry matches: no search and no filter.
+    public var matchesEverything: Bool { text.isEmpty && !isFiltered }
 
     /// The matching entries in order. `textMatches` holds the catalog's text-search results when
     /// `searchesText` is on.

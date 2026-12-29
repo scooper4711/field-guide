@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Clear Filters and Done in the filters look like buttons, and so does Clear Filters beside the count
 
 ### Fixed
+- On the Mac, clearing a search in a long list, such as the Bestiary or Feats, no longer freezes the app for about
+  a minute. The entry you had chosen stays in view
 - On iPhone, an entry's page no longer has two identical back arrows. The second one shows only after you open a
   link, as a curved arrow that returns to the entry the link was on
 - On iOS 18 with a light screen, the titles and search fields of the painted styles are light instead of nearly black
