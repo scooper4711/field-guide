@@ -46,22 +46,21 @@ import Testing
     @Test(arguments: SampleSourcebook.all.map(\.title))
     func aSampleIsKnownByItsPublishedFileName(title: String) {
         let file = URL(filePath: "/Downloads/\(title).pdf")
-        let identifier = SourcebookIdentifier(list: SourcebookList(books: SourcebookList.samples))
+        let identifier = SourcebookIdentifier(list: SourcebookList(books: SourcebookList.sampleBooks))
         #expect(identifier.book(namedBy: file)?.title == title)
     }
 
     @Test func eachSampleCoversOnlyItsOwnGamesEntries() {
         let pathfinder = "Compendium.pf2e.deities.Item.d56paSkcwvll2OhR"
         let starfinder = "Compendium.sf2e.deities.Item.d56paSkcwvll2OhR"
-        #expect(SourcebookList.sample(forEntry: pathfinder) == SourcebookList.pathfinderSample)
-        #expect(SourcebookList.sample(forEntry: starfinder) == SourcebookList.starfinderSample)
-        #expect(SourcebookList.sample(SourcebookList.starfinderSample.title, covers: starfinder))
-        #expect(!SourcebookList.sample(SourcebookList.starfinderSample.title, covers: pathfinder))
+        let alienCore = "Field Guide Sample Alien Core"
+        #expect(SourcebookList.sample(forEntry: pathfinder)?.title == "Field Guide Sample Monster Core")
+        #expect(SourcebookList.sample(forEntry: starfinder)?.title == alienCore)
+        #expect(SourcebookList.sample(alienCore, covers: starfinder))
+        #expect(!SourcebookList.sample(alienCore, covers: pathfinder))
         #expect(SourcebookList.sample(forEntry: "id.abadar") == nil)
         #expect(SourcebookList.sample(forEntry: "Compendium.other.deities.Item.x") == nil)
-        #expect(SourcebookList.isSample(SourcebookList.starfinderSample.title) && !SourcebookList.isSample("Abadar"))
-        #expect(SourcebookList.pathfinderSample.downloadURL?.absoluteString.hasSuffix(
-            "Resources/Review/Field%20Guide%20Sample%20Monster%20Core.pdf") == true)
+        #expect(SourcebookList.isSample(alienCore) && !SourcebookList.isSample("Abadar"))
     }
 
     private static func sample(_ title: String) throws -> SampleSourcebook {

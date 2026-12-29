@@ -60,6 +60,7 @@ let package = Package(
             "SourcebookLore", .product(name: "ArtExtractionTestSupport", package: "tabletop-kit")
         ]),
         .testTarget(name: "SourcebookLoreTests", dependencies: ["SourcebookLore", "SourcebookLoreTestSupport"]),
+        .testTarget(name: "FieldGuideLoreSurveyTests", dependencies: ["FieldGuideLoreSurvey", "SourcebookLore"]),
         .testTarget(name: "LoreSyncTests", dependencies: ["LoreSync", "SourcebookLore"]),
         .testTarget(name: "CompendiumImportTests", dependencies: [
             "CompendiumImport", "LorespireImport", .product(name: "Bestiary", package: "tabletop-kit"),

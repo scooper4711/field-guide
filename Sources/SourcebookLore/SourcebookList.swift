@@ -103,14 +103,12 @@ public struct GameSample: Codable, Equatable, Hashable, Sendable {
 /// lore adventures' creatures share (`sourcebooks.json`, written by FieldGuideLoreSurvey; Field Guide for Android
 /// reads it too).
 public struct SourcebookList: Codable, Equatable, Sendable {
-    /// Monster Core and Monster Core 2 remaster the three Bestiaries: a creature from any of them takes its lore from
-    /// the first of these books the user has that prints it.
-    public static let pathfinderBestiaries = [
-        "Pathfinder Monster Core", "Pathfinder Monster Core 2", "Pathfinder Bestiary", "Pathfinder Bestiary 2",
-        "Pathfinder Bestiary 3"
-    ]
+    /// The shipped list's bestiaries that share creatures: Monster Core and Monster Core 2 remaster the three
+    /// Bestiaries, so a creature from any of them takes its lore from the first of these books the user has that
+    /// prints it.
+    public static let pathfinderBestiaries = bundled.bestiaries.map(\.title)
     /// The new editions, which come first in `pathfinderBestiaries`.
-    static let newEditions: Set<String> = ["Pathfinder Monster Core", "Pathfinder Monster Core 2"]
+    static let newEditions = Set(bundled.bestiaries.filter { $0.isNewEdition == true }.map(\.title))
 
     public var books: [Sourcebook] {
         didSet { names = BookNames(books) }
@@ -165,12 +163,12 @@ public struct SourcebookList: Codable, Equatable, Sendable {
         return others.filter(newEditions.contains) + [credited] + others.filter { !newEditions.contains($0) }
     }
 
-    /// The list shipped with the app, with the sample sourcebooks; only the samples when the list is missing.
+    /// The list shipped with the app, with the sample sourcebooks after its books; empty when the file is missing.
     public static let bundled: SourcebookList = {
         let url = Bundle.module.url(forResource: "sourcebooks", withExtension: "json")
         var list = url.flatMap { try? JSONDecoder().decode(SourcebookList.self, from: Data(contentsOf: $0)) }
             ?? SourcebookList()
-        list.books += samples
+        list.books += list.samples.map(\.book)
         return list
     }()
 

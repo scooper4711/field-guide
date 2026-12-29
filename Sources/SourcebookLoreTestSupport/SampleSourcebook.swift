@@ -7,7 +7,7 @@ import SourcebookLore
 /// A sample sourcebook App Review (and anyone without Paizo's books) can add to try reading lore: real creatures',
 /// deities', ancestries' and classes' names laid out as Paizo's books lay them out, with placeholder text in place of
 /// every line Paizo wrote. There is one for each game (`pathfinder`, `starfinder`); Field Guide reads them as
-/// `SourcebookList.samples`. Every write-up opens with `marker`, so lore from a sample is plain to see.
+/// `SourcebookList.sampleBooks`. Every write-up opens with `marker`, so lore from a sample is plain to see.
 public struct SampleSourcebook: Sendable {
     /// A creature: its name, its level, and the file name of the picture printed beside it, from the Paizo blog
     /// art in the Community Use Package artwork's `paizo-blog` folder; nil for a drawn stand-in.

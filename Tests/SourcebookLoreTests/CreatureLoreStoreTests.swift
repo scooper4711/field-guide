@@ -126,7 +126,7 @@ import SourcebookLoreTestSupport
 
     @Test func theBundledListHasTheSamplesAndCreatureBooks() {
         let list = SourcebookList.bundled
-        #expect(Array(list.books.suffix(2)) == SourcebookList.samples)
+        #expect(Array(list.books.suffix(2)) == SourcebookList.sampleBooks)
         #expect(list.books.contains { $0.title == "Starfinder Alien Core" && $0.supplies.contains(.creatureLore) })
         #expect(!list.creatures.isEmpty)
     }

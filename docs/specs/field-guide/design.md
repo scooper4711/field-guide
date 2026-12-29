@@ -256,7 +256,7 @@ A SwiftPM package with an Xcode project for the iPad, in the style of Turnkeeper
   lines hang in from its label and the action icons are Paizo's Pathfinder-Icons font, so Pluck reads the stat
   blocks as it reads a Paizo book's: CoreGraphics embeds a subset of a font and has its glyphs read back as
   private code points, so `ActionIconEmbedder` replaces that with the font file, byte for byte, and gives each
-  icon the text Paizo's PDFs give it ("[one-action]"). `SourcebookList.samples` routes each
+  icon the text Paizo's PDFs give it ("[one-action]"). The list's `samples` route each
   sample's lore only to entries whose IDs name its game (`Compendium.pf2e.…`, `Compendium.sf2e.…`).
 - Ancestry and class lore: the import keeps a Details page's rules and puts `DetailsPage.loreMarker` where its lore
   was (`DetailsPage.loreRange`: from a class's "Roleplaying" heading, or the page's start, to "Mechanics" or

@@ -182,7 +182,7 @@ flowchart TB
 
 | Part | What it does |
 | --- | --- |
-| `SourcebookList` | The shipped list, `sourcebooks.json`: the known books, and which one supplies which deity |
+| `SourcebookList` | The shipped list, `sourcebooks.json`: the known books, which one supplies which deity, the order of the bestiaries, and the samples. Field Guide for Android reads the same file |
 | `BookReader` | Reads one PDF into a `BookLore` |
 | Write-up readers | `DeityWriteups`, `DeityTable`, `CreatureWriteups`, `DetailsWriteups`: find an entry's text by the page's layout |
 | `PageText`, `TextRepair` | Lines with their fonts and sizes, put together as sentences again |
