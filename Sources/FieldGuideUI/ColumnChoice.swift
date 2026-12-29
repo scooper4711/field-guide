@@ -2,22 +2,37 @@ import SwiftUI
 
 /// Which of the split view's columns show: every one while no entry is chosen, so there is always something to
 /// choose from (an iPad in portrait otherwise shows only the empty entry column); once one is chosen, the system's
-/// layout again, unless the user had shown every column themselves.
+/// layout again, unless the user had shown every column themselves. On the Mac, only the user shows and hides columns
+/// after the launch.
 struct ColumnChoice: Equatable {
     var visibility: NavigationSplitViewVisibility
     /// Whether no entry being chosen is what showed every column, so choosing one hands the layout back.
     private var showedForNoEntry: Bool
+    /// Whether choosing an entry, or none, changes which columns show.
+    private let followsSelection: Bool
+
+    #if os(macOS)
+    private static let followsSelectionHere = false
+    #else
+    private static let followsSelectionHere = true
+    #endif
 
     /// Whether the sidebar with the categories is out of sight. The split view replaces `.automatic` with what it
     /// shows, also when an iPad is turned.
     var hidesSidebar: Bool { visibility == .doubleColumn || visibility == .detailOnly }
 
     init(selection: String?) {
+        self.init(selection: selection, followsSelection: Self.followsSelectionHere)
+    }
+
+    init(selection: String?, followsSelection: Bool) {
+        self.followsSelection = followsSelection
         visibility = selection == nil ? .all : .automatic
         showedForNoEntry = selection == nil
     }
 
     mutating func selectionChanged(to selection: String?) {
+        guard followsSelection else { return }
         if selection == nil {
             showedForNoEntry = visibility != .all
             visibility = .all

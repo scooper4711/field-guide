@@ -35,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Clear Filters and Done in the filters look like buttons, and so does Clear Filters beside the count
 - Filters with up to 16 values are menus, where more than 12 used to be a field to type in: Source for Pathfinder's
   ancestries and Starfinder's feats, Traits for Starfinder's hazards, and Casting Time for Starfinder's spells
+- On the Mac, the categories stay visible when you choose the first entry, and stay hidden once you have hidden them
 
 ### Fixed
 - On iPhone and iPad, the suggestions of a filter you type in, such as Traits, no longer open behind the keyboard
