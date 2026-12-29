@@ -46,8 +46,20 @@ public final class CatalogStore {
     }
 
     public var query = EntryQuery() {
-        didSet { if query != oldValue { applyQuery() } }
+        didSet {
+            guard query != oldValue else { return }
+            let shown = results.count
+            applyQuery()
+            #if os(macOS)
+            if results.count > shown || query.sort != oldValue.sort { listNumber += 1 }
+            #endif
+        }
     }
+
+    /// Changes when the Mac's list has to be a new one: when a search or filter brings entries back, or the order
+    /// changes. Moving the old list's few rows apart, it would make a view for every row that comes between them: most
+    /// of a minute for the Bestiary (#307). A list that gets shorter stays, and so do its rows' pictures.
+    public private(set) var listNumber = 0
 
     /// Entries from outside the catalog, listed and searched by name with its own: the custom creatures in the
     /// library the Tableside apps share (shared libraries R4.3).
