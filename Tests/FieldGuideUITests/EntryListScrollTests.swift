@@ -53,7 +53,7 @@ struct EntryListScrollTests {
         let list = try await ListWindow()
         let store = list.store
         try await list.expectSameTable(rows: 1) { store.query.text = "Entry 450" }
-        try await list.expectNewTable(rows: 15) { store.query.text = "Entry 45" }
+        try await list.expectNewTable(rows: 16) { store.query.text = "Entry 45" }
         try await list.expectNewTable(rows: 600) { store.query.text = "" }
         try await list.expectSameTable(rows: 0) { store.query.minimumLevel = 2 }
         try await list.expectNewTable(rows: 600) { store.query.minimumLevel = nil }
@@ -152,17 +152,18 @@ private final class ListWindow {
         try await wait { self.tables.first?.numberOfRows == rows }
     }
 
-    func expectSameTable(rows: Int, after change: () -> Void) async throws {
+    func expectSameTable(rows: Int, at step: SourceLocation = #_sourceLocation, after change: () -> Void) async throws {
         let before = try table()
         change()
-        #expect(try await shows(rows: rows))
-        #expect(try table() === before)
+        #expect(try await shows(rows: rows), sourceLocation: step)
+        #expect(try table() === before, sourceLocation: step)
     }
 
-    func expectNewTable(rows: Int, after change: () -> Void) async throws {
+    func expectNewTable(rows: Int, at step: SourceLocation = #_sourceLocation, after change: () -> Void) async throws {
         let before = try table()
         change()
-        #expect(try await wait { self.tables.contains { $0.numberOfRows == rows && $0 !== before } })
+        let isNew = try await wait { self.tables.contains { $0.numberOfRows == rows && $0 !== before } }
+        #expect(isNew, sourceLocation: step)
     }
 
     /// Picks a row, as a click does.
