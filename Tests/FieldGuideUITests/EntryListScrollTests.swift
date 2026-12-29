@@ -47,19 +47,17 @@ struct EntryListScrollTests {
     }
 
     // Moving the rows of one list from a few matches to thousands of entries froze the Mac app for a minute (#307). It
-    // doesn't where nobody is logged in, as on the CI Macs, so this looks at what prevents it rather than at the time.
-    @Test("A search, a filter and another order each get a new list, not the old one's rows moved")
-    func newListForEachQuery() async throws {
+    // doesn't where nobody is logged in, as on the CI Macs, so this looks at what prevents it, not at the time.
+    @Test("A list that grows or is sorted anew is a new one, and a shorter one stays, with its rows' pictures")
+    func newListWhenItGrows() async throws {
         let list = try await ListWindow()
-        let changes: [(rows: Int, change: (inout EntryQuery) -> Void)] = [
-            (1, { $0.text = "Entry 450" }), (600, { $0.text = "" }),
-            (0, { $0.minimumLevel = 2 }), (600, { $0.minimumLevel = nil }), (600, { $0.sort = .level })
-        ]
-        for (rows, change) in changes {
-            let before = try list.table()
-            change(&list.store.query)
-            #expect(try await list.shows(rows: rows, insteadOf: before))
-        }
+        let store = list.store
+        try await list.expectSameTable(rows: 1) { store.query.text = "Entry 450" }
+        try await list.expectNewTable(rows: 10) { store.query.text = "Entry 45" }
+        try await list.expectNewTable(rows: 600) { store.query.text = "" }
+        try await list.expectSameTable(rows: 0) { store.query.minimumLevel = 2 }
+        try await list.expectNewTable(rows: 600) { store.query.minimumLevel = nil }
+        try await list.expectNewTable(rows: 600) { store.query.sort = .level }
     }
 
     @Test("The chosen entry shows again when the search that found it is cleared")
@@ -150,9 +148,21 @@ private final class ListWindow {
         return before
     }
 
-    /// Whether a list comes to hold `rows` rows, and it isn't `old`.
-    func shows(rows: Int, insteadOf old: NSTableView? = nil) async throws -> Bool {
-        try await wait { self.tables.contains { $0.numberOfRows == rows && $0 !== old } }
+    func shows(rows: Int) async throws -> Bool {
+        try await wait { self.tables.first?.numberOfRows == rows }
+    }
+
+    func expectSameTable(rows: Int, after change: () -> Void) async throws {
+        let before = try table()
+        change()
+        #expect(try await shows(rows: rows))
+        #expect(try table() === before)
+    }
+
+    func expectNewTable(rows: Int, after change: () -> Void) async throws {
+        let before = try table()
+        change()
+        #expect(try await wait { self.tables.contains { $0.numberOfRows == rows && $0 !== before } })
     }
 
     /// Picks a row, as a click does.
@@ -169,7 +179,7 @@ private final class ListWindow {
         return try #require(table.enclosingScrollView).contentView.bounds.minY
     }
 
-    func table() throws -> NSTableView {
+    private func table() throws -> NSTableView {
         try #require(tables.first)
     }
 
