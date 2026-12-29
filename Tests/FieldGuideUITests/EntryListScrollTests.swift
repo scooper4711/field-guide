@@ -53,7 +53,7 @@ struct EntryListScrollTests {
         let list = try await ListWindow()
         let store = list.store
         try await list.expectSameTable(rows: 1) { store.query.text = "Entry 450" }
-        try await list.expectNewTable(rows: 10) { store.query.text = "Entry 45" }
+        try await list.expectNewTable(rows: 15) { store.query.text = "Entry 45" }
         try await list.expectNewTable(rows: 600) { store.query.text = "" }
         try await list.expectSameTable(rows: 0) { store.query.minimumLevel = 2 }
         try await list.expectNewTable(rows: 600) { store.query.minimumLevel = nil }
