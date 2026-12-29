@@ -1,4 +1,23 @@
 {
+  "bestiaries" : [
+    {
+      "isNewEdition" : true,
+      "title" : "Pathfinder Monster Core"
+    },
+    {
+      "isNewEdition" : true,
+      "title" : "Pathfinder Monster Core 2"
+    },
+    {
+      "title" : "Pathfinder Bestiary"
+    },
+    {
+      "title" : "Pathfinder Bestiary 2"
+    },
+    {
+      "title" : "Pathfinder Bestiary 3"
+    }
+  ],
   "books" : [
     {
       "aliases" : [
@@ -8458,6 +8477,38 @@
       "stats" : "Starfinder Player Core"
     }
   },
+  "samples" : [
+    {
+      "book" : {
+        "aliases" : [
+
+        ],
+        "downloadURL" : "https://github.com/scooper4711/field-guide/raw/main/Resources/Review/Field%20Guide%20Sample%20Monster%20Core.pdf",
+        "supplies" : [
+          "deityLore",
+          "creatureLore",
+          "detailsLore"
+        ],
+        "title" : "Field Guide Sample Monster Core"
+      },
+      "game" : "pf2e"
+    },
+    {
+      "book" : {
+        "aliases" : [
+
+        ],
+        "downloadURL" : "https://github.com/scooper4711/field-guide/raw/main/Resources/Review/Field%20Guide%20Sample%20Alien%20Core.pdf",
+        "supplies" : [
+          "deityLore",
+          "creatureLore",
+          "detailsLore"
+        ],
+        "title" : "Field Guide Sample Alien Core"
+      },
+      "game" : "sf2e"
+    }
+  ],
   "volumes" : {
     "Pathfinder Abomination Vaults Hardcover Compilation" : [
       "Pathfinder #163: Ruins of Gauntlight",

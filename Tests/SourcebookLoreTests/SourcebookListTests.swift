@@ -49,6 +49,15 @@ import Testing
         #expect(list.deities.values.allSatisfy { sources in sources.books.allSatisfy { list.book(named: $0) != nil } })
     }
 
+    @Test func theFilesBestiariesAndSamplesAreTheConstants() {
+        let list = SourcebookList.bundled
+        #expect(list.bestiaries.map(\.title) == SourcebookList.pathfinderBestiaries)
+        #expect(Set(list.bestiaries.filter { $0.isNewEdition == true }.map(\.title)) == SourcebookList.newEditions)
+        #expect(list.samples == [GameSample(game: "pf2e", book: SourcebookList.pathfinderSample),
+                                 GameSample(game: "sf2e", book: SourcebookList.starfinderSample)])
+        #expect(list.samples.map(\.book) == SourcebookList.samples)
+    }
+
     @Test func readsAFileNameWithoutItsDecorations() {
         #expect(Sourcebook.key("PZO13003E Pathfinder Lost Omens- Divine Mysteries PDF - Single File.pdf")
                 == Sourcebook.key("Pathfinder Lost Omens Divine Mysteries"))

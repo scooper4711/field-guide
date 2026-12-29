@@ -76,8 +76,32 @@ public struct CreatureSource: Codable, Equatable, Hashable, Sendable {
     }
 }
 
+/// One of the bestiaries that share creatures, listed in the order they are tried for a creature's lore.
+public struct SharedBestiary: Codable, Equatable, Hashable, Sendable {
+    public var title: String
+    /// True for a remastered edition, which is tried before the book a creature is credited to.
+    public var isNewEdition: Bool?
+
+    public init(title: String, isNewEdition: Bool? = nil) {
+        self.title = title
+        self.isNewEdition = isNewEdition
+    }
+}
+
+/// A sample sourcebook and the game, as entry IDs name it ("Compendium.pf2e.…"), whose entries it gives lore to.
+public struct GameSample: Codable, Equatable, Hashable, Sendable {
+    public var game: String
+    public var book: Sourcebook
+
+    public init(game: String, book: Sourcebook) {
+        self.game = game
+        self.book = book
+    }
+}
+
 /// The sourcebooks Field Guide can read, the books each deity's lore comes from, and the bestiary creatures whose
-/// lore adventures' creatures share (`sourcebooks.json`, written by FieldGuideLoreSurvey).
+/// lore adventures' creatures share (`sourcebooks.json`, written by FieldGuideLoreSurvey; Field Guide for Android
+/// reads it too).
 public struct SourcebookList: Codable, Equatable, Sendable {
     /// Monster Core and Monster Core 2 remaster the three Bestiaries: a creature from any of them takes its lore from
     /// the first of these books the user has that prints it.
@@ -98,28 +122,37 @@ public struct SourcebookList: Codable, Equatable, Sendable {
     /// The volumes a compilation collects ("Pathfinder Season of Ghosts Hardcover Compilation" collects #196–199),
     /// by the compilation's title: a user with the volumes has its lore.
     public var volumes: [String: [String]]
+    /// The bestiaries that share creatures, in the order they are tried.
+    public var bestiaries: [SharedBestiary]
+    /// The sample sourcebooks, one for each game.
+    public var samples: [GameSample]
     private var names: BookNames
 
     private enum CodingKeys: CodingKey {
-        case books, deities, creatures, volumes
+        case books, deities, creatures, volumes, bestiaries, samples
     }
 
     public init(books: [Sourcebook] = [], deities: [String: LoreSources] = [:],
-                creatures: [String: CreatureSource] = [:], volumes: [String: [String]] = [:]) {
+                creatures: [String: CreatureSource] = [:], volumes: [String: [String]] = [:],
+                bestiaries: [SharedBestiary] = [], samples: [GameSample] = []) {
         self.books = books
         self.deities = deities
         self.creatures = creatures
         self.volumes = volumes
+        self.bestiaries = bestiaries
+        self.samples = samples
         names = BookNames(books)
     }
 
-    /// Reads a list, which a version before creature lore wrote without `creatures` and `volumes`.
+    /// Reads a list, which an earlier version wrote without some of its parts.
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         books = try container.decode([Sourcebook].self, forKey: .books)
         deities = try container.decode([String: LoreSources].self, forKey: .deities)
         creatures = try container.decodeIfPresent([String: CreatureSource].self, forKey: .creatures) ?? [:]
         volumes = try container.decodeIfPresent([String: [String]].self, forKey: .volumes) ?? [:]
+        bestiaries = try container.decodeIfPresent([SharedBestiary].self, forKey: .bestiaries) ?? []
+        samples = try container.decodeIfPresent([GameSample].self, forKey: .samples) ?? []
         names = BookNames(books)
     }
 
