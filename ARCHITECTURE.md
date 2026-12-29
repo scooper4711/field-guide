@@ -438,7 +438,7 @@ flowchart TB
 
 ### Step 4: the kit's sync engine
 
-`LoreSync` would keep only what a lore record looks like and what to do when two disagree. Sending, retrying and pausing would be the kit's ([#267](https://github.com/scooper4711/field-guide/issues/267)).
+`LoreSync` would keep only what a lore record looks like and what to do when two disagree. Sending, retrying and pausing would be the kit's ([#267](https://github.com/scooper4711/field-guide/issues/267)). This is cheapest before the first version in which lore syncing works: until then no device holds synced lore that a change of engine would have to carry over. So it needn't wait for steps 1 to 3.
 
 ### Later, if it still hurts
 
