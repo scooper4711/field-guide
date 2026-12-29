@@ -31,7 +31,7 @@ flowchart TB
     Generated -->|an archive| Android["Field Guide for Android"]
 ```
 
-"Open rules data" is the pf2e system's repository and Paizo's Organized Play guides. The build tool also adds the icons, fonts and license texts. Field Guide for Android is an app of its own, which gets most of `Generated` as an archive (`scripts/make-android-bundle.sh`).
+"Open rules data" is the pf2e system's repository and Paizo's Organized Play guides. The build tool also adds the icons, fonts and license texts. Field Guide for Android is an app of its own, which gets most of `Generated`, and the pages' stylesheet, as an archive (`scripts/make-android-bundle.sh`).
 
 ### What the app talks to
 
@@ -367,6 +367,7 @@ A refactoring must not break any of these.
 | --- | --- | --- | --- |
 | Entries, traits, search index | `catalog.sqlite` in `Generated`, inside the app | Import | Field Guide for Android |
 | Icons, fonts, licenses, art of the painted looks | Folders in `Generated` | Import | Field Guide for Android |
+| The pages' stylesheet | `entry.css`, in `FieldGuideUI`'s resources, written by hand | User interface | Field Guide for Android; the pages of the import and of `SourcebookLore` rely on its classes |
 | Stat blocks and art of the battle cards | `Creatures` and `CardArt` in `Generated` | Import, with the kit | Nobody |
 | Lore by book, and the folders watched for it | `lore.json` in the app's own storage | Lore | Older and newer versions of the app |
 | Lore on its way to other devices | iCloud, record type `BookLore`, zone `Lore`, Field Guide's own container. Not kept yet ([#299](https://github.com/scooper4711/field-guide/issues/299)) | Lore syncing | Field Guide on other devices |
@@ -374,6 +375,8 @@ A refactoring must not break any of these.
 | Art, custom creatures, chosen art, and the folders watched for art | The shared library, in the App Group's folder. It has its own iCloud container. | The kit's `SharedLibraries` and `TablesideSync` | Turnkeeper, Pawn Shop |
 | Scrollkeeper's list and downloads | Scrollkeeper's folder in the App Group | Scrollkeeper | Field Guide only reads them |
 | Game system, category, look, Stats or Lore, the Sourcebooks filter | The device's settings (user defaults) | User interface | Nobody |
+
+Field Guide for Android also relies on the words of the links inside pages (`entry:` and `trait:`), the keys of categories and filters, and the format of `skins.json`.
 
 There is nothing in the Keychain. Lore and art can be read again from the PDFs. **Custom creatures can't be made again:** Field Guide shows them and never changes them, since they are Turnkeeper's.
 
