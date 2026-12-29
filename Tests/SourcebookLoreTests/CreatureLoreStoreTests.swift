@@ -93,12 +93,13 @@ import SourcebookLoreTestSupport
     }
 
     @Test func theNewEditionsComeFirstThenTheBookThenTheOtherBestiaries() {
-        #expect(SourcebookList.creatureBooks(for: "Pathfinder Bestiary 2") == [
-            "Pathfinder Monster Core", "Pathfinder Monster Core 2", "Pathfinder Bestiary 2", "Pathfinder Bestiary",
-            "Pathfinder Bestiary 3"
-        ])
-        #expect(SourcebookList.creatureBooks(for: "Pathfinder Monster Core 2").prefix(2)
-            == ["Pathfinder Monster Core", "Pathfinder Monster Core 2"])
+        let core = ["Pathfinder Monster Core", "Pathfinder Monster Core 2"]
+        let (first, second, third) = ("Pathfinder Bestiary", "Pathfinder Bestiary 2", "Pathfinder Bestiary 3")
+        #expect(SourcebookList.creatureBooks(for: core[0]) == core + [first, second, third])
+        #expect(SourcebookList.creatureBooks(for: core[1]) == core + [first, second, third])
+        #expect(SourcebookList.creatureBooks(for: first) == core + [first, second, third])
+        #expect(SourcebookList.creatureBooks(for: second) == core + [second, first, third])
+        #expect(SourcebookList.creatureBooks(for: third) == core + [third, first, second])
         #expect(SourcebookList.creatureBooks(for: Self.adventure) == [Self.adventure])
     }
 
@@ -126,7 +127,7 @@ import SourcebookLoreTestSupport
 
     @Test func theBundledListHasTheSamplesAndCreatureBooks() {
         let list = SourcebookList.bundled
-        #expect(Array(list.books.suffix(2)) == SourcebookList.samples)
+        #expect(Array(list.books.suffix(2)) == SourcebookList.sampleBooks)
         #expect(list.books.contains { $0.title == "Starfinder Alien Core" && $0.supplies.contains(.creatureLore) })
         #expect(!list.creatures.isEmpty)
     }

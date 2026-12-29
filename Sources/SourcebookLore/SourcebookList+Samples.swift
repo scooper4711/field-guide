@@ -2,23 +2,24 @@ import Foundation
 
 /// The sample sourcebooks (`SampleSourcebook`), one for each game: placeholder text under real creatures', deities',
 /// ancestries' and classes' names, for App Review and anyone without Paizo's books to try reading lore. A sample's
-/// lore goes only to its own game's entries, and comes after any real book's.
+/// lore goes only to its own game's entries, and comes after any real book's. They are the shipped list's `samples`.
 extension SourcebookList {
-    public static let pathfinderSample = sampleBook(title: "Field Guide Sample Monster Core")
-    public static let starfinderSample = sampleBook(title: "Field Guide Sample Alien Core")
-    public static let samples = [pathfinderSample, starfinderSample]
+    public static let sampleBooks = bundled.samples.map(\.book)
 
-    /// The game, as entry IDs name it ("Compendium.pf2e.…"), whose entries each sample gives lore to, by title.
-    private static let sampleGames = [pathfinderSample.title: "pf2e", starfinderSample.title: "sf2e"]
+    private static let sampleTitles = Set(sampleBooks.map(\.title))
 
     public static func isSample(_ title: String) -> Bool {
-        sampleGames[title] != nil
+        sampleTitles.contains(title)
+    }
+
+    /// The sample for `game`, as entry IDs name it, such as "pf2e".
+    public static func sample(ofGame game: String) -> Sourcebook? {
+        bundled.samples.first { $0.game == game }?.book
     }
 
     /// The sample for the game of the entry `id` names; nil for an ID that names no game a sample covers.
     public static func sample(forEntry id: String) -> Sourcebook? {
-        guard let game = game(ofEntry: id) else { return nil }
-        return samples.first { sampleGames[$0.title] == game }
+        game(ofEntry: id).flatMap(sample(ofGame:))
     }
 
     /// Whether the sample `title` gives lore to the entry `id`: only to its own game's entries.
@@ -31,13 +32,5 @@ extension SourcebookList {
         let parts = id.split(separator: ".", maxSplits: 2)
         guard parts.count > 2, parts[0] == "Compendium" else { return nil }
         return String(parts[1])
-    }
-
-    private static func sampleBook(title: String) -> Sourcebook {
-        let file = (title + ".pdf").addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? ""
-        return Sourcebook(
-            title: title,
-            downloadURL: URL(string: "https://github.com/scooper4711/field-guide/raw/main/Resources/Review/" + file),
-            supplies: [.deityLore, .creatureLore, .detailsLore])
     }
 }

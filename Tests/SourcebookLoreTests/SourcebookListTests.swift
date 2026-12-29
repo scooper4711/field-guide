@@ -49,6 +49,28 @@ import Testing
         #expect(list.deities.values.allSatisfy { sources in sources.books.allSatisfy { list.book(named: $0) != nil } })
     }
 
+    @Test func shipsTheBestiariesInTheOrderTheyAreTried() {
+        #expect(SourcebookList.bundled.bestiaries == [
+            SharedBestiary(title: "Pathfinder Monster Core", isNewEdition: true),
+            SharedBestiary(title: "Pathfinder Monster Core 2", isNewEdition: true),
+            SharedBestiary(title: "Pathfinder Bestiary"), SharedBestiary(title: "Pathfinder Bestiary 2"),
+            SharedBestiary(title: "Pathfinder Bestiary 3")
+        ])
+    }
+
+    @Test func shipsASampleForEachGame() {
+        let folder = "https://github.com/scooper4711/field-guide/raw/main/Resources/Review/"
+        let supplies: [Sourcebook.Supply] = [.deityLore, .creatureLore, .detailsLore]
+        #expect(SourcebookList.bundled.samples == [
+            GameSample(game: "pf2e", book: Sourcebook(
+                title: "Field Guide Sample Monster Core",
+                downloadURL: URL(string: folder + "Field%20Guide%20Sample%20Monster%20Core.pdf"), supplies: supplies)),
+            GameSample(game: "sf2e", book: Sourcebook(
+                title: "Field Guide Sample Alien Core",
+                downloadURL: URL(string: folder + "Field%20Guide%20Sample%20Alien%20Core.pdf"), supplies: supplies))
+        ])
+    }
+
     @Test func readsAFileNameWithoutItsDecorations() {
         #expect(Sourcebook.key("PZO13003E Pathfinder Lost Omens- Divine Mysteries PDF - Single File.pdf")
                 == Sourcebook.key("Pathfinder Lost Omens Divine Mysteries"))

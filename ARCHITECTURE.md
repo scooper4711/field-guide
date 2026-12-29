@@ -182,7 +182,7 @@ flowchart TB
 
 | Part | What it does |
 | --- | --- |
-| `SourcebookList` | The shipped list, `sourcebooks.json`: the known books, and which one supplies which deity |
+| `SourcebookList` | The shipped list, `sourcebooks.json`: the known books, which one supplies which deity, the order of the bestiaries, and the samples. Field Guide for Android reads the same file |
 | `BookReader` | Reads one PDF into a `BookLore` |
 | Write-up readers | `DeityWriteups`, `DeityTable`, `CreatureWriteups`, `DetailsWriteups`: find an entry's text by the page's layout |
 | `PageText`, `TextRepair` | Lines with their fonts and sizes, put together as sentences again |
@@ -361,6 +361,7 @@ A refactoring must not break any of these.
 | Entries, traits, search index | `catalog.sqlite` in `Generated`, inside the app | Import | Field Guide for Android |
 | Icons, fonts, licenses, art of the painted looks | Folders in `Generated` | Import | Field Guide for Android |
 | The pages' stylesheet | `entry.css`, in `FieldGuideUI`'s resources, written by hand | User interface | Field Guide for Android; the pages of the import and of `SourcebookLore` rely on its classes |
+| The book list | `sourcebooks.json`, in `SourcebookLore`'s resources, written by `FieldGuideLoreSurvey`; its `bestiaries` and `samples` by hand | Lore | Field Guide for Android, which takes it from this repository |
 | Stat blocks and art of the battle cards | `Creatures` and `CardArt` in `Generated` | Import, with the kit | Nobody |
 | Lore by book, and the folders watched for it | `lore.json` in the app's own storage | Lore | Older and newer versions of the app |
 | Lore on its way to other devices | iCloud, record type `BookLore`, zone `Lore`, Field Guide's own container. Not kept yet ([#299](https://github.com/scooper4711/field-guide/issues/299)) | Lore syncing | Field Guide on other devices |

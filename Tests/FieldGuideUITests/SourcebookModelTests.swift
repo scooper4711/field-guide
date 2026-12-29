@@ -95,7 +95,7 @@ struct SourcebookModelTests {
         let pdf = PDFFixture(pages: [[PDFFixture.text("Abadar", at: 80, 700, font: PDFFixture.bold, size: 34)]])
         #expect(pdf.document()?.write(to: file) == true)
         var list = Self.list
-        list.books += SourcebookList.samples
+        list.books += SourcebookList.sampleBooks
         let model = SourcebookModel(store: try LoreStore(folder: folder.appendingPathComponent("Store"), list: list),
                                     list: list)
         let titles = { model.rows.map(\.book.title) }
@@ -223,7 +223,7 @@ struct SourcebookModelTests {
     static func emptyModel() throws -> (SourcebookModel, URL) {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("Sample-\(UUID())")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let list = SourcebookList(books: SourcebookList.samples)
+        let list = SourcebookList(books: SourcebookList.sampleBooks)
         let store = try LoreStore(folder: folder.appendingPathComponent("Store"), list: list)
         return (SourcebookModel(store: store, list: list), folder)
     }

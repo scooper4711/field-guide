@@ -5,8 +5,15 @@ import SourcebookLore
 extension SampleSourcebook {
     public static let all = [pathfinder, starfinder]
 
+    private static func shippedBook(ofGame game: String) -> Sourcebook {
+        guard let book = SourcebookList.sample(ofGame: game) else {
+            preconditionFailure("Making a sample failed: sourcebooks.json lists none for \(game)")
+        }
+        return book
+    }
+
     public static let pathfinder = SampleSourcebook(
-        book: SourcebookList.pathfinderSample,
+        book: shippedBook(ofGame: "pf2e"),
         subtitle: "Placeholder lore for trying Field Guide's Sourcebooks; the stat blocks are Monster Core's.",
         families: [
             Family(name: "Goblin", creatures: [
@@ -32,7 +39,7 @@ extension SampleSourcebook {
 
     /// Starfinder's Abadar is the same god centuries later, with a write-up of his own.
     public static let starfinder = SampleSourcebook(
-        book: SourcebookList.starfinderSample,
+        book: shippedBook(ofGame: "sf2e"),
         subtitle: "Placeholder lore for trying Field Guide's Sourcebooks; the stat blocks are Alien Core's.",
         families: [
             Family(name: "Cybernetic Zombie", creatures: [

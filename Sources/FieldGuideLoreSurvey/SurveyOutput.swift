@@ -33,7 +33,8 @@ struct SurveyOutput {
     let list: SourcebookList
     let report: String
 
-    init(deities: [FoundryDeity], books: [LibraryBook], findings: [String: [LoreSourceChooser.Finding]]) {
+    init(deities: [FoundryDeity], books: [LibraryBook], findings: [String: [LoreSourceChooser.Finding]],
+         shipped: SourcebookList = .bundled) {
         let inLibrary = Set(books.map(\.title))
         var sources: [String: LoreSources] = [:]
         for deity in deities {
@@ -50,7 +51,9 @@ struct SurveyOutput {
         }
         let used = Set(sources.values.flatMap(\.books))
         let sourcebooks = used.sorted().map { title in Self.sourcebook(titled: title, books: books) }
-        list = SourcebookList(books: sourcebooks, deities: sources)
+        // The survey doesn't find these: they are written by hand in the shipped list.
+        list = SourcebookList(books: sourcebooks, deities: sources, bestiaries: shipped.bestiaries,
+                              samples: shipped.samples)
         report = Self.report(deities: deities, sources: sources, inLibrary: inLibrary)
     }
 
