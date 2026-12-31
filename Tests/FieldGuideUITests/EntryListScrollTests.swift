@@ -60,6 +60,27 @@ struct EntryListScrollTests {
         try await list.expectNewTable(rows: 600) { store.query.sort = .level }
     }
 
+    @Test("A new list has the keyboard when the old one had it, so the arrow keys go on working")
+    func newListKeepsTheKeyboard() async throws {
+        let list = try await ListWindow()
+        try await list.giveListTheKeyboard()
+        try await list.expectNewTable(rows: 600) { list.store.query.sort = .level }
+        #expect(try await list.listHasKeyboard())
+        try await list.expectNewTable(rows: 600) { list.store.query.sort = .name }
+        #expect(try await list.listHasKeyboard())
+    }
+
+    @Test("Clearing a search leaves the keyboard in the search field")
+    func clearedSearchKeepsTheKeyboard() async throws {
+        let list = try await ListWindow()
+        try await list.giveListTheKeyboard()
+        try await list.expectSameTable(rows: 1) { list.store.query.text = "Entry 450" }
+        let field = try list.giveSearchFieldTheKeyboard()
+        try await list.expectNewTable(rows: 600) { list.store.query.text = "" }
+        try await Task.sleep(for: .seconds(1))
+        #expect(field.currentEditor() != nil)
+    }
+
     @Test("The chosen entry shows again when the search that found it is cleared")
     func chosenEntryAfterASearch() async throws {
         let list = try await ListWindow()
@@ -164,6 +185,27 @@ private final class ListWindow {
         change()
         let isNew = try await wait { self.tables.contains { $0.numberOfRows == rows && $0 !== before } }
         #expect(isNew, sourceLocation: step)
+    }
+
+    /// Gives the list the keyboard, as a click in it does: after the `Task` in which `TableBehind` finds the table.
+    func giveListTheKeyboard() async throws {
+        await Task {}.value
+        let table = try table()
+        try #require(window.makeFirstResponder(table))
+        try #require(window.firstResponder === table)
+    }
+
+    func listHasKeyboard() async throws -> Bool {
+        try await wait { self.tables.first.map { self.window.firstResponder === $0 } ?? false }
+    }
+
+    /// Puts a text field in the window, as the search field is, and the keyboard in it.
+    func giveSearchFieldTheKeyboard() throws -> NSTextField {
+        let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 200, height: 24))
+        try #require(window.contentView).addSubview(field)
+        try #require(window.makeFirstResponder(field))
+        try #require(field.currentEditor() != nil)
+        return field
     }
 
     /// Picks a row, as a click does.

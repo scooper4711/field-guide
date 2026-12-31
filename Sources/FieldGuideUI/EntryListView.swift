@@ -10,12 +10,18 @@ struct EntryListView: View {
     @State private var showsFilters = false
     /// The entry last picked in the list itself, and in which list: a new one starts at its top, so it scrolls to it.
     @State private var chosenInList: Showing?
+    #if os(macOS)
+    @State private var keyboard = ListKeyboard()
+    #endif
     @Environment(\.showsOneColumn) private var showsOneColumn
 
     var body: some View {
         @Bindable var store = store
         ScrollViewReader { reader in
             list(store: store)
+                #if os(macOS)
+                .handsOnKeyboard(keyboard)
+                #endif
                 .id(store.listNumber)
                 .task(id: showing) { await showSelection(with: reader) }
         }
