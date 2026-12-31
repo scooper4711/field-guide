@@ -14,7 +14,7 @@ struct PageTextSizeTests {
 }
 
 @MainActor
-@Suite(.timeLimit(.minutes(1)),
+@Suite(.pageTimeLimit,
        .enabled(if: CGSessionCopyCurrentDictionary() != nil, "A web view needs a desktop session"))
 struct PageTextSizeOnAPageTests {
     private let webView = WKWebView(frame: CGRect(x: 0, y: 0, width: 280, height: 400))

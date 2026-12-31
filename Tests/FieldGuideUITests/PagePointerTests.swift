@@ -6,7 +6,7 @@ import WebKit
 
 /// The taps a page reports, from made-up touches and clicks in a real web view.
 @MainActor
-@Suite(.timeLimit(.minutes(1)),
+@Suite(.pageTimeLimit,
        .enabled(if: CGSessionCopyCurrentDictionary() != nil, "A web view needs a desktop session"))
 struct PagePointerTests {
     private static let touch = "await press('touch'); await lift('touch');"

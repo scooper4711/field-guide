@@ -23,7 +23,7 @@ struct PageContentTests {
 
 /// Real pages in a web view, 400 points high.
 @MainActor
-@Suite(.serialized, .timeLimit(.minutes(1)),
+@Suite(.serialized, .pageTimeLimit,
        .enabled(if: CGSessionCopyCurrentDictionary() != nil, "A web view needs a desktop session"))
 struct PagePlaceTests {
     private let webView = WKWebView(frame: CGRect(x: 0, y: 0, width: 300, height: 400))

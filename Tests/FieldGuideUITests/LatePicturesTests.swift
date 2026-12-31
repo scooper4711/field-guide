@@ -19,7 +19,7 @@ struct LatePicturesMarkupTests {
 
 /// Real pages in a web view, 400 points high, whose art comes when the test says so.
 @MainActor
-@Suite(.serialized, .timeLimit(.minutes(1)),
+@Suite(.serialized, .pageTimeLimit,
        .enabled(if: CGSessionCopyCurrentDictionary() != nil, "A web view needs a desktop session"))
 struct LatePicturesTests {
     private let art = HeldArt()
