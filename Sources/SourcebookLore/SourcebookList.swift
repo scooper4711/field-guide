@@ -1,11 +1,11 @@
 import Foundation
 
 /// A product whose PDF supplies content Field Guide reads on the device: lore (deities', creatures', or ancestries'
-/// and classes' Details), creature art or item art.
+/// and classes' Details), places, creature art or item art.
 public struct Sourcebook: Codable, Equatable, Hashable, Sendable, Identifiable {
     /// What a product supplies.
     public enum Supply: String, Codable, Sendable, CaseIterable {
-        case deityLore, creatureLore, detailsLore, creatureArt, itemArt
+        case deityLore, creatureLore, detailsLore, places, creatureArt, itemArt
     }
 
     /// The product's name as Foundry credits it, such as "Pathfinder Lost Omens Divine Mysteries".
@@ -32,6 +32,9 @@ public struct Sourcebook: Codable, Equatable, Hashable, Sendable, Identifiable {
         self.supplies = supplies
         self.isLegacy = isLegacy
     }
+
+    /// Whether the book is read for `BookLore`: every one but those that only describe places.
+    var givesLore: Bool { supplies != [.places] }
 
     /// A name without the "PDF", "Single File" and SKU decorations Paizo's file names add, as a match key.
     static func key(_ name: String) -> String {

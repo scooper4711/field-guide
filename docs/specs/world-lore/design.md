@@ -2,17 +2,17 @@
 
 Draft from #216. It follows sourcebook lore's design: the catalog ships the skeleton, and the user's PDF fills it in on the device.
 
-## The place list (`world-places.json`, `CompendiumImport.WorldPlaces`)
-A hand-made file in `SourcebookLore/Resources`, beside `sourcebooks.json`: for each place, an id (`world.<place>`, slugged; the region is a field, not part of the id, since the id keys stored and synced lore and another book may nest the place differently), its name, its region, its kind (region or nation), its order, and the book and bookmark that describe it. The World Guide's 10 regions and 62 places come from its bookmarks, which name them all. A script run by hand against the user's PDF prints the outline for checking. Nothing is read from the PDF at import time: CI has no copy.
+## The place list (`world-places.json`, `WorldPlaces`)
+A file written by hand from the book's bookmarks, in `SourcebookLore/Resources` beside `place-styles.json`: for each book, its regions in order, each with the names of its places in order. Names only. A place's id is `world.` and its name as a slug (`Place.id`); the region isn't part of it, since the id keys stored and synced lore and another book may nest the place differently. The World Guide has 10 regions and 62 places.
 
-`FieldGuideImport` adds a row per place: category `world` (Pathfinder only), facet `.section` = the region, sort key the zero-padded order, no text of its own beyond a stub that names the book. `sectionOrder` is `.catalog`, as for Organized Play. Unlike Organized Play's rows, these stay in `scripts/fingerprint.sh`'s fingerprint, since the file is committed. Android: Lena chooses between the bundle step removing `world` rows together with their `search` rows, and her reader skipping a category it doesn't know. She hears before the first row exists.
+**No catalog rows.** The importer doesn't know places. The app makes the entries from the places it keeps, with name, region and order from the list, and hands them to `CatalogStore.addedEntries`, which the category list, a category's entries, both searches by name, the page and `reveal` ask already. No place kept means no World category (R1.3), and a feature that forgets the places lacks them, where a catalog row that a query forgets to hide would show one without text. The catalog, its fingerprint and Field Guide for Android don't change. What a bookmark or link to a place shows where it isn't imported is decided with the page (#224).
 
 ## Reading a book (`PlaceLore`, `PlaceReader`, `PlaceStore`)
 Places don't live in `BookLore`: a released build decodes only the keys it knows, so it would drop `places`, save the record at the newer reader version, and upload the stripped copy on its next full upload (Maud's review). Instead:
 
-- A record type `PlaceLore` per book in the Lore zone, its text as an asset, with `BookLore`'s provenance fields and merge rule. An older build can't decode it, drops it on receipt, and never uploads it. The new record type must be deployed to CloudKit's Production before the first TestFlight build that writes it (Stephen's step).
-- A local `places.json` beside `lore.json`, with its own `PlaceReader.version`. `BookLore` and `BookReader.version` stay as they are: the World Guide isn't in `sourcebooks.json` today, so it is read the first time it is seen, and no bestiary is read again.
-- Measure the World Guide's `places.json` before settling: every device loads it.
+- `BookPlaces` holds a book's places with `BookLore`'s provenance fields; both are a `BookRecord`, which has the merge rule. It syncs as a record type of its own, `PlaceLore`, in the Lore zone (`docs/specs/lore-sync/design.md`). An older build can't decode it, drops it on receipt, and never uploads it.
+- A local `places.json` beside `lore.json`, with its own `PlaceReader.version`. `BookLore` and `BookReader.version` stay as they are, so no bestiary is read again. A book that supplies only places has no `BookLore`.
+- The World Guide's places take 376,602 bytes as JSON, the same on iOS and the Mac: every device can load them.
 
 `PlaceReader` matches each place to its bookmark by title, never by position. A place whose bookmark isn't found, or whose title isn't on the bookmark's page, stays a stub; it never takes a neighbor's text (an errata edition can move bookmarks).
 
@@ -39,7 +39,7 @@ At render time, not when reading, so a catalog update brings new links without r
 A place's page is the stub until a book gives it lore. With lore: the summary as a definition list, then the sections, and a footer naming the book and page. A region's page adds a list of links to its places, then its sidebars as `<aside>` (the style Organized Play's cards use), Notable Figures with an `h3` per figure.
 
 ## Sync and size
-Place lore syncs as its own record type (above), its text as an asset, so the 1 MB record limit doesn't apply and `BookLore` doesn't grow.
+Places sync as their own record type (above), their text as an asset, so the 1 MB record limit doesn't apply and `BookLore` doesn't grow. The record type has to be in CloudKit's Production before a build that writes it.
 
 ## Not now
 Searching a place's text (lore text isn't searched for any kind today; search is the catalog's FTS table, built at import); maps and pictures; Starfinder's Pact Worlds; settlements as their own entries (the bookmarks stop at nations); Android.

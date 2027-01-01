@@ -1,0 +1,116 @@
+{
+  "Pathfinder Lost Omens World Guide": [
+    {
+      "region": "Absalom and Starstone Isle",
+      "places": [
+        "Absalom",
+        "Greater Kortos",
+        "The Isle of Erran"
+      ]
+    },
+    {
+      "region": "Broken Lands",
+      "places": [
+        "Brevoy",
+        "The Lake of Mists and Veils",
+        "Mendev",
+        "Numeria",
+        "Razmiran",
+        "The River Kingdoms",
+        "Sarkoris Scar",
+        "The Sellen River"
+      ]
+    },
+    {
+      "region": "Eye of Dread",
+      "places": [
+        "Belkzen",
+        "Fangwood Forest",
+        "The Gravelands",
+        "Lake Encarthan and the Isle of Terror",
+        "Molthune",
+        "Nirmathas",
+        "Oprak",
+        "Ustalav"
+      ]
+    },
+    {
+      "region": "Golden Road",
+      "places": [
+        "The Barrier Wall",
+        "Katapesh",
+        "Osirion",
+        "Qadira",
+        "Rahadoum",
+        "Thuvia"
+      ]
+    },
+    {
+      "region": "High Seas",
+      "places": [
+        "Azlanti Ruins",
+        "Eye of Abendego",
+        "Hermea",
+        "Mediogalti Island",
+        "Mordant Spire",
+        "The Shackles",
+        "Undersea Realms"
+      ]
+    },
+    {
+      "region": "Impossible Lands",
+      "places": [
+        "Alkenstar",
+        "Geb",
+        "Jalmeray",
+        "Mana Wastes",
+        "Nex"
+      ]
+    },
+    {
+      "region": "Mwangi Expanse",
+      "places": [
+        "Bloodcove",
+        "Kibwe",
+        "Lake Ocota",
+        "Mzali",
+        "Nantambu",
+        "Senghor",
+        "Usaro",
+        "Vidrian",
+        "Other Mwangi Locations"
+      ]
+    },
+    {
+      "region": "Old Cheliax",
+      "places": [
+        "Cheliax",
+        "Isger",
+        "Nidal",
+        "Ravounel"
+      ]
+    },
+    {
+      "region": "Saga Lands",
+      "places": [
+        "Irrisen",
+        "Lands of the Linnorm Kings",
+        "New Thassilon",
+        "Realm of the Mammoth Lords",
+        "Varisia"
+      ]
+    },
+    {
+      "region": "Shining Kingdoms",
+      "places": [
+        "Andoran",
+        "Druma",
+        "Five Kings Mountains",
+        "Galt",
+        "Kyonin",
+        "Taldor",
+        "Verduran Forest"
+      ]
+    }
+  ]
+}

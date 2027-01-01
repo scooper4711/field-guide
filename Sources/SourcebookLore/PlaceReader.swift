@@ -1,3 +1,4 @@
+import ArtExtraction
 import CoreGraphics
 import Foundation
 import PDFKit
@@ -23,6 +24,13 @@ public struct PlaceReader {
         }
         guard pages.count == document.pageCount else { return [:] }
         return lore(in: PlaceBook(pages: pages, bookmarks: PlaceBookmark.all(in: document), style: style))
+    }
+
+    /// The book's places, read from `document`, the PDF at `file`.
+    func read(_ book: Sourcebook, from document: PDFDocument, file: URL) throws -> BookPlaces {
+        BookPlaces(title: book.title, location: try? FileReference(file), sourceDigest: try BookReader.digest(of: file),
+                   sourceDate: BookReader.date(of: document), readerVersion: Self.version, importedAt: Date(),
+                   places: lore(in: document))
     }
 
     func lore(in book: PlaceBook) -> [String: PlaceLore] {

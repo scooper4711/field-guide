@@ -14,6 +14,9 @@ final class RecordingQueue: LoreChangeQueue {
     func forgetQueued() { queued.withLock { $0 = (0, []) } }
     func saveZone() { queued.withLock { $0.zones += 1 } }
     func saveRecords(_ recordIDs: [CKRecord.ID]) { queued.withLock { $0.records += recordIDs } }
+    func removeSaves(_ recordIDs: [CKRecord.ID]) {
+        queued.withLock { $0.records.removeAll(where: recordIDs.contains) }
+    }
 }
 
 /// Collects what happens, in order, from any task. A class, since Xcode 26 doesn't let two tasks share a local `Mutex`.
@@ -41,6 +44,15 @@ enum LoreFixture {
                  deities: ["id.abadar": DeityLore(paragraphs: [paragraph])])
     }
 
+    /// What a book says about a made-up place.
+    static func places(title: String = "Test World", digest: String = "w", edition: Double = 0,
+                       paragraph: String = "Flat.") -> BookPlaces {
+        let section = DetailsSection(heading: "", paragraphs: [.init(paragraph)])
+        return BookPlaces(title: title, location: nil, sourceDigest: digest,
+                          sourceDate: base.addingTimeInterval(edition), readerVersion: PlaceReader.version,
+                          importedAt: base, places: ["world.aland": PlaceLore(page: "3", sections: [section])])
+    }
+
     static func folder() throws -> URL {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -48,9 +60,9 @@ enum LoreFixture {
     }
 
     /// A store in `folder` holding `books`.
-    static func store(in folder: URL, holding books: [BookLore]) async throws -> LoreStore {
+    static func store(in folder: URL, holding books: [BookLore], places: [BookPlaces] = []) async throws -> LoreStore {
         let store = try LoreStore(folder: folder)
-        _ = try await store.merge(books)
+        _ = try await store.merge(books, places: places)
         return store
     }
 }
